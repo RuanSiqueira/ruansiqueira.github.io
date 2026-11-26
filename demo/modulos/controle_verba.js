@@ -146,7 +146,7 @@
       pt: {
         destaque: 'O Controle de Verba mostra, conta por conta, quanto foi planejado, quanto já está comprometido em ordens de compra e quanto virou despesa, para o gestor saber quanto ainda cabe antes de comprar.',
         oque: 'O desafio. Responder, antes da compra, quanto ainda cabe em cada conta.\n\nO que o sistema faz. Para o período e a unidade escolhidos, o painel mostra o planejado, o previsto, o realizado e o saldo de cada conta; ao abrir a conta aparece o extrato com as ordens de compra e as notas. Um robô acompanha cada ordem de compra até a nota chegar, destrava casos de verba presa e avisa estouro a quem pediu e a quem aprovou. O planejado do ERP nunca é alterado. Com o robô de notas fiscais, a verba nunca é contada duas vezes. O orçamento anual montado com os gestores é outro sistema do hub, o Planejamento orçamentário.\n\nNesta demonstração pública, a tela principal do Controle de Verba funciona com dados fictícios.',
-        finalidade: 'Dar ao gestor, em uma tela, o número que antes exigia uma consulta ao financeiro: quanto ainda cabe nesta conta. Trocar o conserto depois do problema pela visão antes da compra.\n\nProjetado e construído por Ruan Siqueira.',
+        finalidade: 'Dar ao gestor, em uma tela, o número de que ele precisa antes da compra: quanto ainda cabe nesta conta. Trocar o conserto depois do problema pela visão antes da compra.\n\nProjetado e construído por Ruan Siqueira.',
         alcance: [
           'Painel por conta com planejado, previsto, realizado, saldo e consumo, por período e por unidade de negócio',
           'Extrato da conta com as ordens de compra, as notas e o que aguarda liberação',
@@ -158,7 +158,7 @@
       en: {
         destaque: 'Budget Control shows, account by account, how much was planned, how much is already committed in purchase orders and how much has become expense, so managers know how much still fits before buying.',
         oque: 'The challenge. Answering, before the purchase, how much still fits in each account.\n\nWhat the system does. For the chosen period and business unit, the dashboard shows the planned, committed, actual and balance of each account; opening an account shows its statement with the purchase orders and invoices. A robot follows each purchase order until the invoice arrives, unblocks stuck budget cases and alerts overruns to whoever requested and whoever approved. The planned amount in the ERP is never changed. Together with the invoice robot, the budget is never counted twice. The yearly budget built with the managers is another system of the hub, Budget planning.\n\nIn this public demo, the main Budget Control screen works on fictitious data.',
-        finalidade: 'Give managers, on one screen, the answer that used to require a call to finance: how much still fits in this account. Replace the fix after the problem with the view before the purchase.\n\nDesigned and built by Ruan Siqueira.',
+        finalidade: 'Give managers, on one screen, the answer they need before buying: how much still fits in this account. Replace the fix after the problem with the view before the purchase.\n\nDesigned and built by Ruan Siqueira.',
         alcance: [
           'Dashboard per account with planned, committed, actual, balance and usage, by period and business unit',
           'Account statement with the purchase orders, the invoices and what awaits release',

@@ -8,7 +8,7 @@
   const P = (pt, en) => ({ pt, en });
 
   /* Números de exemplo por mês, do mais recente ao mais antigo (o primeiro é o mês corrente, ainda parcial).
-     pri = linhas P1, P2 e P3: [enviados, responderam, orçaram, compraram, receita]. Os dois últimos meses são da ferramenta anterior. */
+     pri = linhas P1, P2 e P3: [enviados, responderam, orçaram, compraram, receita]. Os dois últimos meses são de histórico importado. */
   const MESES = [
     { pri: [[20, 2, 1, 0, 0], [39, 5, 2, 1, 404], [59, 9, 3, 1, 589]], perdidos: 2, vlrPerdido: 801, vlrAtivo: 809, recorr: 0, erros: 1, custo: 112.1, roi: 786, cac: 56.05 },
     { pri: [[92, 16, 5, 2, 1068], [184, 22, 7, 3, 1380], [276, 38, 12, 4, 2514]], perdidos: 7, vlrPerdido: 3360, vlrAtivo: 3819, recorr: 2, erros: 4, custo: 524.4, roi: 846, cac: 58.27 },
@@ -276,12 +276,12 @@
               h('div', { class: 'tblwrap' }, h('table', { class: K.tab },
                 h('thead', null, h('tr', null, [P('Faixa', 'Tier'), P('Env.', 'Sent'), P('Resp.', 'Repl.'), P('Orç.', 'Quot.'), P('Comprou', 'Bought'), P('Receita', 'Revenue')].map(th))),
                 h('tbody', null, fu.pri.map((d, k) => h('tr', null, h('td', null, pill(TOM_PRI[k], 'P' + (k + 1), 'p' + (k + 1))), num(fmt.num(d[0])), num(fmt.num(d[1])), num(fmt.num(d[2])), num(fmt.num(d[3])), num(brl0(d[4]))))))))),
-          cardR(P('Histórico mensal', 'Monthly history'), P('mês do módulo é clicável · era da ferramenta anterior é só leitura', 'a module month is clickable · the previous tool era is read-only'),
+          cardR(P('Histórico mensal', 'Monthly history'), P('mês do módulo é clicável · histórico importado é só leitura', 'a module month is clickable · imported history is read-only'),
             h('div', { class: 'tblwrap tbl-max', tabindex: '0', role: 'region', 'aria-label': P('Histórico mensal', 'Monthly history') }, h('table', { class: K.tab },
               h('thead', null, h('tr', null, [P('Mês', 'Month'), P('Enviados', 'Sent'), P('Resp.', 'Repl.'), P('Orç.', 'Quot.'), P('Comprou', 'Bought'), P('Perdido', 'Lost'), P('Receita', 'Revenue'), P('Em aberto', 'Open'), P('Custo', 'Cost'), 'ROI'].map(th))),
               h('tbody', null, MESES.map((_, i) => {
                 const l = somaMes(i);
-                const origem = l.legado ? P('era da ferramenta anterior', 'previous tool era') : i === TRANSICAO ? tt('módulo + ' + fmt.num(LEGADO_TRANSICAO) + ' da ferramenta anterior', 'module + ' + fmt.num(LEGADO_TRANSICAO) + ' from the previous tool') : P('módulo', 'module');
+                const origem = l.legado ? P('histórico importado', 'imported history') : i === TRANSICAO ? tt('módulo + ' + fmt.num(LEGADO_TRANSICAO) + ' do histórico importado', 'module + ' + fmt.num(LEGADO_TRANSICAO) + ' from imported history') : P('módulo', 'module');
                 return h('tr', { class: l.legado ? 'leg' : 'cl', onclick: l.legado ? null : () => abrir(i) },
                   num(l.legado ? h('b', { class: 'hist-m' }, l.mes) : h('button', { type: 'button', class: 'lnk', 'data-f': 'res-h' + i, title: P('Abrir o funil deste mês', 'Open this month funnel'), onclick: ev => { ev.stopPropagation(); abrir(i); } }, h('b', { class: 'hist-m' }, l.mes)), sub(origem)),
                   num(h('b', null, fmt.num(l.dis)), sub(l.legado ? P('sem log de erro', 'no error log') : fmt.num(l.erros) + tt(' erro(s)', ' error(s)'), !l.legado && l.erros > 0)),

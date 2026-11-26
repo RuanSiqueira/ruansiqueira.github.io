@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruan Siqueira · TI de ponta a ponta</title>
-<meta name="description" content="Ruan Siqueira, engenheiro de software em Marau-RS. Da infraestrutura à integração com ERP e IA: um hub com 16 sistemas em produção sobre o ERP, projetado e construído por ele, com nove projetos em detalhe, do robô de notas fiscais ao planejamento de importados.">
+<meta name="description" content="Ruan Siqueira, engenheiro de software em Marau-RS. Da infraestrutura à integração com ERP e IA: um hub com 19 sistemas em produção sobre o ERP, projetado e construído por ele, com 13 projetos em detalhe, do robô de notas fiscais ao BI de vendas e ao planejamento de importados.">
 <meta name="theme-color" content="#111214">
 <link rel="canonical" href="https://ruansiqueira.dev.br/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ruan Siqueira">
 <meta property="og:title" content="Ruan Siqueira · TI de ponta a ponta">
-<meta property="og:description" content="Da infraestrutura à integração com ERP e IA: um hub com 16 sistemas em produção sobre o ERP e nove projetos em detalhe (NF Autônoma, Nota de Débito, AUTO CRM, Motor de clientes, Pesquisa de Clima, Gestão de Pessoas, Carrossel TV, Planejamento orçamentário e Planejamento de importados), com demonstração navegável.">
+<meta property="og:description" content="Da infraestrutura à integração com ERP e IA: um hub com 19 sistemas em produção sobre o ERP e 13 projetos em detalhe (NF Autônoma, BI de Vendas, Nota de Débito, AUTO CRM, Validação NF-e × OC, Motor de clientes, Inventário de Bobinas, Saldo para Venda, Pesquisa de Clima, Gestão de Pessoas, Carrossel TV, Planejamento orçamentário e Planejamento de importados), com demonstração navegável.">
 <meta property="og:url" content="https://ruansiqueira.dev.br/">
 <meta property="og:image" content="https://ruansiqueira.dev.br/assets/foto.jpg">
 <meta property="og:image:width" content="888">
@@ -167,9 +167,9 @@ h1,h2,h3,h4,p{margin:0}
 /* Fileira de plaquetas */
 .row{margin-top:auto;padding-top:clamp(16px,3vh,36px)}
 .tags-wrap{position:relative}
-/* 9 plaquetas em duas linhas cheias, sem espremer: 5 colunas com a primeira (o projeto mais difícil) em duas, 4 + 5 */
+/* 13 plaquetas em três linhas cheias, sem espremer: 5 colunas com as duas primeiras (os maiores projetos) em duas, 3 + 5 + 5 */
 .tags{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.tag:first-child{grid-column:span 2}
+.tag:nth-child(-n+2){grid-column:span 2}
 .tag,.pl{
   position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;
   padding:12px 14px 0;border-radius:6px;
@@ -188,6 +188,10 @@ h1,h2,h3,h4,p{margin:0}
 .tag:nth-child(7){background-position:-540px -200px,0 0}
 .tag:nth-child(8){background-position:-130px -60px,0 0}
 .tag:nth-child(9){background-position:-400px -150px,0 0}
+.tag:nth-child(10){background-position:-300px -80px,0 0}
+.tag:nth-child(11){background-position:-500px -30px,0 0}
+.tag:nth-child(12){background-position:-60px -110px,0 0}
+.tag:nth-child(13){background-position:-230px -190px,0 0}
 .tag-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 .75rem/1 var(--f-b);font-stretch:75%;letter-spacing:.18em;text-transform:uppercase;color:var(--alu-ink-2)}
 .rivet{flex:none;width:9px;height:9px;border-radius:50%;background:var(--rivet);box-shadow:inset 0 1px 1.5px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.7)}
 .bc{height:40px;margin-top:10px;color:var(--ink)}
@@ -438,7 +442,6 @@ a.link-to{padding-right:36px}
 .enode-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .enode h4{font:800 1.375rem/1 var(--f-d);letter-spacing:.02em;text-transform:uppercase}
 .e-num{font-weight:800;font-variant-numeric:tabular-nums lining-nums}
-.e-date{margin-top:14px;font-size:.875rem;color:var(--alu-ink-2)}
 .e-d{font-size:1rem;line-height:1.42;color:var(--alu-ink-2)}
 .enode--end{background:var(--ink);color:var(--paper);text-shadow:none}
 .enode--end .e-d{color:var(--alu)}
@@ -564,10 +567,11 @@ html:not(.motion) .stack-btn{display:none}
   .tape{--tape-fs:clamp(24px,3.2vw,36px)}
 }
 
-/* 9 plaquetas: abaixo de 1180 px, três linhas de 3 (cada plaqueta com 230 px ou mais); no celular, a primeira na largura toda e 4 linhas de 2 */
+/* 13 plaquetas: abaixo de 1180 px, a primeira na largura toda e quatro linhas de 3 (cada plaqueta com 230 px ou mais); no celular, a primeira na largura toda e 6 linhas de 2 */
 @media (max-width:1180px){
   .tags{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tag:first-child{grid-column:auto}
+  .tag:first-child{grid-column:1 / -1}
+  .tag:nth-child(2){grid-column:auto}
 }
 /* Até 1080 px o menu desce para uma segunda linha da barra: plaquetas de alumínio presas num cabo, que rola de lado quando não cabe */
 @media (max-width:1080px){
@@ -738,7 +742,7 @@ html:not(.motion) .stack-btn{display:none}
     <div class="rest">
       <div class="lede wrap">
         <p class="phrase" data-i18n="phrase">Da infraestrutura à integração com ERP e IA.</p>
-        <p class="apoio" data-i18n="apoio">Sou engenheiro de software e trabalho na TI da Robustec, onde projetei e construí um portal interno com 16 sistemas em produção, vários deles integrados ao ERP.</p>
+        <p class="apoio" data-i18n="apoio">Sou engenheiro de software com experiência em automação e em sistemas integrados ao ERP: projetei e construí um portal interno com 19 sistemas em produção.</p>
         <div class="actions">
           <a class="btn" href="#projetos"><span data-i18n="cta">Ver projetos</span><svg class="ico ico--down" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
           <a class="ext" href="demo/index.html#/entrar"><span data-i18n="cta2">Entrar no hub de demonstração</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
@@ -885,7 +889,14 @@ html:not(.motion) .stack-btn{display:none}
               <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
               <p class="tag-area" data-i18n="ar_fc">Fiscal · Compras</p>
               <h3 class="tag-name"><a href="#p-nf-autonoma" data-i18n="p1n">NF Autônoma</a></h3>
-              <p class="tag-measure" data-i18n="p1m">Lê o XML, decide e lança no ERP notas fiscais de entrada e CT-es, sem digitação e 10 vezes mais rápido que à mão.</p>
+              <p class="tag-measure" data-i18n="p1m">Lê o XML, decide pelo documento e pelo cadastro e lança no ERP notas fiscais de entrada e CT-es, sem digitação e com cada decisão explicada.</p>
+              <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
+            </li>
+            <li class="tag" data-state="prod">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_com">Comercial</p>
+              <h3 class="tag-name"><a href="#p-bi-vendas" data-i18n="p10n">BI de Vendas</a></h3>
+              <p class="tag-measure" data-i18n="p10m">Análise de vendas dentro do hub: o departamento monta os próprios dashboards, a IA prepara um rascunho a partir de um pedido escrito e cada número explica como é calculado.</p>
               <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
             </li>
             <li class="tag" data-state="prod">
@@ -904,9 +915,30 @@ html:not(.motion) .stack-btn{display:none}
             </li>
             <li class="tag" data-state="prod">
               <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_fc">Fiscal · Compras</p>
+              <h3 class="tag-name"><a href="#p-validacao-nfe-oc" data-i18n="p11n">Validação NF-e × OC</a></h3>
+              <p class="tag-measure" data-i18n="p11m">Confere cada nota de fornecedor contra a ordem de compra assim que o XML chega e de novo na entrada, ao centavo, com nota e pedido lado a lado.</p>
+              <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
+            </li>
+            <li class="tag" data-state="prod">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
               <p class="tag-area" data-i18n="ar_com">Comercial</p>
               <h3 class="tag-name"><a href="#p-motor-clientes" data-i18n="p4n">Motor de clientes</a></h3>
               <p class="tag-measure" data-i18n="p4m">Identifica clientes inativos, retoma o contato pelo WhatsApp e encontra novos clientes em base pública de CNPJ.</p>
+              <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
+            </li>
+            <li class="tag" data-state="prod">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_op">Operação</p>
+              <h3 class="tag-name"><a href="#p-inventario-bobinas" data-i18n="p12n">Inventário de Bobinas</a></h3>
+              <p class="tag-measure" data-i18n="p12m">Mede pela foto do celular o fio de cada bobina e converte em peso e comprimento, com a contagem seguindo mesmo sem sinal.</p>
+              <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
+            </li>
+            <li class="tag" data-state="prod">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_com">Comercial</p>
+              <h3 class="tag-name"><a href="#p-saldo-venda" data-i18n="p13n">Saldo para Venda</a></h3>
+              <p class="tag-measure" data-i18n="p13m">Cruza estoque, carteira e entradas previstas e mostra, pedido a pedido, o que pode ser atendido no prazo e o que já pode faturar hoje.</p>
               <p class="tag-state"><span class="st st-idle" data-i18n="st_idle">Aguardando leitura</span><span class="st st-read" data-i18n="st_read">Conferindo</span><span class="st st-prod" data-i18n="st_prod">Em produção</span></p>
             </li>
             <li class="tag" data-state="prod">
@@ -947,7 +979,7 @@ html:not(.motion) .stack-btn{display:none}
           </ol>
           <div class="laser" aria-hidden="true"></div>
         </div>
-        <p class="readout" data-readout>9 de 9 lidas · 8 em produção, 1 em implantação</p>
+        <p class="readout" data-readout>13 de 13 lidas · 12 em produção, 1 em implantação</p>
       </div>
     </div>
   </section>
@@ -973,7 +1005,7 @@ html:not(.motion) .stack-btn{display:none}
         <h2 class="label label--ink" id="quem-sou-h"><span data-i18n="about_h">Quem sou</span></h2>
         <div class="about-copy">
           <p data-i18n="about_p1">Comecei em 2021 num provedor de internet, configurando roteadores e MikroTik. Na controladoria da BRF aprendi que todo número tem um processo por trás. Na Transportadora Sana cuidei da TI de ponta a ponta: servidores, firewall, antivírus, e-mail, compras e patrimônio, e depois passei a coordenar mais uma pessoa.</p>
-          <p data-i18n="about_p2">Na Robustec, onde estou desde janeiro de 2026, projetei e construí o ProjectHub e os sistemas integrados ao ERP que vivem nele. Levanto os requisitos com as áreas de Fiscal, Compras, Comercial, Controladoria e RH, que também conferem os resultados comigo. Ter passado por rede, controladoria e código me ajuda a acompanhar um problema do servidor até a regra de negócio e a tela que a equipe usa.</p>
+          <p data-i18n="about_p2">Na Robustec, projetei e construí o ProjectHub e os sistemas integrados ao ERP que vivem nele. Levanto os requisitos com as áreas de Fiscal, Compras, Comercial, Controladoria e RH, que também conferem os resultados comigo. Ter passado por rede, controladoria e código me ajuda a acompanhar um problema do servidor até a regra de negócio e a tela que a equipe usa.</p>
           <p data-i18n="about_p3">Ao longo dos projetos, organizei também o meu jeito de trabalhar: memória compartilhada, assistentes, agentes e um método versionado. É isso que permite a outro profissional de TI implantar e manter tudo o que construí.</p>
         </div>
 
@@ -981,7 +1013,7 @@ html:not(.motion) .stack-btn{display:none}
         <ol class="trail">
           <li>
             <span class="yr" data-i18n="tr1_y">jan. 2026 até hoje</span>
-            <div><h4><span data-i18n="tr1_r">Analista de TI</span> · <span class="org">Robustec</span></h4><p data-i18n="tr1_d">Projetei e construí o hub interno que reúne 16 sistemas em produção, com 3 níveis de acesso, 26 rotinas automáticas registradas e integração com o ERP.</p></div>
+            <div><h4><span data-i18n="tr1_r">Analista de TI</span> · <span class="org">Robustec</span></h4><p data-i18n="tr1_d">Projetei e construí o hub interno que reúne 19 sistemas em produção, com 3 níveis de acesso, 33 rotinas automáticas registradas e integração com o ERP.</p></div>
           </li>
           <li>
             <span class="yr" data-i18n="tr2_y">2024 a 2025</span>
@@ -1023,8 +1055,9 @@ html:not(.motion) .stack-btn{display:none}
       <div class="hub-copy">
         <p data-i18n="hub_p1">Uma camada inteligente sobre o ERP: conecta fiscal, financeiro, comercial e RH e automatiza rotinas em torno dele. Projetei e construí este portal interno, que reúne num só lugar os controles de cada área, com um login só.</p>
         <p data-i18n="hub_p1b">Ele se integra ao ERP que a empresa já usa e o complementa: cadastros, regras, permissões, auditoria e rotinas próprias moram no hub.</p>
-        <p data-i18n="hub_p2">Quase tudo conversa por ele. Cada sistema entra como um módulo, com um login só, uma política de senha única que recusa senhas óbvias, 3 níveis de acesso, permissão por projeto e registro das ações críticas. Os nove projetos desta página vivem aqui dentro, e cada um dos 17 sistemas abre na demonstração.</p>
-        <p data-i18n="hub_p3">Por trás, há 26 rotinas automáticas registradas em segundo plano, e parte delas integra o hub ao ERP. Toda automação nasce com regras de consumo de banco, com consultas otimizadas e limites definidos, para não pesar no trabalho de ninguém.</p>
+        <p data-i18n="hub_p2">Quase tudo conversa por ele. Cada sistema entra como um módulo, com um login só, uma política de senha única que recusa senhas óbvias, 3 níveis de acesso, permissão por projeto e registro das ações críticas. Os 13 projetos desta página vivem aqui dentro, e cada um dos 21 sistemas abre na demonstração.</p>
+        <p data-i18n="hub_p3">Por trás, há 33 rotinas automáticas registradas em segundo plano, e parte delas integra o hub ao ERP. Toda automação nasce com regras de consumo de banco, com consultas otimizadas e limites definidos, para não pesar no trabalho de ninguém.</p>
+        <p data-i18n="hub_p5">O hub instala como aplicativo e, no celular, tem interface própria: navegação inferior, tabelas que viram cartões e janelas que abrem como folhas, sem rolagem lateral nem zoom. Toda função nova já nasce com uma parada no tour guiado.</p>
         <p data-i18n="hub_p4">O hub de demonstração tem um motor de temas no próprio código: três visuais únicos, cada um com um conceito, que trocam a interface inteira na hora. A Plaqueta, de etiqueta de patrimônio, o Rack de servidores e o Crachá de acesso, além de um modo de alto contraste para acessibilidade. Os sistemas seguem o mesmo visual do hub, dentro de uma moldura própria.</p>
       </div>
 
@@ -1032,26 +1065,30 @@ html:not(.motion) .stack-btn{display:none}
         <span class="rivet r-tl"></span><span class="rivet r-tr"></span><span class="rivet r-bl"></span><span class="rivet r-br"></span>
         <div class="plate-head">
           <span class="plate-k" data-i18n="asset">Sistema</span>
-          <div class="plate-title"><strong data-i18n="plate_title">Sistemas do portal</strong><span data-i18n="plate_sub">17 módulos com login único. Toque em qualquer um para abrir na demonstração.</span></div>
+          <div class="plate-title"><strong data-i18n="plate_title">Sistemas do portal</strong><span data-i18n="plate_sub">21 módulos com login único. Toque em qualquer um para abrir na demonstração.</span></div>
         </div>
         <ol class="register">
           <li><a href="demo/index.html#/nf_autonoma"><span class="reg-n">01</span><span class="reg-name" data-i18n="s01">Notas fiscais de entrada</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
           <li><a href="demo/index.html#/nota_debito"><span class="reg-n">02</span><span class="reg-name" data-i18n="s02">Notas de débito</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/disparos"><span class="reg-n">03</span><span class="reg-name" data-i18n="s03">Reativação de clientes</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/base"><span class="reg-n">04</span><span class="reg-name" data-i18n="s04">Funis do CRM</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/leads"><span class="reg-n">05</span><span class="reg-name" data-i18n="s05">Leads e campanhas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/exportacao"><span class="reg-n">06</span><span class="reg-name" data-i18n="s06">AUTO CRM</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/raio_x"><span class="reg-n">07</span><span class="reg-name" data-i18n="s07">Raio-X do cliente</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/dash_ia"><span class="reg-n">08</span><span class="reg-name" data-i18n="s08">Atendimento com IA</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/planejamento_importados"><span class="reg-n">09</span><span class="reg-name" data-i18n="s17">Planejamento de importados</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/controle_verba"><span class="reg-n">10</span><span class="reg-name" data-i18n="s09">Controle de verba</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/planejamento_orcamentario"><span class="reg-n">11</span><span class="reg-name" data-i18n="s10">Planejamento orçamentário</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/estoque_epi"><span class="reg-n">12</span><span class="reg-name" data-i18n="s11">Almoxarifado</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/controle_veiculos"><span class="reg-n">13</span><span class="reg-name" data-i18n="s12">Controle de veículos</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/gestao_pessoas"><span class="reg-n">14</span><span class="reg-name" data-i18n="s16">Gestão de Pessoas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/pesquisa_clima"><span class="reg-n">15</span><span class="reg-name" data-i18n="s13">Pesquisa de clima</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/base_conhecimento"><span class="reg-n">16</span><span class="reg-name" data-i18n="s14">Base de conhecimento</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
-          <li><a href="demo/index.html#/carrossel_tv"><span class="reg-n">17</span><span class="reg-name" data-i18n="s15">Comunicação nas TVs</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/validacao_nfe_oc"><span class="reg-n">03</span><span class="reg-name" data-i18n="s18">Validação NF-e × OC</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/disparos"><span class="reg-n">04</span><span class="reg-name" data-i18n="s03">Reativação de clientes</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/base"><span class="reg-n">05</span><span class="reg-name" data-i18n="s04">Funis do CRM</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/leads"><span class="reg-n">06</span><span class="reg-name" data-i18n="s05">Leads e campanhas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/exportacao"><span class="reg-n">07</span><span class="reg-name" data-i18n="s06">AUTO CRM</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/bi_vendas"><span class="reg-n">08</span><span class="reg-name" data-i18n="s19">BI de Vendas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/raio_x"><span class="reg-n">09</span><span class="reg-name" data-i18n="s07">Raio-X do cliente</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/dash_ia"><span class="reg-n">10</span><span class="reg-name" data-i18n="s08">Atendimento com IA</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/planejamento_importados"><span class="reg-n">11</span><span class="reg-name" data-i18n="s17">Planejamento de importados</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/saldo_venda"><span class="reg-n">12</span><span class="reg-name" data-i18n="s20">Saldo para venda</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/controle_verba"><span class="reg-n">13</span><span class="reg-name" data-i18n="s09">Controle de verba</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/planejamento_orcamentario"><span class="reg-n">14</span><span class="reg-name" data-i18n="s10">Planejamento orçamentário</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/estoque_epi"><span class="reg-n">15</span><span class="reg-name" data-i18n="s11">Almoxarifado</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/inventario_bobinas"><span class="reg-n">16</span><span class="reg-name" data-i18n="s21">Inventário de bobinas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/controle_veiculos"><span class="reg-n">17</span><span class="reg-name" data-i18n="s12">Controle de veículos</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/gestao_pessoas"><span class="reg-n">18</span><span class="reg-name" data-i18n="s16">Gestão de Pessoas</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/pesquisa_clima"><span class="reg-n">19</span><span class="reg-name" data-i18n="s13">Pesquisa de clima</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/base_conhecimento"><span class="reg-n">20</span><span class="reg-name" data-i18n="s14">Base de conhecimento</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
+          <li><a href="demo/index.html#/carrossel_tv"><span class="reg-n">21</span><span class="reg-name" data-i18n="s15">Comunicação nas TVs</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-out"/></svg></a></li>
         </ol>
       </div>
 
@@ -1078,6 +1115,12 @@ html:not(.motion) .stack-btn{display:none}
               </ul>
             </li>
             <li class="sys">
+              <a class="node sys-node" href="#p-bi-vendas"><strong data-i18n="p10n">BI de Vendas</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
+              <ul class="sys-links">
+                <li class="link"><span class="node link-to link-to--erp"><strong>ERP</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c10a">Lê vendas, pedidos e orçamentos por agenda e guarda o histórico no hub; somente leitura</span></li>
+              </ul>
+            </li>
+            <li class="sys">
               <a class="node sys-node" href="#p-notas-debito"><strong data-i18n="p2n">Nota de Débito</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
               <ul class="sys-links">
                 <li class="link"><span class="node link-to link-to--erp"><strong>ERP</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c2a">Lê o pedido e o adiantamento; emite a nota e grava o vínculo com a nota de venda</span></li>
@@ -1090,10 +1133,28 @@ html:not(.motion) .stack-btn{display:none}
               </ul>
             </li>
             <li class="sys">
+              <a class="node sys-node" href="#p-validacao-nfe-oc"><strong data-i18n="p11n">Validação NF-e × OC</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
+              <ul class="sys-links">
+                <li class="link"><span class="node link-to link-to--erp"><strong>ERP</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c11a">Lê o XML da nota e a ordem de compra e compara os dois; somente leitura</span></li>
+              </ul>
+            </li>
+            <li class="sys">
               <a class="node sys-node" href="#p-motor-clientes"><strong data-i18n="p4n">Motor de clientes</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
               <ul class="sys-links">
                 <li class="link"><span class="node link-to link-to--erp"><strong>ERP</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c4a">Lê a base de clientes, registra o contato e mede orçamento, compra e perda</span></li>
                 <li class="link"><a class="node link-to" href="#p-auto-crm"><strong data-i18n="p3n">AUTO CRM</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a><span class="vh">: </span><span class="link-tag" data-i18n="c4b">Entrega o lead de campanha na caixa de leads novos</span></li>
+              </ul>
+            </li>
+            <li class="sys">
+              <a class="node sys-node" href="#p-inventario-bobinas"><strong data-i18n="p12n">Inventário de Bobinas</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
+              <ul class="sys-links">
+                <li class="link"><span class="node link-to"><strong data-i18n="conv_cel">Celular</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c12a">Recebe cada leitura com a foto quando há sinal; não fala com o ERP</span></li>
+              </ul>
+            </li>
+            <li class="sys">
+              <a class="node sys-node" href="#p-saldo-venda"><strong data-i18n="p13n">Saldo para Venda</strong><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></a>
+              <ul class="sys-links">
+                <li class="link"><span class="node link-to link-to--erp"><strong>ERP</strong></span><span class="vh">: </span><span class="link-tag" data-i18n="c13a">Lê estoque, carteira de pedidos e entradas; somente leitura</span></li>
               </ul>
             </li>
             <li class="sys">
@@ -1156,7 +1217,7 @@ html:not(.motion) .stack-btn{display:none}
   <section class="projects" id="projetos" aria-labelledby="projetos-h">
     <div class="wrap">
       <h2 class="label label--paper" id="projetos-h"><span data-i18n="projects_h">Projetos</span></h2>
-      <p class="sec-p" data-i18n="projects_p">Nove sistemas do hub, do mais difícil para o mais simples, e o último ainda em implantação. Cada ficha traz o que o sistema faz, como o robô e as pessoas dividem o trabalho, como validei e um vídeo, e abre a tela principal e o manual na demonstração.</p>
+      <p class="sec-p" data-i18n="projects_p">Treze sistemas do hub, do mais difícil para o mais simples, e o último ainda em implantação. Cada ficha traz o que o sistema faz, como o robô e as pessoas dividem o trabalho, como validei e, quando já gravado, um vídeo, e abre a tela principal e o manual na demonstração.</p>
 
       <div class="fichas">
         <!-- Ficha 1 · o ciclo abre a ficha; medições em tabela -->
@@ -1179,10 +1240,10 @@ html:not(.motion) .stack-btn{display:none}
               <div class="impacto">
                 <div><b data-i18n="n1_i1n">Assistido</b><span data-i18n="n1_i1l">o robô decide, simula e prepara o lançamento, e uma pessoa confirma</span></div>
                 <div><b data-i18n="n1_i2n">Segundos</b><span data-i18n="n1_i2l">para montar o lançamento completo, do XML às contas a pagar</span></div>
-                <div><b data-i18n="n1_i3n">Sem IA</b><span data-i18n="n1_i3l">nos fretes e em tudo que a regra resolve; a IA só entra onde a regra não alcança</span></div>
-                <div><b data-i18n="n1_i4n">Explicado</b><span data-i18n="n1_i4l">o que não passa nas travas fica segurado, com o motivo por escrito</span></div>
+                <div><b data-i18n="n1_i3n">Pela fonte</b><span data-i18n="n1_i3l">documento e cadastro decidem antes de qualquer estatística; histórico e IA só entram onde não há dado escrito</span></div>
+                <div><b data-i18n="n1_i4n">Explicado</b><span data-i18n="n1_i4l">cada decisão guarda a sua origem, e o que não passa nas travas fica segurado, com o motivo por escrito</span></div>
               </div>
-              <p class="impacto-frase" data-i18n="n1_if">O sistema lê o XML, decide por regras escritas, simula o lançamento completo e só grava o que passa em todas as travas. O robô cuida da parte repetitiva, e a equipe fica com a análise e a confirmação. Cada regra fica escrita no sistema e tem o acerto medido.</p>
+              <p class="impacto-frase" data-i18n="n1_if">O sistema lê o XML, decide pela fonte e por regras escritas, simula o lançamento completo e só grava o que passa em todas as travas. O robô cuida da parte repetitiva, e a equipe fica com a análise e a confirmação. Cada regra fica escrita no sistema e tem o acerto medido.</p>
             </div>
             <div>
               <h4 class="mini-h" data-i18n="lbl_cycle">Ciclo completo</h4>
@@ -1199,15 +1260,15 @@ html:not(.motion) .stack-btn{display:none}
               <div><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n1_sit">Lançar uma nota de entrada mexe ao mesmo tempo em estoque, impostos, livro fiscal, contas a pagar, ordem de compra e orçamento. É o projeto mais difícil que já conduzi: automatizar sem perder o controle.</dd></div>
               <div><dt data-i18n="lbl_did">O que fiz</dt><dd><ol class="did">
                 <li data-i18n="n1_d1">Levantei os requisitos com as áreas usuárias e transformei as respostas em regras escritas. Cada regra é medida contra lançamentos de referência antes de ir para o código.</li>
-                <li data-i18n="n1_d2">Fiz o robô ler o XML da nota e do frete junto com a ordem de compra e montar o caso inteiro antes de decidir.</li>
+                <li data-i18n="n1_d2">Fiz o robô ler o XML da nota e do frete junto com a ordem de compra e montar o caso inteiro antes de decidir. No frete de compra, a classificação segue a nota de compra citada no CT-e.</li>
                 <li data-i18n="n1_d3">Criei a simulação: o plano completo do lançamento, com cada bloqueio explicado, sem gravar nada.</li>
                 <li data-i18n="n1_d8">Montei o treino em simulação: o robô refaz lançamentos de referência sem gravar nada e compara o resultado. Onde diverge, a IA propõe uma correção, que entra em validação.</li>
                 <li data-i18n="n1_d4">Desenvolvi a gravação no ERP no modelo tudo ou nada: o lançamento completo entra de uma vez e, se um passo falha, nada é gravado.</li>
-                <li data-i18n="n1_d9">Fiz cada lançamento seguir o cadastro do ERP: os parâmetros da operação vêm do próprio cadastro, e os valores são conferidos com o XML de cada item.</li>
+                <li data-i18n="n1_d9">Fiz cada lançamento seguir o cadastro e o documento: os parâmetros da operação vêm do cadastro do ERP, a regra fiscal do item vem do pedido de compra e é confirmada pela situação tributária do XML, e os valores de cada item saem do XML, inclusive o ICMS-ST com o valor contábil completo.</li>
                 <li data-i18n="n1_d5">Criei o acompanhamento depois do lançamento: cada ajuste fica registrado, e um placar promove ou suspende as regras pelo acerto medido.</li>
-                <li><span data-i18n="n1_d7">Criei a conferência pós-lançamento: cada nota lançada pelo hub com ordem de compra é comparada com a ordem como foi aprovada, e o que sai da conta aparece destacado.</span></li>
+                <li><span data-i18n="n1_d7">Criei a conferência pós-lançamento: cada nota lançada pelo hub com ordem de compra é comparada com a ordem como foi aprovada, e o que sai da conta aparece destacado. Um vigia diário avisa só o que pede atenção, sem repetir aviso.</span></li>
               </ol></dd></div>
-              <div><dt data-i18n="lbl_layers">Decisão em camadas</dt><dd data-i18n="n1_layers">Primeiro valem as regras decididas por código, sem IA. Onde a regra não alcança, entra a IA generativa, e a gravação continua passando pela simulação e pelas travas fiscais. Na dúvida, o robô não lança e registra o motivo por escrito.</dd></div>
+              <div><dt data-i18n="lbl_layers">Decisão em camadas</dt><dd data-i18n="n1_layers">A fonte manda: documento e cadastro vêm antes de qualquer estatística, e as regras decididas por código não usam IA. Histórico e IA generativa só decidem onde não há dado escrito, e a gravação continua passando pela simulação e pelas travas fiscais. Na dúvida, o robô não lança e registra o motivo por escrito.</dd></div>
               <div><dt data-i18n="lbl_aictl">IA sob controle</dt><dd data-i18n="n1_aictl">A IA que decide não acessa o ERP, não tem ferramentas e responde num formato fechado. Quem grava é o sistema, com um usuário próprio, só nas operações liberadas uma a uma, e sem alterar o que a área de compras registrou. Os fretes não usam IA; nas notas de compra, a parte fixa das instruções vai em cache, e um teto diário de gasto suspende as chamadas.</dd></div>
               <div><dt data-i18n="lbl_engine">Motor de regras</dt><dd data-i18n="n1_engine">O motor de regras é reaproveitável. As regras nascem de hipóteses da IA, de medições em simulação e de orientações das áreas usuárias. Toda proposta da IA nasce em validação e só passa a valer depois de comprovada contra lançamentos de referência ou aprovada em revisão. Padrão abandonado não vira regra, e o comportamento recente pesa mais. A demonstração mostra algumas regras genéricas.</dd></div>
               <div><dt data-i18n="lbl_modes">Modos de operação</dt><dd><ol class="did">
@@ -1222,6 +1283,7 @@ html:not(.motion) .stack-btn{display:none}
               <h4 class="mini-h" data-i18n="lbl_meas">Medições</h4>
               <dl class="spec spec--num">
                 <div><dt data-i18n="n1_m1v">Por regra</dt><dd data-i18n="n1_m1">cada regra tem o acerto medido em modo sombra, contra lançamentos de referência, antes de valer.</dd></div>
+                <div><dt data-i18n="n1_m2v">Por origem</dt><dd data-i18n="n1_m2">cada lançamento registra a origem de cada decisão, e o painel mostra quanto cada origem participa e acerta.</dd></div>
                 <div><dt data-i18n="n1_m5v">Gradual</dt><dd data-i18n="n1_m5">sombra, assistido e automático, liberados por etapa</dd></div>
               </dl>
             </div>
@@ -1243,8 +1305,79 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 2 · plaqueta à direita, ficha em duas colunas, antes e depois no fim -->
-        <article class="ficha ficha--r" id="p-notas-debito" aria-labelledby="p2-h">
+        <!-- Ficha 2 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como validei e resultado em duas colunas; medição no fim; sem vídeo por enquanto -->
+        <article class="ficha ficha--r" id="p-bi-vendas" aria-labelledby="p10-h">
+          <div class="ficha-plate">
+            <div class="pl">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_com">Comercial</p>
+              <p class="pl-name" aria-hidden="true" data-i18n="p10n">BI de Vendas</p>
+              <p class="tag-state"><span data-i18n="st_prod">Em produção</span></p>
+            </div>
+          </div>
+          <div class="ficha-body">
+            <header>
+              <h3 class="ficha-title" id="p10-h" data-i18n="p10n">BI de Vendas</h3>
+              <p class="ficha-line" data-i18n="p10l">O motor próprio de análise de vendas do hub, com os dados direto do ERP e atualização sozinha por agenda. O departamento monta os próprios dashboards arrastando campos, a IA prepara um rascunho a partir de um pedido escrito, e cada visual explica como é calculado.</p>
+            </header>
+            <div>
+              <h4 class="mini-h impacto-h" data-i18n="lbl_impacto">O que o sistema faz</h4>
+              <div class="impacto">
+                <div><b data-i18n="n10_i1n">Self-service</b><span data-i18n="n10_i1l">o departamento monta os próprios dashboards arrastando campos para linhas, colunas, valores e filtros, com tabela dinâmica, gráficos e cartões com meta</span></div>
+                <div><b data-i18n="n10_i2n">IA monta</b><span data-i18n="n10_i2l">a partir de um pedido escrito, a IA entrega um rascunho que só é salvo com confirmação e enxerga só o catálogo de campos, nunca os dados de venda</span></div>
+                <div><b data-i18n="n10_i3n">Metas vivas</b><span data-i18n="n10_i3l">quem o administrador autoriza ajusta a meta no próprio dashboard, e cada ajuste fica no histórico</span></div>
+                <div><b data-i18n="n10_i4n">Explicável</b><span data-i18n="n10_i4l">cada visual explica como é calculado, e o administrador vê a origem técnica de cada número</span></div>
+              </div>
+              <p class="impacto-frase" data-i18n="n10_if">O sistema cuida dos dados: lê o ERP por agenda, guarda o histórico de vários anos e mostra de onde vem cada informação. As pessoas cuidam das perguntas: montam os dashboards, exploram sem alterar o original e ajustam as metas que lhes cabem.</p>
+            </div>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_cycle">Ciclo completo</h4>
+              <ol class="flow">
+                <li><span class="flow-n" aria-hidden="true">01</span><span data-i18n="n10_f1">Dados do ERP por agenda</span></li>
+                <li><span class="flow-n" aria-hidden="true">02</span><span data-i18n="n10_f2">Catálogo de campos explicado</span></li>
+                <li><span class="flow-n" aria-hidden="true">03</span><span data-i18n="n10_f3">Dashboard montado arrastando campos</span></li>
+                <li><span class="flow-n" aria-hidden="true">04</span><span data-i18n="n10_f4">Rascunho da IA, salvo com confirmação</span></li>
+                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n10_f5">Leitura e exploração sem alterar</span></li>
+                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n10_f6">Metas e bônus do mês</span></li>
+              </ol>
+            </div>
+            <dl class="spec spec--split">
+              <div class="sp-sit"><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n10_sit">Análise de vendas pede números de várias áreas do ERP no mesmo lugar, calculados pela mesma regra para todos, e dashboards que o próprio departamento consiga montar, ler e conferir.</dd></div>
+              <div class="sp-did"><dt data-i18n="lbl_did">O que fiz</dt><dd><ol class="did">
+                <li data-i18n="n10_d1">Levantei com o Comercial as análises do dia a dia e projetei e construí o motor dentro do hub, do banco de dados à tela.</li>
+                <li data-i18n="n10_d2">Reuni faturamento, pedidos, orçamentos e leads, ligações, clientes novos e bônus no mesmo motor, com histórico de vários anos. Os dados vêm direto do ERP e atualizam sozinhos por agenda, e a configuração mostra de onde vem cada informação.</li>
+                <li data-i18n="n10_d3">Criei o editor de dashboards: o departamento arrasta campos para linhas, colunas, valores e filtros e escolhe tabela dinâmica, gráficos, cartões com meta e segundo eixo.</li>
+                <li data-i18n="n10_d4">Liguei a IA ao editor: ela monta o dashboard a partir de um pedido escrito e entrega um rascunho, salvo só com confirmação. Enxerga só o catálogo de campos, nunca os dados de venda, consulta uma base de conhecimento do negócio, faz uma pergunta curta quando o pedido é ambíguo e guarda a resposta como aprendizado. Nunca afirma um filtro que não aplicou.</li>
+                <li data-i18n="n10_d5">Deixei o leitor explorar sem alterar o original: ele troca campos, filtros e ordenação e volta ao padrão quando quiser.</li>
+                <li data-i18n="n10_d6">Coloquei as metas no próprio dashboard, ajustadas por quem o administrador autoriza e com histórico, e o bônus calculado com fechamento mensal e reabertura auditada.</li>
+                <li data-i18n="n10_d7">Fiz cada visual explicar como é calculado, e o administrador vê também a origem técnica de cada número.</li>
+                <li data-i18n="n10_d8">Controlei o acesso pessoa a pessoa e registrei cada exportação em CSV ou Excel. O motor foi feito para muita gente ao mesmo tempo e funciona no celular.</li>
+              </ol></dd></div>
+              <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n10_how">Certifiquei cada base no banco antes de abrir os dashboards: faturamento ao centavo, orçamentos mês a mês, ligações registro a registro e bônus linha a linha, contra a mesma informação lida do ERP. A IA passou por uma bateria de pedidos de teste antes de ser ligada, e cada pedido real fica registrado.</dd></div>
+              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n10_res">Em produção: o departamento monta, lê e explora os próprios dashboards no hub, com os dados do ERP atualizados sozinhos, as metas ajustadas no próprio dashboard e o bônus fechado mês a mês.</dd></div>
+            </dl>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_meas">Medições</h4>
+              <dl class="spec spec--num">
+                <div><dt data-i18n="n10_m1v">Até 3,7 s</dt><dd data-i18n="n10_m1">para abrir um dashboard pela primeira vez; com o cache, que vale para todas as pessoas, ele abre em menos de 0,3 s.</dd></div>
+              </dl>
+            </div>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_tech">Tecnologias</h4>
+              <ul class="cables">
+                <li>C# / .NET</li><li data-i18n="n1_t2">ASP.NET Core (serviços em segundo plano)</li><li>SQL Server (columnstore)</li><li>Next.js / React / TypeScript</li><li data-i18n="n1_t4">API de IA generativa</li><li data-i18n="n10_t6">Exportação CSV e Excel</li>
+              </ul>
+            </div>
+            <p class="reel-cta"><span data-i18n="reel_cta">Quer conversar sobre este sistema?</span> <a href="#contato" data-i18n="reel_cta_link">Fale comigo</a></p>
+            <div class="ficha-links">
+              <a class="btn btn--sm" href="demo/index.html#/bi_vendas"><span data-i18n="open_sys">Abrir o sistema</span><svg class="ico ico--right" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
+              <a class="ext" href="demo/index.html#/bi_vendas/manual"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><span data-i18n="read_manual">Ler o manual</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ficha 3 · plaqueta à esquerda, ficha em duas colunas, antes e depois no fim -->
+        <article class="ficha" id="p-notas-debito" aria-labelledby="p2-h">
           <div class="ficha-plate">
             <div class="pl">
               <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
@@ -1264,7 +1397,7 @@ html:not(.motion) .stack-btn{display:none}
                 <div><b data-i18n="n2_i1n">Do pedido</b><span data-i18n="n2_i1l">a nota nasce do pedido e do adiantamento do cliente, sem digitação</span></div>
                 <div><b data-i18n="n2_i2n">Automático</b><span data-i18n="n2_i2l">criação, envio e vínculo saem por rotina, e o pedido só avança depois da autorização</span></div>
                 <div><b data-i18n="n2_i3n">Vinculada</b><span data-i18n="n2_i3l">a nota de venda cita a Nota de Débito, com o vínculo gravado a tempo da transmissão</span></div>
-                <div><b data-i18n="n2_i4n">Nota a nota</b><span data-i18n="n2_i4l">o painel mostra a situação de cada nota, e o sistema avisa por e-mail o que precisa de uma pessoa</span></div>
+                <div><b data-i18n="n2_i4n">Nota a nota</b><span data-i18n="n2_i4l">o painel mostra a situação de cada nota; a que tem pendência de cadastro fica de lado com o motivo, e a fila segue</span></div>
               </div>
               <p class="impacto-frase" data-i18n="n2_if">O sistema monta a nota a partir do pedido, envia pelo ERP e grava o vínculo com a venda. A rotina faz o trabalho repetitivo, e as pessoas acompanham pelo painel e são avisadas quando algo pede decisão.</p>
             </div>
@@ -1276,11 +1409,13 @@ html:not(.motion) .stack-btn{display:none}
                 <li data-i18n="n2_d3">Automatizei o envio à SEFAZ pelo próprio ERP, que continua assinando e transmitindo. O pedido só avança depois da autorização.</li>
                 <li data-i18n="n2_d4">Fiz o vínculo com a nota de venda ser gravado sozinho, a tempo da transmissão.</li>
                 <li data-i18n="n2_d7">Ensinei o fluxo a repartir um adiantamento que cobre vários pedidos, cada um com a sua Nota de Débito. Quando os valores não fecham, nenhuma nota é criada e o sistema avisa por e-mail.</li>
+                <li data-i18n="n2_d8">Tratei a venda à vista paga em partes: cada pagamento gera a sua Nota de Débito, o pedido segura até o valor completar, a venda referencia todas as notas e cada etapa sai por e-mail.</li>
+                <li data-i18n="n2_d9">Coloquei a conferência do cadastro antes da emissão: com pendência, a nota fica de lado com o motivo, o responsável recebe e-mail na hora e a fila segue com as outras. Corrigido o cadastro, ela retoma sozinha.</li>
                 <li data-i18n="n2_d5">Validei tudo antes de ligar e deixei uma chave para desligar a automação sem precisar de versão nova.</li>
                 <li data-i18n="n2_d6">Montei o painel nota a nota e os avisos por e-mail, e reescrevi as consultas: a abertura do painel caiu de 13 s para 0,1 s, e a rotina do vínculo passou a fazer mais de 10 vezes menos leituras no banco.</li>
               </ol></dd></div>
               <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n2_how">Painel e rotina do vínculo foram medidos antes e depois da reescrita, com prova em modo só leitura de que a consulta nova devolvia as mesmas linhas.</dd></div>
-              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n2_res">Em produção: emissão e vínculo saem pelo próprio sistema, e o painel mostra a situação de cada nota.</dd></div>
+              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n2_res">Em produção: emissão e vínculo saem pelo próprio sistema, inclusive no adiantamento que cobre vários pedidos e na venda à vista paga em partes, e o painel mostra a situação de cada nota.</dd></div>
             </dl>
             <div>
               <h4 class="mini-h" data-i18n="lbl_ba">Antes e depois</h4>
@@ -1317,8 +1452,8 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 3 · o que o sistema tem abre a ficha, em duas colunas; sem antes e depois -->
-        <article class="ficha" id="p-auto-crm" aria-labelledby="p3-h">
+        <!-- Ficha 4 · plaqueta à direita, o que o sistema tem abre a ficha, em duas colunas; sem antes e depois -->
+        <article class="ficha ficha--r" id="p-auto-crm" aria-labelledby="p3-h">
           <div class="ficha-plate">
             <div class="pl">
               <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
@@ -1337,7 +1472,7 @@ html:not(.motion) .stack-btn{display:none}
               <div class="impacto">
                 <div><b data-i18n="n3_i1n">Por setor</b><span data-i18n="n3_i1l">cada equipe comercial pode montar na tela o próprio funil, cadências, metas e modelos, sem misturar dados entre setores</span></div>
                 <div><b data-i18n="n3_i2n">Carteira</b><span data-i18n="n3_i2l">cada contato registrado já marca o próximo, e o retorno vencido volta para a fila do vendedor</span></div>
-                <div><b data-i18n="n3_i3n">Cadências</b><span data-i18n="n3_i3l">réguas editáveis de prospecção e de recompra, com as tarefas do dia organizadas por data</span></div>
+                <div><b data-i18n="n3_i3n">Em campo</b><span data-i18n="n3_i3l">no celular, o vendedor vê os clientes da carteira num raio, o próximo pela distância e a rota, e a posição dele nunca sai do aparelho</span></div>
                 <div><b data-i18n="n3_i4n">3 idiomas</b><span data-i18n="n3_i4l">telas, mensagens e resumos por IA em português, espanhol e inglês</span></div>
               </div>
               <p class="impacto-frase" data-i18n="n3_if">Um CRM configurável por setor, sem limite de setores, usuários ou contatos. O sistema cuida do relógio: cada contato registrado marca o próximo, e o histórico e as vendas lidas do ERP ficam no mesmo lugar. O vendedor fica com a conversa e a negociação.</p>
@@ -1347,11 +1482,13 @@ html:not(.motion) .stack-btn{display:none}
               <dl class="spec spec--split">
                 <div><dt data-i18n="n3_k1">Kanban</dt><dd data-i18n="n3_v1">Cada vendedor tem o seu funil, com colunas e metas que a gestão configura.</dd></div>
                 <div><dt data-i18n="n3_k2">Cadências</dt><dd data-i18n="n3_v2">Réguas editáveis de prospecção e de recompra, com as tarefas de cada contato organizadas por data.</dd></div>
-                <div><dt data-i18n="n3_k3">Prospects e nutrição</dt><dd data-i18n="n3_v3">O lead novo entra na régua de prospecção, e quem ainda não está pronto para comprar segue em nutrição.</dd></div>
+                <div><dt data-i18n="n3_k3">Leads em duas trilhas</dt><dd data-i18n="n3_v3">O lead novo segue uma de duas trilhas com etapas: prospecção, para quem já pode comprar, e nutrição, para quem ainda não está pronto.</dd></div>
                 <div><dt data-i18n="n3_k4">Disparo em massa</dt><dd data-i18n="n3_v4">E-mail e WhatsApp para vários contatos de uma vez, com modelos de mensagem e histórico registrado. Cada contato recebe uma mensagem por envio, o número sai com o código do país do cadastro e o que não pode sair fica bloqueado.</dd></div>
                 <div><dt data-i18n="n3_k5">Metas</dt><dd data-i18n="n3_v5">Metas por pessoa medidas no próprio sistema, ao lado do espelho dos números do ERP, com a origem de cada indicador à vista. Uma pessoa pode reunir mais de um código de vendedor, sem dobrar o total do setor.</dd></div>
-                <div><dt data-i18n="n3_k6">IA generativa</dt><dd data-i18n="n3_v6">Escreve resumos do cliente e mensagens de acompanhamento em três idiomas.</dd></div>
-                <div><dt data-i18n="n3_k7">Mapa por país</dt><dd data-i18n="n3_v7">Um globo navegável mostra cada mercado, com as linhas de produto, os clientes e os prospects do país.</dd></div>
+                <div><dt data-i18n="n3_k8">Perdas</dt><dd data-i18n="n3_v8">A perda de orçamento segue a mesma lógica do pedido fechado: registra valor e motivo, e o cliente volta à base num ciclo novo. Uma aba própria mostra as perdas por período, vendedor e motivo.</dd></div>
+                <div><dt data-i18n="n3_k6">IA generativa</dt><dd data-i18n="n3_v6">Escreve mensagens de acompanhamento em três idiomas e prepara o resumo do cliente antes da visita.</dd></div>
+                <div><dt data-i18n="n3_k7">Mapa em três leituras</dt><dd data-i18n="n3_v7">O mundo, o Brasil por estado e a localização. Na leitura por localização, o vendedor vê a própria posição, os clientes da carteira num raio, o próximo cliente pela distância e cores pelo tempo sem contato, com satélite, vista da rua e rota dentro do hub. A posição do vendedor nunca sai do celular.</dd></div>
+                <div><dt data-i18n="n3_k9">Roteiros e endereços</dt><dd data-i18n="n3_v9">Roteiros com várias paradas ficam salvos e reabrem depois. O endereço segue o formato de cada país, o servidor localiza o cliente pelo endereço e, sem precisão de rua, o cliente aparece como sem localização.</dd></div>
               </dl>
             </div>
             <dl class="spec">
@@ -1362,11 +1499,12 @@ html:not(.motion) .stack-btn{display:none}
                 <li data-i18n="n3_d3">Coloquei o retorno em regra: cada contato registrado marca a data do próximo, e o cliente com retorno vencido volta para a fila do vendedor.</li>
                 <li data-i18n="n3_d4">Liguei o sistema ao ERP por um espelho local: ele lê vendas e metas por sincronização e nunca grava no ERP.</li>
                 <li data-i18n="n3_d5">Integrei o envio pelo e-mail de cada vendedor e pela plataforma de WhatsApp, e a IA generativa com roteiros editáveis na própria tela.</li>
+                <li data-i18n="n3_d6">Coloquei a ajuda dentro do sistema: cada aba tem tour guiado e quadro de demonstração, e o gerencial explica cada número.</li>
               </ol></dd></div>
               <div><dt data-i18n="p4n">Motor de clientes</dt><dd data-i18n="n3_talk">São sistemas separados: o lead de campanha chega pela integração de leads e WhatsApp e cai na caixa de leads novos do AUTO CRM, e a reativação de clientes do motor não passa pelo CRM.</dd></div>
-              <div><dt data-i18n="lbl_size">Tamanho</dt><dd data-i18n="n3_size">144 rotas de API e 34 tabelas próprias.</dd></div>
-              <div><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n3_how">A configuração por setor foi conferida no código do sistema.</dd></div>
-              <div><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n3_res">Em produção: a carteira, o histórico e as tarefas do dia de cada vendedor ficam num só lugar, e os indicadores de contatos e orçamentos saem do próprio sistema.</dd></div>
+              <div><dt data-i18n="lbl_size">Tamanho</dt><dd data-i18n="n3_size">156 rotas de API e 35 tabelas próprias.</dd></div>
+              <div><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n3_how">A configuração por setor foi conferida no código do sistema, e o mapa por localização foi testado com um roteiro de GPS simulado antes de chegar aos vendedores.</dd></div>
+              <div><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n3_res">Em produção: carteira, histórico, tarefas do dia e roteiros de visita de cada vendedor ficam num só lugar, e os indicadores de contatos, orçamentos e perdas saem do próprio sistema.</dd></div>
             </dl>
             <div>
               <h4 class="mini-h" data-i18n="lbl_flow">Fluxo</h4>
@@ -1375,8 +1513,8 @@ html:not(.motion) .stack-btn{display:none}
                 <li><span class="flow-n" aria-hidden="true">02</span><span data-i18n="n3_f2">Prospecção com cadência</span></li>
                 <li><span class="flow-n" aria-hidden="true">03</span><span data-i18n="n3_f3">Nutrição ou conversão</span></li>
                 <li><span class="flow-n" aria-hidden="true">04</span><span data-i18n="n3_f4">Carteira e funil</span></li>
-                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n3_f5">Pedido fechado</span></li>
-                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n3_f6">Novo ciclo de recompra</span></li>
+                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n3_f5">Pedido fechado ou perda</span></li>
+                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n3_f6">Novo ciclo na base</span></li>
               </ol>
             </div>
             <div>
@@ -1397,7 +1535,70 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 4 · plaqueta à direita, a medição abre a ficha -->
+        <!-- Ficha 5 · plaqueta à esquerda; situação, o que fiz, como validei e resultado em duas colunas, fluxo no fim; sem vídeo por enquanto -->
+        <article class="ficha" id="p-validacao-nfe-oc" aria-labelledby="p11-h">
+          <div class="ficha-plate">
+            <div class="pl">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_fc">Fiscal · Compras</p>
+              <p class="pl-name" aria-hidden="true" data-i18n="p11n">Validação NF-e × OC</p>
+              <p class="tag-state"><span data-i18n="st_prod">Em produção</span></p>
+            </div>
+          </div>
+          <div class="ficha-body">
+            <header>
+              <h3 class="ficha-title" id="p11-h" data-i18n="p11n">Validação NF-e × OC</h3>
+              <p class="ficha-line" data-i18n="p11l">Confere cada nota de fornecedor contra a ordem de compra em dois momentos: quando o XML chega e de novo na entrada. Compara tudo ao centavo, mostra nota e pedido lado a lado e não grava nada: só lê.</p>
+            </header>
+            <div>
+              <h4 class="mini-h impacto-h" data-i18n="lbl_impacto">O que o sistema faz</h4>
+              <div class="impacto">
+                <div><b data-i18n="n11_i1n">Na chegada</b><span data-i18n="n11_i1l">a conferência roda quando o XML chega e de novo na entrada, para perceber pedido alterado depois</span></div>
+                <div><b data-i18n="n11_i2n">Ao centavo</b><span data-i18n="n11_i2l">preço, quantidade, totais, dados fiscais, pagamento, frete e prazo, item a item</span></div>
+                <div><b data-i18n="n11_i3n">Lado a lado</b><span data-i18n="n11_i3l">nota e pedido na mesma tela, com a divergência embaixo de cada item e a entrega parcial sinalizada como regular</span></div>
+                <div><b data-i18n="n11_i4n">Só leitura</b><span data-i18n="n11_i4l">não grava no ERP; tolerâncias e exceções ficam registradas pelo administrador</span></div>
+              </div>
+              <p class="impacto-frase" data-i18n="n11_if">O sistema faz a conferência campo a campo, casa os itens e aponta cada divergência. As pessoas de Compras e do Fiscal decidem o que fazer com ela, e o administrador registra as tolerâncias e as exceções, que valem para as próximas notas.</p>
+            </div>
+            <dl class="spec spec--split">
+              <div class="sp-sit"><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n11_sit">Cada nota de fornecedor precisa bater com a ordem de compra aprovada: preço, quantidade, impostos, pagamento, frete e prazo. Como o pedido pode mudar depois da emissão da nota, a conferência precisa se repetir na entrada.</dd></div>
+              <div class="sp-did"><dt data-i18n="lbl_did">O que fiz</dt><dd><ol class="did">
+                <li data-i18n="n11_d1">Levantei com Compras e o Fiscal o que precisa bater entre nota e pedido, mapeei campo a campo a ordem de compra e o XML e projetei e construí o sistema, do banco de dados à tela.</li>
+                <li data-i18n="n11_d2">Fiz a conferência rodar em dois momentos: assim que o XML chega e de novo na entrada da nota, para perceber o pedido alterado depois.</li>
+                <li data-i18n="n11_d3">Escrevi a comparação ao centavo de preço, quantidade, totais, dados fiscais, condição de pagamento, frete e prazo de entrega.</li>
+                <li data-i18n="n11_d4">Ensinei o sistema a casar cada item da nota com o do pedido pelo número do pedido, pelo histórico do fornecedor, pelo preço e pela descrição, com equivalência de unidades.</li>
+                <li data-i18n="n11_d5">Montei a tela com nota e pedido lado a lado e a divergência embaixo de cada item. A entrega parcial, com saldo a receber no pedido, aparece como situação regular.</li>
+                <li data-i18n="n11_d6">Deixei o sistema só de leitura: não lança, não altera o pedido e não grava no ERP. Tolerâncias e exceções são registradas pelo administrador, e cada mudança fica no registro com o usuário.</li>
+              </ol></dd></div>
+              <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n11_how">Testei a conferência de ponta a ponta com notas reais e ajustei as regras depois de medir, separando o que é divergência do que é só aviso.</dd></div>
+              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n11_res">Em produção: cada nota de fornecedor chega à entrada já conferida contra o pedido, com a divergência apontada item a item na tela.</dd></div>
+            </dl>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_flow">Fluxo</h4>
+              <ol class="flow">
+                <li><span class="flow-n" aria-hidden="true">01</span><span data-i18n="n11_f1">XML do fornecedor chega</span></li>
+                <li><span class="flow-n" aria-hidden="true">02</span><span data-i18n="n11_f2">Pedido de compra lido do ERP</span></li>
+                <li><span class="flow-n" aria-hidden="true">03</span><span data-i18n="n11_f3">Itens casados</span></li>
+                <li><span class="flow-n" aria-hidden="true">04</span><span data-i18n="n11_f4">Comparação ao centavo</span></li>
+                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n11_f5">Nota e pedido lado a lado</span></li>
+                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n11_f6">Nova conferência na entrada</span></li>
+              </ol>
+            </div>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_tech">Tecnologias</h4>
+              <ul class="cables">
+                <li>C# / .NET</li><li data-i18n="n1_t2">ASP.NET Core (serviços em segundo plano)</li><li>SQL Server</li><li>Next.js / React / TypeScript</li><li data-i18n="n11_t5">XML de NF-e</li><li data-i18n="n7_t5">Integração com ERP (somente leitura)</li>
+              </ul>
+            </div>
+            <p class="reel-cta"><span data-i18n="reel_cta">Quer conversar sobre este sistema?</span> <a href="#contato" data-i18n="reel_cta_link">Fale comigo</a></p>
+            <div class="ficha-links">
+              <a class="btn btn--sm" href="demo/index.html#/validacao_nfe_oc"><span data-i18n="open_sys">Abrir o sistema</span><svg class="ico ico--right" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
+              <a class="ext" href="demo/index.html#/validacao_nfe_oc/manual"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><span data-i18n="read_manual">Ler o manual</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ficha 6 · plaqueta à direita, a medição abre a ficha -->
         <article class="ficha ficha--r" id="p-motor-clientes" aria-labelledby="p4-h">
           <div class="ficha-plate">
             <div class="pl">
@@ -1426,6 +1627,7 @@ html:not(.motion) .stack-btn{display:none}
               <div><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n4_sit">A reativação de clientes pelo WhatsApp pede uma regra clara de quem recebe a mensagem e quando. Projetei e construí um motor dentro do hub, com essa regra documentada e ajustável na tela.</dd></div>
               <div><dt data-i18n="n4_k1">Análise da base</dt><dd data-i18n="n4_v1">De segunda a sexta, o motor analisa a base de clientes do ERP e monta a fila de quem chamar de volta, por ordem de prioridade. O critério é da empresa, fica documentado e pode ser ajustado na tela, sem IA nessa etapa.</dd></div>
               <div><dt data-i18n="n4_k2">Disparo e retorno</dt><dd data-i18n="n4_v2">A mensagem sai pelo WhatsApp oficial e a resposta volta para o hub. Orçamento, compra e perda são medidos contra o ERP, e a negociação segue com o vendedor da carteira. No painel, os resultados da reativação e do atendimento com IA podem ser filtrados por linha comercial.</dd></div>
+              <div><dt data-i18n="n4_k5">Troca de carteira</dt><dd data-i18n="n4_v5">Quando o cliente muda de carteira, o cartão dele no funil passa ao vendedor que atende hoje. A regra nasceu em modo sombra, e cada troca fica registrada.</dd></div>
               <div><dt data-i18n="n4_k3">Prospecção</dt><dd><span data-i18n="n4_v3">Para quem ainda não é cliente, o motor busca prospects nos dados abertos de CNPJ da Receita Federal, com mais de 28 milhões de estabelecimentos ativos, filtrados pelo perfil de cliente que a empresa procura. O retorno da prospecção tem aba própria nos resultados, contado pelo mês do disparo.</span> <span class="stamp" data-i18n="st_impl">Em implantação</span></dd></div>
               <div><dt data-i18n="n4_k4">Atendimento com IA</dt><dd data-i18n="n4_v4">Na integração de atendimento com IA, criei uma trava que percebe quando a IA entra em loop e passa a conversa para uma pessoa. A ligação entre vendedor e atendente é configurada numa tela do hub.</dd></div>
               <div><dt data-i18n="p3n">AUTO CRM</dt><dd data-i18n="n4_talk">São sistemas separados: a reativação do motor não passa pelo AUTO CRM, e o lead de campanha chega ao AUTO CRM pela integração de leads e WhatsApp, não pelo motor.</dd></div>
@@ -1467,7 +1669,133 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 5 · a situação abre a ficha, o ciclo fecha; duas metades lado a lado: pesquisa anônima e pesquisa identificada -->
+        <!-- Ficha 7 · plaqueta à esquerda; situação, o que fiz, como validei e resultado em duas colunas, fluxo no fim; sem vídeo por enquanto -->
+        <article class="ficha" id="p-inventario-bobinas" aria-labelledby="p12-h">
+          <div class="ficha-plate">
+            <div class="pl">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_op">Operação</p>
+              <p class="pl-name" aria-hidden="true" data-i18n="p12n">Inventário de Bobinas</p>
+              <p class="tag-state"><span data-i18n="st_prod">Em produção</span></p>
+            </div>
+          </div>
+          <div class="ficha-body">
+            <header>
+              <h3 class="ficha-title" id="p12-h" data-i18n="p12n">Inventário de Bobinas</h3>
+              <p class="ficha-line" data-i18n="p12l">O aplicativo de celular que mede pela foto o fio de cada bobina, para inventários rápidos no chão de fábrica. A IA de visão localiza e mede cada bobina, a calibração por tipo de fio converte a medida em peso e comprimento, e a contagem segue mesmo sem sinal.</p>
+            </header>
+            <div>
+              <h4 class="mini-h impacto-h" data-i18n="lbl_impacto">O que o sistema faz</h4>
+              <div class="impacto">
+                <div><b data-i18n="n12_i1n">Pela foto</b><span data-i18n="n12_i1l">o tubo de diâmetro conhecido serve de régua, e a medida do fio sai da própria foto</span></div>
+                <div><b data-i18n="n12_i2n">IA de visão</b><span data-i18n="n12_i2l">localiza e mede cada bobina na foto, e a câmera ao vivo guia o enquadramento</span></div>
+                <div><b data-i18n="n12_i3n">Offline</b><span data-i18n="n12_i3l">sem sinal, as leituras ficam no celular e são enviadas sozinhas quando a conexão volta, sem perder nenhuma</span></div>
+                <div><b data-i18n="n12_i4n">Calibrável</b><span data-i18n="n12_i4l">a calibração por tipo de fio converte a medida em peso e comprimento</span></div>
+              </div>
+              <p class="impacto-frase" data-i18n="n12_if">O aplicativo faz a medida e a conta: localiza as bobinas, mede o fio e converte em peso e comprimento. As pessoas fazem a contagem por setor, com o login do hub, e a foto de cada leitura fica guardada para a conferência.</p>
+            </div>
+            <dl class="spec spec--split">
+              <div class="sp-sit"><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n12_sit">Inventário de fio em bobina pede saber quanto fio resta em cada uma, bobina a bobina, no chão de fábrica, onde o sinal de rede nem sempre alcança.</dd></div>
+              <div class="sp-did"><dt data-i18n="lbl_did">O que fiz</dt><dd><ol class="did">
+                <li data-i18n="n12_d1">Levantei com a equipe do inventário como a contagem acontece no chão de fábrica e projetei e construí o aplicativo e a API, com o login do hub.</li>
+                <li data-i18n="n12_d2">Usei o tubo de diâmetro conhecido como régua da foto: a medida do fio sai da escala que ele dá, sem régua nenhuma na hora da contagem.</li>
+                <li data-i18n="n12_d3">Liguei a IA de visão para localizar e medir cada bobina, com a câmera ao vivo guiando o enquadramento antes da foto.</li>
+                <li data-i18n="n12_d4">Criei a calibração por tipo de fio, que converte a medida em peso e comprimento e tem conferência: depois de gravar o fator, uma nova foto da mesma bobina precisa ficar dentro da tolerância.</li>
+                <li data-i18n="n12_d5">Organizei a contagem por setores, abertos e encerrados por quem tem permissão, com a foto de cada leitura guardada para a conferência.</li>
+                <li data-i18n="n12_d6">Fiz o aplicativo funcionar sem sinal: as leituras ficam numa fila no celular e são enviadas sozinhas quando a conexão volta, e nenhuma se perde, nem quando o servidor recusa um envio.</li>
+              </ol></dd></div>
+              <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n12_how">Comparei a medida da IA com a medida feita à mão nas mesmas fotos de teste antes do uso real. Na calibração, uma nova foto da mesma bobina confirma o fator antes de ele valer.</dd></div>
+              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n12_res">Em produção: o inventário de bobinas é feito pelo celular, setor por setor, com cada leitura medida pela foto, convertida em peso e comprimento e guardada para conferência.</dd></div>
+            </dl>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_flow">Fluxo</h4>
+              <ol class="flow">
+                <li><span class="flow-n" aria-hidden="true">01</span><span data-i18n="n12_f1">Login do hub no celular</span></li>
+                <li><span class="flow-n" aria-hidden="true">02</span><span data-i18n="n12_f2">Câmera guia o enquadramento</span></li>
+                <li><span class="flow-n" aria-hidden="true">03</span><span data-i18n="n12_f3">IA localiza e mede</span></li>
+                <li><span class="flow-n" aria-hidden="true">04</span><span data-i18n="n12_f4">Peso e comprimento pela calibração</span></li>
+                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n12_f5">Contagem por setor</span></li>
+                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n12_f6">Envio quando há sinal</span></li>
+              </ol>
+            </div>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_tech">Tecnologias</h4>
+              <ul class="cables">
+                <li data-i18n="n12_t1">Aplicativo instalável (PWA)</li><li data-i18n="n12_t2">Câmera ao vivo no navegador</li><li data-i18n="n12_t3">API de IA de visão</li><li data-i18n="n12_t4">Fila sem sinal no celular</li><li>C# / .NET</li><li>SQL Server</li>
+              </ul>
+            </div>
+            <p class="reel-cta"><span data-i18n="reel_cta">Quer conversar sobre este sistema?</span> <a href="#contato" data-i18n="reel_cta_link">Fale comigo</a></p>
+            <div class="ficha-links">
+              <a class="btn btn--sm" href="demo/index.html#/inventario_bobinas"><span data-i18n="open_sys">Abrir o sistema</span><svg class="ico ico--right" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
+              <a class="ext" href="demo/index.html#/inventario_bobinas/manual"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><span data-i18n="read_manual">Ler o manual</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ficha 8 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como validei e resultado em duas colunas; sem vídeo por enquanto -->
+        <article class="ficha ficha--r" id="p-saldo-venda" aria-labelledby="p13-h">
+          <div class="ficha-plate">
+            <div class="pl">
+              <div class="tag-top"><span class="rivet"></span><span data-i18n="asset">Sistema</span><span class="rivet"></span></div>
+              <p class="tag-area" data-i18n="ar_com">Comercial</p>
+              <p class="pl-name" aria-hidden="true" data-i18n="p13n">Saldo para Venda</p>
+              <p class="tag-state"><span data-i18n="st_prod">Em produção</span></p>
+            </div>
+          </div>
+          <div class="ficha-body">
+            <header>
+              <h3 class="ficha-title" id="p13-h" data-i18n="p13n">Saldo para Venda</h3>
+              <p class="ficha-line" data-i18n="p13l">Cruza estoque, carteira de pedidos e entradas previstas e mostra, pedido a pedido, o que pode ser atendido no prazo: atende, atende em parte ou não atende, com o que falta. As visões seguem a área de produto, o representante e a equipe.</p>
+            </header>
+            <div>
+              <h4 class="mini-h impacto-h" data-i18n="lbl_impacto">O que o sistema faz</h4>
+              <div class="impacto">
+                <div><b data-i18n="n13_i1n">Por prazo</b><span data-i18n="n13_i1l">cada pedido sai como atende, atende em parte ou não atende, com o que falta, e cada entrada prevista conta a partir da própria data</span></div>
+                <div><b data-i18n="n13_i2n">Antecipação</b><span data-i18n="n13_i2l">uma aba mostra o que pode faturar hoje só com o estoque</span></div>
+                <div><b data-i18n="n13_i3n">Por área</b><span data-i18n="n13_i3l">visões por área de produto e por representante, com o relatório diário de cada representante</span></div>
+                <div><b data-i18n="n13_i4n">Equipe</b><span data-i18n="n13_i4l">o supervisor vê a equipe inteira numa visão própria, montada sozinha a partir dos pedidos</span></div>
+              </div>
+              <p class="impacto-frase" data-i18n="n13_if">O sistema faz o cruzamento pedido a pedido, na ordem do prazo de entrega, e monta as visões e o relatório diário. As pessoas do Comercial decidem com a lista pronta o que confirmar ao cliente e o que antecipar.</p>
+            </div>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_cycle">Ciclo completo</h4>
+              <ol class="flow">
+                <li><span class="flow-n" aria-hidden="true">01</span><span data-i18n="n13_f1">Estoque de hoje</span></li>
+                <li><span class="flow-n" aria-hidden="true">02</span><span data-i18n="n13_f2">Entradas previstas por data</span></li>
+                <li><span class="flow-n" aria-hidden="true">03</span><span data-i18n="n13_f3">Carteira na ordem do prazo</span></li>
+                <li><span class="flow-n" aria-hidden="true">04</span><span data-i18n="n13_f4">Atende, em parte ou não</span></li>
+                <li><span class="flow-n" aria-hidden="true">05</span><span data-i18n="n13_f5">Antecipação do dia</span></li>
+                <li><span class="flow-n" aria-hidden="true">06</span><span data-i18n="n13_f6">Relatório diário</span></li>
+              </ol>
+            </div>
+            <dl class="spec spec--split">
+              <div class="sp-sit"><dt data-i18n="lbl_sit">Situação</dt><dd data-i18n="n13_sit">Confirmar prazo ao cliente pede saber, pedido a pedido, se o estoque de hoje e as entradas previstas cobrem a carteira, na ordem em que as entregas vencem.</dd></div>
+              <div class="sp-did"><dt data-i18n="lbl_did">O que fiz</dt><dd><ol class="did">
+                <li data-i18n="n13_d1">Levantei com o Comercial como a disponibilidade era conferida e projetei e construí o sistema, do banco de dados à tela.</li>
+                <li data-i18n="n13_d2">Escrevi a regra do cruzamento: o estoque e as entradas previstas atendem a carteira na ordem do prazo de entrega, e cada entrada conta a partir da própria data.</li>
+                <li data-i18n="n13_d3">Fiz cada pedido sair com a situação e com o que falta naquele pedido. Quando não atende, a tela mostra a próxima entrada, para apoiar a conversa sobre a data.</li>
+                <li data-i18n="n13_d4">Criei a aba de antecipação, que mostra o que pode faturar hoje só com o estoque.</li>
+                <li data-i18n="n13_d5">Criei o cadastro das entradas previstas no hub, com motivo e histórico em cada alteração; cada entrada baixa sozinha quando a entrada real acontece no ERP.</li>
+                <li data-i18n="n13_d6">Montei as visões por área, por representante e por equipe, com o relatório diário de cada representante, e deixei o ERP só para leitura.</li>
+              </ol></dd></div>
+              <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n13_how">Conferi o resultado produto a produto contra a carteira lida direto no ERP. Os tipos de pedido que contam como demanda ficam na configuração de cada área e mudam sem versão nova.</dd></div>
+              <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n13_res">Em produção: o Comercial vê, pedido a pedido, o que pode ser atendido no prazo e o que já pode faturar hoje, por área, por representante e por equipe.</dd></div>
+            </dl>
+            <div>
+              <h4 class="mini-h" data-i18n="lbl_tech">Tecnologias</h4>
+              <ul class="cables">
+                <li>C# / .NET</li><li>ASP.NET Core</li><li>SQL Server</li><li>Next.js / React / TypeScript</li><li data-i18n="n7_t5">Integração com ERP (somente leitura)</li><li data-i18n="n13_t6">Relatório em CSV</li>
+              </ul>
+            </div>
+            <p class="reel-cta"><span data-i18n="reel_cta">Quer conversar sobre este sistema?</span> <a href="#contato" data-i18n="reel_cta_link">Fale comigo</a></p>
+            <div class="ficha-links">
+              <a class="btn btn--sm" href="demo/index.html#/saldo_venda"><span data-i18n="open_sys">Abrir o sistema</span><svg class="ico ico--right" aria-hidden="true" focusable="false"><use href="#i-right"/></svg></a>
+              <a class="ext" href="demo/index.html#/saldo_venda/manual"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><span data-i18n="read_manual">Ler o manual</span></a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Ficha 9 · a situação abre a ficha, o ciclo fecha; duas metades lado a lado: pesquisa anônima e pesquisa identificada -->
         <article class="ficha" id="p-pesquisa-clima" aria-labelledby="p5-h">
           <div class="ficha-plate">
             <div class="pl">
@@ -1546,7 +1874,7 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 6 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como medi e resultado em duas colunas -->
+        <!-- Ficha 10 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como medi e resultado em duas colunas -->
         <article class="ficha ficha--r" id="p-gestao-pessoas" aria-labelledby="p8-h">
           <div class="ficha-plate">
             <div class="pl">
@@ -1567,6 +1895,7 @@ html:not(.motion) .stack-btn{display:none}
                 <div><b data-i18n="n8_i1n">Da folha</b><span data-i18n="n8_i1l">Admissão ou desligamento lido da folha vira entrevista ou conversa na fila do RH, sem controle manual de datas</span></div>
                 <div><b data-i18n="n8_i2n">30 e 90 dias</b><span data-i18n="n8_i2l">A rotina abre as conversas de experiência no prazo; concluir a de 30 já agenda a de 90</span></div>
                 <div><b data-i18n="n8_i3n">IA sem nome</b><span data-i18n="n8_i3l">As análises por IA recebem as respostas sem nome, data ou identificador de pessoa</span></div>
+                <div><b data-i18n="n8_i4n">Agregado</b><span data-i18n="n8_i4l">O assistente responde indicadores sensíveis só de forma agregada, e travas juntam grupos pequenos para ninguém ser identificado</span></div>
               </div>
               <p class="impacto-frase" data-i18n="n8_if">O robô cuida do calendário e das filas: lê a folha, cria o registro e mostra o prazo. As pessoas do RH cuidam da conversa e do registro do que foi dito. Histórico e conversas novas ficam no mesmo lugar, com acesso controlado pelo hub.</p>
             </div>
@@ -1588,7 +1917,7 @@ html:not(.motion) .stack-btn{display:none}
                   <li data-i18n="n8_d2">Criei a rotina que lê a folha a cada 4 horas, só para leitura: rescisão nova vira entrevista a preencher, quem é admitido em contrato de experiência entra na fila da conversa de 30 dias desde a admissão, e concluir a de 30 já abre a de 90. Um índice único impede criar em dobro.</li>
                   <li data-i18n="n8_d3">Montei os feedbacks semestrais por equipe, com a equipe vinda da folha e o gestor vindo do portal do colaborador. O próximo nasce agendado seis meses depois, e os lembretes por e-mail nascem desligados e, quando ligados, saem só em dia útil.</li>
                   <li data-i18n="n8_d4">Fiz o perfil de permanência de cada cargo só com fatores ligados à função. A aderência ajuda a conversa e não elimina candidato, e nenhum critério vedado pela Lei 9.029/95 entra no perfil.</li>
-                  <li data-i18n="n8_d5">Criei um assistente do RH só de leitura, com conversas separadas que guardam o próprio contexto, uma lista fechada de consultas e recusa fixa para o que não é de RH; cada pergunta fica registrada. As análises por IA recebem as respostas com setor, cargo e tempo de casa, sem nome, data ou identificador; no texto livre, o nome do colaborador, do entrevistador e do coordenador é trocado por um marcador.</li>
+                  <li data-i18n="n8_d5">Criei um assistente do RH só de leitura, com conversas separadas que guardam o próprio contexto, uma lista fechada de consultas e recusa fixa para o que não é de RH; cada pergunta fica registrada. Indicadores sensíveis saem só agregados, e travas juntam grupos pequenos para ninguém ser identificado. As análises por IA recebem as respostas com setor, cargo e tempo de casa, sem nome, data ou identificador; no texto livre, o nome do colaborador, do entrevistador e do coordenador é trocado por um marcador.</li>
                   <li data-i18n="n8_d6">Liguei o acesso à regra do hub: entra quem é do departamento dono, membro do projeto ou super administrador, conferido no servidor.</li>
                   <li data-i18n="n8_d7">Redesenhei os painéis do RH para leitura rápida: os indicadores principais vêm comparados com o período anterior, e motivos, setores, cargos e tempo de casa aparecem em gráficos. Nos acompanhamentos, a fila filtra pelo marco de 30 ou 90 dias, e o relatório, pela classificação do último acompanhamento concluído.</li>
                   <li data-i18n="n8_d8">Incluí a ajuda no próprio sistema: um tour guiado pelas telas, passo a passo, e manuais da rotina do RH, do que o sistema faz por conta própria, de quem pode o quê e de onde vem cada dado.</li>
@@ -1614,7 +1943,7 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 7 · plaqueta à esquerda, as medições abrem a ficha -->
+        <!-- Ficha 11 · plaqueta à esquerda, as medições abrem a ficha -->
         <article class="ficha" id="p-carrossel-tv" aria-labelledby="p6-h">
           <div class="ficha-plate">
             <div class="pl">
@@ -1689,7 +2018,7 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 8 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como medi e resultado em duas colunas -->
+        <!-- Ficha 12 · plaqueta à direita, o ciclo abre a ficha; situação, o que fiz, como medi e resultado em duas colunas -->
         <article class="ficha ficha--r" id="p-planejamento-orcamentario" aria-labelledby="p7-h">
           <div class="ficha-plate">
             <div class="pl">
@@ -1709,8 +2038,9 @@ html:not(.motion) .stack-btn{display:none}
               <div class="impacto">
                 <div><b data-i18n="n7_i1n">1 clique</b><span data-i18n="n7_i1l">Um valor se repete até dezembro, sem digitar mês a mês</span></div>
                 <div><b data-i18n="n7_i2n">Lado a lado</b><span data-i18n="n7_i2l">O realizado do ano anterior aparece ao lado de cada conta, lido do ERP pelo mesmo critério para todos</span></div>
+                <div><b data-i18n="n7_i3n">Mesma base</b><span data-i18n="n7_i3l">O realizado congela numa data de corte, e todos orçam sobre os mesmos números</span></div>
               </div>
-              <p class="impacto-frase" data-i18n="n7_if">O sistema entrega a referência pronta, repete valores, salva automaticamente e guarda autor e data. As pessoas decidem: o gestor define os valores das suas contas, e quem cuida do orçamento aprova, devolve ou reabre, com o andamento de todos num só painel.</p>
+              <p class="impacto-frase" data-i18n="n7_if">O sistema entrega a referência pronta e congelada na data de corte, repete valores, salva automaticamente e guarda autor e data. As pessoas decidem: o gestor define os valores das suas contas, e quem cuida do orçamento aprova, devolve ou reabre, com o andamento de todos num só painel.</p>
             </div>
             <div>
               <h4 class="mini-h" data-i18n="lbl_cycle">Ciclo completo</h4>
@@ -1733,6 +2063,7 @@ html:not(.motion) .stack-btn{display:none}
                 <li data-i18n="n7_d5">Criei a solicitação de verba: um gestor pede para usar a conta de outro, o dono aprova ou recusa e acompanha o saldo da conta a cada pedido.</li>
                 <li data-i18n="n7_d6">Refiz a primeira versão do zero, mais simples, quando vi que ela pedia cadastros que ninguém precisava manter. O prazo virou um interruptor por ano, e as contas viraram uma lista única por ano, igual para todos os gestores, com cada conta liberada ou bloqueada na tela.</li>
                 <li data-i18n="n7_d7">Agilizei o preenchimento: a busca localiza a conta pelo código, uma conta gerencial sai do orçamento pela lixeira e fica registrada no histórico, e a confirmação do salvamento automático, o total e o envio para aprovação ficam numa barra fixa no rodapé.</li>
+                <li data-i18n="n7_d8">Criei o congelamento do realizado: numa data de corte, o realizado para de mudar e todos orçam sobre a mesma base. Na exportação, o sistema pergunta o ano, e o ano anterior traz o orçado oficial por unidade e conta.</li>
               </ol></dd></div>
               <div class="sp-how"><dt data-i18n="lbl_how">Como foi validado</dt><dd data-i18n="n7_how">Conferi no registro e no histórico do sistema que cada valor guarda autor e data e que o valor repetido entra igual ao digitado. A referência do ano anterior foi comparada com o saldo contábil mensal, em amostra de meses, até bater ao centavo.</dd></div>
               <div class="sp-res"><dt data-i18n="lbl_res">Resultado</dt><dd class="res" data-i18n="n7_res">Em produção: cada gestor lança os seus valores pelo próprio usuário, e o envio, a aprovação e o pedido de verba entre gestores estão disponíveis no hub. Nenhum e-mail é disparado e nada é escrito no ERP.</dd></div>
@@ -1755,7 +2086,7 @@ html:not(.motion) .stack-btn{display:none}
           </div>
         </article>
 
-        <!-- Ficha 9 · plaqueta à esquerda, em implantação; o ciclo abre a ficha, situação, o que fiz, como medi e resultado em duas colunas -->
+        <!-- Ficha 13 · plaqueta à esquerda, em implantação; o ciclo abre a ficha, situação, o que fiz, como medi e resultado em duas colunas -->
         <article class="ficha" id="p-planejamento-importados" aria-labelledby="p9-h">
           <div class="ficha-plate">
             <div class="pl pl--impl">
@@ -1841,7 +2172,7 @@ html:not(.motion) .stack-btn{display:none}
         <ol class="chain">
           <li class="enode">
             <div class="enode-top"><h4 data-i18n="e1_k">Memória</h4><span class="rivet"></span></div>
-            <p class="e-d"><span class="e-num">119</span> <span data-i18n="e1_d">memórias compartilhadas que a IA lê no início de cada sessão</span></p>
+            <p class="e-d"><span class="e-num" data-i18n="e1_n">Mais de 200</span> <span data-i18n="e1_d">memórias compartilhadas, com um índice que a IA lê no início de cada sessão</span></p>
           </li>
           <li class="enode">
             <div class="enode-top"><h4 data-i18n="e2_k">Assistentes</h4><span class="rivet"></span></div>
@@ -1853,10 +2184,9 @@ html:not(.motion) .stack-btn{display:none}
           </li>
           <li class="enode enode--end">
             <div class="enode-top"><h4 data-i18n="e4_k">Sistemas</h4><span class="rivet"></span></div>
-            <p class="e-d"><span class="e-num">16</span> <span data-i18n="e4_d">sistemas em produção no hub, implantados e mantidos seguindo essa memória</span></p>
+            <p class="e-d"><span class="e-num">19</span> <span data-i18n="e4_d">sistemas em produção no hub, implantados e mantidos seguindo essa memória</span></p>
           </li>
         </ol>
-        <p class="e-date" data-i18n="eco_date">Contagem de 27/10/2026.</p>
       </figure>
 
       <div class="eco-base">
@@ -1972,15 +2302,15 @@ html:not(.motion) .stack-btn{display:none}
   /* Idioma: o português vem do próprio HTML (lido uma vez); o inglês fica aqui. */
   const EN = {
     title: 'Ruan Siqueira · End-to-end IT',
-    desc: 'Ruan Siqueira, software engineer in Marau, Brazil. From infrastructure to ERP integration and AI: a hub with 16 systems in production on top of the ERP, designed and built by him, with nine projects in detail, from the invoice-posting robot to import planning.',
+    desc: 'Ruan Siqueira, software engineer in Marau, Brazil. From infrastructure to ERP integration and AI: a hub with 19 systems in production on top of the ERP, designed and built by him, with 13 projects in detail, from the invoice-posting robot to sales BI and import planning.',
     skip: 'Skip to content', nav_label: 'Sections', nav_about: 'About', nav_projects: 'Projects', nav_eco: 'Ecosystem', nav_contact: 'Contact',
     demo_long: 'Demo hub', lang_label: 'Language',
     t_tag: 'End-to-end IT',
     phrase: 'From infrastructure to ERP integration and AI.',
-    apoio: 'I’m a software engineer working in IT at Robustec, where I designed and built an internal portal with 16 systems in production, many of them integrated with the ERP.',
+    apoio: 'I’m a software engineer with experience in automation and ERP-integrated systems: I designed and built an internal portal with 19 systems in production.',
     cta: 'See projects', cta2: 'Enter the demo hub',
     projects_h2: 'Projects in production and rolling out', asset: 'System',
-    p1n: 'Autonomous Invoice Posting', p1m: 'Reads the XML, decides and posts inbound invoices and freight documents to the ERP, with no typing and 10 times faster than by hand.',
+    p1n: 'Autonomous Invoice Posting', p1m: 'Reads the XML, decides from the document and the master data and posts inbound invoices and freight documents to the ERP, with no typing and every decision explained.',
     p2n: 'Debit Note', p2m: 'Creates and issues the note from the order, links it to the order and, at the sale, finds the trigger to deliver it to the customer, as set out in Brazil’s tax reform.',
     p3n: 'AUTO CRM', p3m: 'The CRM managers build themselves: funnel, goals and cadences on screen, accounts and prospecting in one place, ready for any team.',
     p4n: 'Customer Engine', p4m: 'Identifies inactive customers, resumes contact over WhatsApp and finds new customers in the public company registry.',
@@ -1989,15 +2319,19 @@ html:not(.motion) .stack-btn{display:none}
     p6n: 'TV Carousel', p6m: 'Every TV in the company with the right message for its department, changed in one click from inside the hub.',
     p7n: 'Budget planning', p7m: 'Each manager builds the year\'s budget in the hub, with last year alongside, and submits it for approval.',
     p9n: 'Import planning', p9m: 'Will tell what to buy in imports, how much and by when, based on each supplier\'s lead time.',
+    p10n: 'Sales BI', p10m: 'Sales analytics inside the hub: the department builds its own dashboards, the AI drafts one from a written request and every number explains how it is calculated.',
+    p11n: 'Invoice × PO check', p11m: 'Checks every supplier invoice against the purchase order as soon as the XML arrives and again at receipt, to the cent, with invoice and order side by side.',
+    p12n: 'Coil inventory', p12m: 'Measures the wire on each coil from a phone photo and converts it into weight and length, with counting carrying on even without signal.',
+    p13n: 'Available to sell', p13m: 'Crosses stock, the order book and expected receipts and shows, order by order, what can be fulfilled on time and what can be invoiced today.',
     st_idle: 'Awaiting scan', st_read: 'Checking', st_prod: 'In production', selo_dados: 'Approximate values: rounded from real measurements, with no sensitive company data.',
 
     about_h: 'About',
     about_p1: 'I started in 2021 at an internet provider, configuring routers and MikroTik. In controllership at BRF I learned that every number has a process behind it. At Transportadora Sana I ran IT end to end: servers, firewall, antivirus, email, purchasing and assets, and later began coordinating one more person.',
-    about_p2: 'At Robustec, where I’ve worked since January 2026, I designed and built the ProjectHub and the ERP-integrated systems that live in it. I gather requirements with the Tax, Purchasing, Sales, Controllership and HR teams, who also check the results with me. Having worked across networks, controllership and code helps me follow a problem from the server to the business rule and the screen the team uses.',
+    about_p2: 'At Robustec, I designed and built the ProjectHub and the ERP-integrated systems that live in it. I gather requirements with the Tax, Purchasing, Sales, Controllership and HR teams, who also check the results with me. Having worked across networks, controllership and code helps me follow a problem from the server to the business rule and the screen the team uses.',
     about_p3: 'Along the way I also organized how I work: shared memory, assistants, agents and a versioned method. That is what lets another IT professional deploy and maintain everything I built.',
     role: 'Software Engineer', loc: 'Marau, Brazil', photo_alt: 'Photo of Ruan Siqueira',
     trail_h: 'Career',
-    tr1_y: 'Jan 2026 to present', tr1_r: 'IT Analyst', tr1_d: 'Designed and built the internal hub that brings together 16 systems in production, with 3 access levels, 26 registered automated routines and ERP integration.',
+    tr1_y: 'Jan 2026 to present', tr1_r: 'IT Analyst', tr1_d: 'Designed and built the internal hub that brings together 19 systems in production, with 3 access levels, 33 registered automated routines and ERP integration.',
     tr2_y: '2024 to 2025', tr2_r: 'IT Analyst', tr2_d: 'In charge of the group\'s IT: I replaced the server, firewall and antivirus, led the email account migration and handled purchasing, assets and equipment loans. Later I began coordinating one more person in IT.',
     tr3_y: '2023 to 2024', tr3_r: 'Controllership Assistant', tr3_d: 'Inventory and data analysis in controllership, the business grounding I now bring to ERP-integrated systems.',
     tr4_y: '2021 to 2023', tr4_r: 'Network Analyst', tr4_o: 'Internet service provider', tr4_d: 'Installed and configured routers and MikroTik devices, and learned that a well-built network is one nobody notices.',
@@ -2006,8 +2340,9 @@ html:not(.motion) .stack-btn{display:none}
     hub_h: 'ProjectHub: the brain on top of the ERP',
     hub_p1: 'A smart layer on top of the ERP: it connects tax, finance, sales and HR and automates routines around it. I designed and built this internal portal, which brings each area\'s controls into one place, with a single login.',
     hub_p1b: 'It integrates with the ERP the company already uses and complements it: its own records, rules, permissions, audit trail and routines live in the hub.',
-    hub_p2: 'Almost everything talks through it. Every system plugs in as a module, with a single login, one password policy that rejects obvious passwords, 3 access levels, per-project permissions and an audit trail of critical actions. The nine projects on this page live inside it, and each of the 17 systems opens in the demo.',
-    hub_p3: 'Behind the scenes, 26 registered automatic routines run in the background, and some of them integrate the hub with the ERP. Every automation is born with database consumption rules, with optimised queries and defined limits, so it never weighs on anyone\'s work.',
+    hub_p2: 'Almost everything talks through it. Every system plugs in as a module, with a single login, one password policy that rejects obvious passwords, 3 access levels, per-project permissions and an audit trail of critical actions. The 13 projects on this page live inside it, and each of the 21 systems opens in the demo.',
+    hub_p3: 'Behind the scenes, 33 registered automatic routines run in the background, and some of them integrate the hub with the ERP. Every automation is born with database consumption rules, with optimised queries and defined limits, so it never weighs on anyone\'s work.',
+    hub_p5: 'The hub installs as an app and, on the phone, has an interface of its own: bottom navigation, tables that turn into cards and dialogs that open as sheets, with no sideways scrolling or zooming. Every new feature ships with its own stop in the guided tour.',
     hub_p4: 'The demo hub has a theme engine built into its own code: three unique visuals, each with a concept, that switch the whole interface instantly. Asset tag, Server rack and Access badge, plus a high-contrast mode for accessibility. The systems follow the same visual as the hub, inside a frame of their own.',
     conv_h: 'How the systems talk to each other',
     c1a: 'Reads the invoice and the purchase order and posts the complete invoice into the ERP',
@@ -2021,14 +2356,19 @@ html:not(.motion) .stack-btn{display:none}
     c6a: 'Delivers each TV’s carousel and receives its heartbeat; does not talk to the ERP',
     c7a: 'Reads the accounts and last year’s actuals; read-only',
     c9a: 'Reads stock, product structures, consumption and purchase orders; read-only',
+    c10a: 'Reads sales, orders and quotes on a schedule and keeps the history in the hub; read-only',
+    c11a: 'Reads the invoice XML and the purchase order and compares them; read-only',
+    conv_cel: 'Phone', c12a: 'Receives each reading with its photo whenever there is signal; does not talk to the ERP',
+    c13a: 'Reads stock, the order book and receipts; read-only',
     conv_tvs: 'Company TVs',
     conv_cap: 'Each cable is a conversation that runs through the hub. Login, permissions, WhatsApp sending, email and generative AI are shared services, used by more than one system, and anything that writes to the ERP goes through safety guardrails.',
-    plate_title: 'Portal systems', plate_sub: '17 modules, single sign-on. Tap any of them to open it in the demo.',
+    plate_title: 'Portal systems', plate_sub: '21 modules, single sign-on. Tap any of them to open it in the demo.',
     s01: 'Inbound invoices', s02: 'Debit notes', s03: 'Customer reactivation', s04: 'CRM funnels',
     s05: 'Leads and campaigns', s06: 'AUTO CRM', s07: 'Customer X-ray', s08: 'AI customer service',
     s09: 'Budget control', s10: 'Budget planning', s11: 'Stockroom', s12: 'Fleet control',
     s13: 'Workplace climate survey', s14: 'Knowledge base', s15: 'Factory TV signage',
     s16: 'People management', s17: 'Import planning',
+    s18: 'Invoice × PO check', s19: 'Sales BI', s20: 'Available to sell', s21: 'Coil inventory',
     demo_h: 'Demo hub',
     demo_p: 'A demo built from scratch for this portfolio, with fictitious data: it shows the hub and the main screen of each system.',
     demo_note: 'Fictitious data, feel free to explore.',
@@ -2047,7 +2387,7 @@ html:not(.motion) .stack-btn{display:none}
     tech_h: 'Technologies', ht_jwt: 'JWT with HttpOnly cookie',
 
     projects_h: 'Projects',
-    projects_p: 'Nine systems from the hub, from the hardest to the simplest, the last one still rolling out. Each card shows what the system does, how the robot and the people share the work, how I validated it and a video, and opens the main screen and the manual in the demo.',
+    projects_p: 'Thirteen systems from the hub, from the hardest to the simplest, the last one still rolling out. Each card shows what the system does, how the robot and the people share the work, how I validated it and, once recorded, a video, and opens the main screen and the manual in the demo.',
     lbl_sit: 'Context', lbl_did: 'What I did', lbl_how: 'How it was validated', lbl_res: 'Result',
     lbl_ba: 'Before and after', lbl_flow: 'Flow', lbl_tech: 'Technologies',
     lbl_cycle: 'Full cycle', lbl_layers: 'Layered decision', lbl_modes: 'Operating modes', lbl_engine: 'Rules engine',
@@ -2060,14 +2400,14 @@ html:not(.motion) .stack-btn{display:none}
     n1_f1: 'Invoice and freight XML', n1_f2: 'Layered decision', n1_f3: 'Simulation, nothing written', n1_f4: 'Budget and purchase order', n1_f5: 'Posting into the ERP', n1_f6: 'Accuracy scorecard',
     n1_sit: 'Posting an inbound invoice touches stock, taxes, the tax ledger, accounts payable, the purchase order and the budget at once. It is the hardest project I have led: automating without losing control.',
     n1_d1: 'I gathered requirements with the business areas and turned the answers into written rules. Each rule is measured against reference postings before it goes into code.',
-    n1_d2: 'Had the robot read the invoice and freight XML together with the purchase order and assemble the whole case before deciding.',
+    n1_d2: 'Had the robot read the invoice and freight XML together with the purchase order and assemble the whole case before deciding. On purchase freight, the classification follows the purchase invoice cited in the CT-e.',
     n1_d3: 'Built the simulation: the full posting plan, with every blocker explained and nothing written.',
     n1_d8: 'I built simulation training: the robot redoes reference postings without writing anything and compares the result. Where it diverges, the AI proposes a correction, which goes into validation.',
     n1_d4: 'Built the ERP posting as all or nothing: the complete posting goes in at once and, if any step fails, nothing is written.',
-    n1_d9: 'I made every posting follow the ERP master data: the operation parameters come from the master data itself, and the values are checked against each item\'s XML.',
+    n1_d9: 'I made every posting follow the master data and the document: the operation parameters come from the ERP master data, each item\'s tax rule comes from the purchase order and is confirmed by the tax status in the XML, and each item\'s values come from the XML, including ICMS-ST (tax substitution) with the full accounting value.',
     n1_d5: 'I built post-posting tracking: every adjustment is recorded, and a scoreboard promotes or suspends rules by measured accuracy.',
-    n1_d7: 'Built the post-posting audit: every invoice the hub posted against a purchase order is compared with the order as approved, and anything outside the numbers is flagged.',
-    n1_layers: 'Rules decided in code, with no AI, come first. Where the rules don’t reach, generative AI steps in, and posting still has to pass the simulation and the tax safeguards. When in doubt, the robot doesn’t post and records the reason in writing.',
+    n1_d7: 'Built the post-posting audit: every invoice the hub posted against a purchase order is compared with the order as approved, and anything outside the numbers is flagged. A daily watcher flags only what needs attention, never repeating an alert.',
+    n1_layers: 'The source rules: the document and the master data come before any statistics, and rules decided in code use no AI. History and generative AI only decide where nothing is written down, and posting still has to pass the simulation and the tax safeguards. When in doubt, the robot doesn’t post and records the reason in writing.',
     n1_o1k: 'Assisted.', n1_o1: 'The robot decides, simulates and prepares the posting, and a person confirms. This is the mode in production.',
     n1_o2k: 'Automatic, within limits.', n1_o2: 'With the mode on, the robot posts on its own whatever passes every safeguard, within the limits the company sets. The mode switch is audited.',
     lbl_aictl: 'AI under control', n1_aictl: 'The deciding AI has no access to the ERP, has no tools and answers in a closed format. The system does the writing, with its own user, only for operations approved one by one, and never changes what the purchasing team recorded. Freight bills use no AI; for purchase invoices, the fixed part of the instructions is cached, and a daily spending cap suspends calls.',
@@ -2075,6 +2415,7 @@ html:not(.motion) .stack-btn{display:none}
     n1_how: 'The system measures itself: each robot decision is compared with the confirmed posting, and accuracy is shown per rule on the scoreboard. A new rule only takes effect after being proven in shadow mode.',
     n1_res: 'In production, in assisted mode: the robot builds the complete posting in seconds and a person confirms. Whatever fails a safeguard is held, with a plain-language explanation.',
     n1_m1v: 'Per rule', n1_m1: 'each rule has its accuracy measured in shadow mode, against reference postings, before it takes effect.',
+    n1_m2v: 'Per source', n1_m2: 'every posting records where each decision came from, and the dashboard shows how much each source contributes and how often it is right.',
     n1_m5v: 'Gradual', n1_m5: 'shadow, assisted and automatic, released step by step',
     n1_t2: 'ASP.NET Core (background services)', n1_t3: 'SQL Server / T-SQL (transactions)', n1_t4: 'Generative AI API', n1_t6: 'NF-e and CT-e XML (Brazilian e-invoice and freight bill)',
 
@@ -2085,10 +2426,12 @@ html:not(.motion) .stack-btn{display:none}
     n2_d3: 'Automated the submission to SEFAZ through the ERP itself, which still signs and transmits. The order only moves forward after authorization.',
     n2_d4: 'Had the link to the sales invoice written automatically, in time for transmission.',
     n2_d7: 'I taught the flow to split an advance that covers several orders, each with its own Debit Note. When the amounts do not match, no note is created and the system sends an email alert.',
+    n2_d8: 'Handled the cash sale paid in several payments: each payment gets its own Debit Note, the order is held until the full amount is in, the sale references every note, and each step is emailed.',
+    n2_d9: 'Added a customer-record check before issuing: if something is missing, the note is set aside with the reason, the person in charge gets an email right away and the queue moves on with the others. Once the record is fixed, it resumes on its own.',
     n2_d5: 'Validated everything before switching it on and left a switch to turn the automation off without a new release.',
     n2_d6: 'I built the note-by-note dashboard and the email alerts, and rewrote the queries: dashboard load time dropped from 13 s to 0.1 s, and the linking routine now does over 10 times fewer database reads.',
     n2_how: 'The dashboard and the linking routine were measured before and after the rewrite, with read-only proof that the new query returned the same rows.',
-    n2_res: 'In production: issuing and linking are done by the system itself, and the dashboard shows the status of every note.',
+    n2_res: 'In production: issuing and linking are done by the system itself, including advances that cover several orders and cash sales paid in several payments, and the dashboard shows the status of every note.',
     n2_b1k: 'Note-by-note dashboard load time, before and after the query rewrite', n2_b1a: '13 s', n2_b1n: '0.1 s',
     n2_f1: 'Customer prepays the order', n2_f2: 'Debit note created in the ERP', n2_f3: 'Submission and SEFAZ authorization', n2_f4: 'Order moves forward', n2_f5: 'Link to the sales invoice', n2_f6: 'Note-by-note dashboard',
     n2_t1: 'C# / .NET (background services)', n2_t2: 'SQL Server (T-SQL, stored procedures, SQL Agent)', n2_t3: 'ERP integration', n2_t5: 'ERP routine automation', n2_t6: 'HTML email',
@@ -2096,22 +2439,25 @@ html:not(.motion) .stack-btn{display:none}
     p3l: 'A complete CRM for companies, ready for multiple sales teams, that managers configure themselves: pipeline, cadences and goals are set up on screen, with no coding. Accounts, prospecting and bulk messaging live in one system, connected to the ERP, email and WhatsApp.',
     n3_k1: 'Kanban', n3_v1: 'Each sales rep has their own pipeline, with columns and goals configured by management.',
     n3_k2: 'Cadences', n3_v2: 'Editable prospecting and repurchase cadences, with each contact’s tasks laid out by date.',
-    n3_k3: 'Prospects and nurturing', n3_v3: 'A new lead enters the prospecting cadence, and anyone not ready to buy yet stays in nurturing.',
+    n3_k3: 'Leads on two tracks', n3_v3: 'A new lead follows one of two tracks with stages: prospecting, for those ready to buy, and nurturing, for those not ready yet.',
     n3_k4: 'Bulk messaging', n3_v4: 'Email and WhatsApp to many contacts at once, with message templates and a recorded history. Each contact gets one message per send, the number goes out with the country code from the record, and anything that cannot go out is blocked.',
     n3_k5: 'Goals', n3_v5: 'Per-person targets measured in the system itself, next to a mirror of the ERP figures, with the source of each indicator visible. One person can hold more than one salesperson code without double counting the department total.',
-    n3_k6: 'Generative AI', n3_v6: 'Writes customer summaries and follow-up messages in three languages.',
-    n3_k7: 'Map by country', n3_v7: 'A navigable globe shows each market, with the country’s product lines, customers and prospects.',
+    n3_k8: 'Losses', n3_v8: 'A lost quote follows the same logic as a closed order: it records the amount and the reason, and the customer returns to the base in a new cycle. A tab of its own shows losses by period, salesperson and reason.',
+    n3_k6: 'Generative AI', n3_v6: 'Writes follow-up messages in three languages and prepares the customer summary before a visit.',
+    n3_k7: 'Map in three views', n3_v7: 'The world, Brazil by state and location. In the location view, the salesperson sees their own position, portfolio customers within a radius, the next customer by distance and colours by time since the last contact, with satellite, street view and routing inside the hub. The salesperson\'s position never leaves the phone.',
+    n3_k9: 'Routes and addresses', n3_v9: 'Multi-stop routes are saved and reopened later. The address follows each country\'s format, the server locates the customer from the address and, without street-level precision, the customer shows as unlocated.',
     n3_sit: 'A CRM has to bring portfolio, contact history and next steps into one place, with follow-up dates controlled by the system and messaging at scale. This one was born multilingual: Portuguese, Spanish and English.',
     n3_d1: 'Worked with the sales team to map how accounts and prospecting ran, then designed and built the system, from the database to the screen.',
     n3_d2: 'Left management in control: columns, goals, cadences, tags and message templates are all set up on screen, with no coding.',
     n3_d3: 'I put follow-up into a rule: every logged contact sets the next date, and a customer with an overdue follow-up returns to the salesperson\'s queue.',
     n3_d4: 'Connected it to the ERP through a local mirror: it reads sales and goals by sync and never writes to the ERP.',
     n3_d5: 'Integrated sending through each rep’s own email and through the WhatsApp platform, plus generative AI with prompts that can be edited on screen.',
+    n3_d6: 'Built help into the system: every tab has a guided tour and a demo board, and the management report explains every number.',
     n3_talk: 'Separate systems: campaign leads arrive through the leads and WhatsApp integration and land in AUTO CRM’s new-leads inbox, and the engine’s customer reactivation does not go through the CRM.',
-    n3_size: '144 API routes and 34 tables of its own.',
-    n3_how: 'Per-department configuration was verified in the system code.',
-    n3_res: 'In production: each salesperson\'s portfolio, history and daily tasks are in one place, and contact and quote indicators come from the system itself.',
-    n3_f1: 'New lead in the daily inbox', n3_f2: 'Prospecting with a cadence', n3_f3: 'Nurturing or conversion', n3_f4: 'Accounts and pipeline', n3_f5: 'Order closed', n3_f6: 'New repurchase cycle',
+    n3_size: '156 API routes and 35 tables of its own.',
+    n3_how: 'Per-department configuration was verified in the system code, and the location map was tested with a simulated GPS route before reaching the salespeople.',
+    n3_res: 'In production: each salesperson\'s portfolio, history, daily tasks and visit routes are in one place, and contact, quote and loss indicators come from the system itself.',
+    n3_f1: 'New lead in the daily inbox', n3_f2: 'Prospecting with a cadence', n3_f3: 'Nurturing or conversion', n3_f4: 'Accounts and pipeline', n3_f5: 'Order closed or lost', n3_f6: 'New cycle in the base',
     n3_t7: 'WhatsApp platform API', n3_t8: 'Per-rep email (SMTP)', n3_t9: 'Generative AI API',
 
     p4l: 'The engine that reads the customer base in the ERP, decides who to re-engage, sends the message through the WhatsApp platform and measures quotes and purchases against the ERP. For companies that are not customers yet, it selects prospects from the public company registry.',
@@ -2120,6 +2466,7 @@ html:not(.motion) .stack-btn{display:none}
     n4_sit: 'Reactivating customers over WhatsApp needs a clear rule for who gets a message and when. I designed and built an engine inside the hub, with that rule documented and adjustable on screen.',
     n4_k1: 'Base analysis', n4_v1: 'Monday to Friday, the engine analyzes the ERP’s customer base and builds the queue of who to call back, in priority order. The criteria belong to the company, are documented and can be adjusted on screen, with no AI at this stage.',
     n4_k2: 'Sending and tracking', n4_v2: 'The message goes out through official WhatsApp and the reply comes back to the hub. Quotes, purchases and losses are measured against the ERP, and the negotiation stays with the account’s sales rep. On the dashboard, reactivation and AI support results can be filtered by sales line.',
+    n4_k5: 'Portfolio change', n4_v5: 'When a customer moves to another portfolio, their pipeline card passes to the salesperson who serves them today. The rule started in shadow mode, and every change is logged.',
     n4_k3: 'Prospecting', n4_v3: 'For companies that are not customers yet, the engine looks for prospects in the Federal Revenue Service’s open company registry (CNPJ), with more than 28 million active establishments, filtered by the customer profile the company is looking for. Prospecting returns have their own results tab, counted by the month of the send.',
     n4_k4: 'AI customer service', n4_v4: 'In the AI customer service integration, I built a guard that detects when the AI enters a loop and hands the conversation to a person. The salesperson-to-agent mapping is configured on a hub screen.',
     n4_talk: 'They are separate systems: the engine\'s reactivation does not go through AUTO CRM, and campaign leads reach AUTO CRM through the leads and WhatsApp integration, not through the engine.',
@@ -2177,10 +2524,11 @@ html:not(.motion) .stack-btn{display:none}
     n7_d5: 'Built budget requests: a manager asks to use another’s account, and the owner approves or declines and follows the account’s balance with every request.',
     n7_d6: 'Rebuilt the first version from scratch, simpler, when I saw it asked for setup nobody needed to maintain. The deadline became one switch per year, and the accounts became a single list per year, the same for every manager, with each account released or blocked on screen.',
     n7_d7: 'Streamlined filling in: search finds an account by its code, a management account leaves the budget through the trash icon and stays in the history, and the autosave confirmation, the total and the submit-for-approval button sit in a fixed bar at the bottom.',
+    n7_d8: 'Built the actuals freeze: at a cut-off date, actuals stop changing and everyone budgets on the same basis. When exporting, the system asks for the year, and the previous year brings the official budget by unit and account.',
     n7_how: 'I checked in the system\'s log and history that every value keeps author and date and that a repeated value is stored exactly as typed. The prior-year reference was compared with the monthly ledger balance, on a sample of months, until it matched to the cent.',
     n7_res: 'In production: each manager enters their values under their own user, and submission, approval and budget requests between managers are available in the hub. No email is sent and nothing is written to the ERP.',
     n7_t3: 'SQL Server / T-SQL (transactions)', n7_t5: 'ERP integration (read-only)',
-    n7_i1n: 'One click', n7_i1l: 'A value repeats through December, with no month-by-month typing', n7_i2n: 'Side by side', n7_i2l: 'Last year\'s actuals sit beside each account, read from the ERP by the same rule for everyone', n7_if: 'The system delivers the reference ready, repeats values, saves automatically and keeps author and date. People decide: each manager sets the values for their accounts, and the budget owner approves, returns or reopens, with everyone\'s progress on one panel.',
+    n7_i1n: 'One click', n7_i1l: 'A value repeats through December, with no month-by-month typing', n7_i2n: 'Side by side', n7_i2l: 'Last year\'s actuals sit beside each account, read from the ERP by the same rule for everyone', n7_i3n: 'Same basis', n7_i3l: 'Actuals freeze at a cut-off date, so everyone budgets on the same figures', n7_if: 'The system delivers the reference ready and frozen at the cut-off date, repeats values, saves automatically and keeps author and date. People decide: each manager sets the values for their accounts, and the budget owner approves, returns or reopens, with everyone\'s progress on one panel.',
 
     ar_rhm: 'HR · Marketing',
     p8l: 'The HR system inside the hub. Payroll leads: when it shows a termination or a hire, the system creates the exit interview and the 30 and 90-day conversations on its own, and HR records what was said.',
@@ -2190,14 +2538,14 @@ html:not(.motion) .stack-btn{display:none}
     n8_d2: 'Built the routine that reads payroll every 4 hours, read-only: a new termination becomes an interview to fill in, anyone hired on a probationary contract enters the 30-day conversation queue from the hiring date, and closing the 30-day conversation opens the 90-day one right away. A unique index prevents duplicates.',
     n8_d3: 'Built the semiannual feedback by team, with the team coming from payroll and the manager from the employee portal. The next one is scheduled six months later on its own, and the email reminders start switched off and, once on, go out only on business days.',
     n8_d4: 'Built the retention profile of each role only with factors tied to the job. The match helps the conversation and never rules a candidate out, and no criterion forbidden by Law 9,029/95 goes into the profile.',
-    n8_d5: 'Built a read-only HR assistant, with separate conversations that keep their own context, a closed list of lookups and a fixed refusal for anything outside HR; every question is logged. The AI analyses receive the answers with department, role and length of service, but no names, dates or identifiers; in free text, the names of the employee, the interviewer and the coordinator are replaced with a placeholder.',
+    n8_d5: 'Built a read-only HR assistant, with separate conversations that keep their own context, a closed list of lookups and a fixed refusal for anything outside HR; every question is logged. Sensitive indicators come out only in aggregate, and safeguards merge small groups so no one can be identified. The AI analyses receive the answers with department, role and length of service, but no names, dates or identifiers; in free text, the names of the employee, the interviewer and the coordinator are replaced with a placeholder.',
     n8_d6: 'Tied access to the hub rule: the owning department, project members or a super admin get in, checked on the server.',
     n8_d7: 'Redesigned the HR dashboards for quick reading: the main indicators are compared with the previous period, and reasons, departments, roles and length of service appear as charts. In the follow-ups, the queue filters by the 30 or 90-day milestone, and the report by the rating of the latest completed follow-up.',
     n8_d8: 'Built help into the system: a step-by-step guided tour of the screens, plus manuals on the HR routine, on what the system does by itself, on who can do what and on where each piece of data comes from.',
     n8_how: 'I compared the records the system created with the events read from payroll, checked together with HR, straight in the database. A unique index ensures no record is created twice.',
     n8_res: 'In production: interviews and conversations are born from payroll, and HR records what was discussed instead of tracking dates. The interview templates and follow-up criteria came from HR.',
     n8_t5: 'Generative AI API with tools', n8_t6: 'Payroll reading',
-    n8_i1n: 'From payroll', n8_i1l: 'A hire or a departure read from payroll becomes an interview or a check-in in the HR queue, with no manual date tracking', n8_i2n: '30 & 90 days', n8_i2l: 'The routine opens probation check-ins on time; closing the 30-day one schedules the 90-day one', n8_i3n: 'No names', n8_i3l: 'AI analyses receive the answers with no name, date or personal identifier', n8_if: 'The robot handles the calendar and the queues: it reads payroll, creates the record and shows the deadline. The HR team handles the conversation and records what was said. History and new conversations live in one place, with access controlled by the hub.',
+    n8_i1n: 'From payroll', n8_i1l: 'A hire or a departure read from payroll becomes an interview or a check-in in the HR queue, with no manual date tracking', n8_i2n: '30 & 90 days', n8_i2l: 'The routine opens probation check-ins on time; closing the 30-day one schedules the 90-day one', n8_i3n: 'No names', n8_i3l: 'AI analyses receive the answers with no name, date or personal identifier', n8_i4n: 'Aggregated', n8_i4l: 'The assistant answers sensitive indicators only in aggregate, and safeguards merge small groups so no one can be identified', n8_if: 'The robot handles the calendar and the queues: it reads payroll, creates the record and shows the deadline. The HR team handles the conversation and records what was said. History and new conversations live in one place, with access controlled by the hub.',
 
     p9l: 'Brings import purchase planning into the hub: the sales schedule is entered once, per product sold, and the system works out for each item which month runs short, how much to buy and the deadline for placing the purchase order, based on each supplier\'s lead time.',
     n9_f1: 'Schedule per product sold', n9_f2: 'Structure explosion', n9_f3: 'Monthly calculation', n9_f4: 'Queue by deadline', n9_f5: 'Import process', n9_f6: 'Monthly accuracy check',
@@ -2211,19 +2559,82 @@ html:not(.motion) .stack-btn{display:none}
     n9_how: 'I rebuilt a reference plan with the system\'s published rule and the same input, item by item and month by month, and investigated every difference until it was explained. ERP reads are checked in the system\'s own read log.',
     n9_res: 'Rolling out: the calculation rule is validated and ERP data is read every day. The next step, with Sales, is to close the first monthly cycle in the hub.',
     n9_i1n: 'Shortfall', n9_i1l: 'For each item, the system flags the first month with a shortfall and how much to buy', n9_i2n: 'Order by', n9_i2l: 'The order deadline is counted back from the supplier\'s lead time and the freight mode', n9_i3n: 'Daily', n9_i3l: 'Stock, outflow, bill of materials and purchase orders read from the ERP, with no manual entry', n9_if: 'The robot does the math and keeps the data current: it reads the ERP, explodes the bill of materials and sorts the queue by deadline. The Sales team validates the month\'s schedule, decides the purchase and follows the reconciliation. The number of items can grow without redoing the math by hand.',
-    lbl_impacto: 'What the system does', n2_i1n: 'From order', n2_i1l: 'the note is created from the order and the customer\'s advance payment, with no typing', n2_i2n: 'Automatic', n2_i2l: 'creation, submission and linking run as routines, and the order only moves on after authorization', n2_i3n: 'Linked', n2_i3l: 'the sales invoice cites the Debit Note, with the link written in time for transmission', n2_i4n: 'Per note', n2_i4l: 'the dashboard shows the status of every note, and the system emails whatever needs a person', n2_if: 'The system builds the note from the order, submits it through the ERP and writes the link to the sale. The routine does the repetitive work, and people follow the dashboard and are notified when something needs a decision.', n1_i1n: 'Assisted', n1_i1l: 'the robot decides, simulates and prepares the posting, and a person confirms', n1_i2n: 'Seconds', n1_i2l: 'to build the complete posting, from the XML to accounts payable', n1_i3n: 'No AI', n1_i3l: 'for freight and everything a rule can settle; AI only steps in where rules do not reach', n1_i4n: 'Explained', n1_i4l: 'whatever fails a safeguard is held, with the reason in writing', n1_if: 'The system reads the XML, decides by written rules, simulates the full posting and only writes what passes every safeguard. The robot handles the repetitive part, and the team keeps the analysis and the confirmation. Every rule is written in the system and has its accuracy measured.',
-    n3_i1n: 'Per team', n3_i1l: 'each sales team can set up its own pipeline, cadences, goals and templates on screen, without mixing data across teams', n3_i2n: 'Portfolio', n3_i2l: 'every logged contact schedules the next one, and overdue follow-ups return to the salesperson\'s queue', n3_i3n: 'Cadences', n3_i3l: 'editable prospecting and repurchase sequences, with each day\'s tasks ordered by date', n3_i4n: '3 languages', n3_i4l: 'screens, messages and AI summaries in Portuguese, Spanish and English', n3_if: 'A CRM configurable per department, with no limit on departments, users or contacts. The system keeps the clock: every logged contact schedules the next, and the history and the sales read from the ERP sit in one place. The salesperson keeps the conversation and the negotiation.',
+    lbl_impacto: 'What the system does', n2_i1n: 'From order', n2_i1l: 'the note is created from the order and the customer\'s advance payment, with no typing', n2_i2n: 'Automatic', n2_i2l: 'creation, submission and linking run as routines, and the order only moves on after authorization', n2_i3n: 'Linked', n2_i3l: 'the sales invoice cites the Debit Note, with the link written in time for transmission', n2_i4n: 'Per note', n2_i4l: 'the dashboard shows the status of every note; one with a customer-record issue is set aside with the reason, and the queue moves on', n2_if: 'The system builds the note from the order, submits it through the ERP and writes the link to the sale. The routine does the repetitive work, and people follow the dashboard and are notified when something needs a decision.', n1_i1n: 'Assisted', n1_i1l: 'the robot decides, simulates and prepares the posting, and a person confirms', n1_i2n: 'Seconds', n1_i2l: 'to build the complete posting, from the XML to accounts payable', n1_i3n: 'Source first', n1_i3l: 'the document and the master data decide before any statistics; history and AI only step in where nothing is written down', n1_i4n: 'Explained', n1_i4l: 'every decision keeps its source, and whatever fails a safeguard is held, with the reason in writing', n1_if: 'The system reads the XML, decides from the source and by written rules, simulates the full posting and only writes what passes every safeguard. The robot handles the repetitive part, and the team keeps the analysis and the confirmation. Every rule is written in the system and has its accuracy measured.',
+    n3_i1n: 'Per team', n3_i1l: 'each sales team can set up its own pipeline, cadences, goals and templates on screen, without mixing data across teams', n3_i2n: 'Portfolio', n3_i2l: 'every logged contact schedules the next one, and overdue follow-ups return to the salesperson\'s queue', n3_i3n: 'In the field', n3_i3l: 'on the phone, the salesperson sees portfolio customers within a radius, the next one by distance and the route, and their position never leaves the device', n3_i4n: '3 languages', n3_i4l: 'screens, messages and AI summaries in Portuguese, Spanish and English', n3_if: 'A CRM configurable per department, with no limit on departments, users or contacts. The system keeps the clock: every logged contact schedules the next, and the history and the sales read from the ERP sit in one place. The salesperson keeps the conversation and the negotiation.',
     n4_i1n: 'Daily', n4_i1l: 'checks the entire customer base, Monday to Friday, and builds the call-back queue', n4_i2n: 'No AI', n4_i2l: 'who gets a message follows a documented rule, adjustable on screen', n4_i3n: 'Tracked', n4_i3l: 'every message is followed through to quote, purchase or loss, read from the ERP', n4_i4n: 'By sector', n4_i4l: 'selects prospects from open company registry data by target customer profile', n4_if: 'The engine has no volume limit: it checks the whole base, Monday to Friday, and follows each message through to quote, purchase or loss. The robot selects and sends, and the negotiation stays with the account\'s salesperson. The rules for who receives which message change on screen.',
+
+    p10l: 'The hub\'s own sales analytics engine, with data straight from the ERP and refreshes that run on their own schedule. The department builds its own dashboards by dragging fields, the AI drafts one from a written request, and every visual explains how it is calculated.',
+    n10_i1n: 'Self-service', n10_i1l: 'the department builds its own dashboards by dragging fields into rows, columns, values and filters, with pivot tables, charts and goal cards', n10_i2n: 'AI drafts', n10_i2l: 'from a written request, the AI delivers a draft that is saved only on confirmation, and it sees only the field catalog, never the sales data', n10_i3n: 'Live goals', n10_i3l: 'people the administrator authorizes adjust goals right on the dashboard, and every change stays in the history', n10_i4n: 'Explainable', n10_i4l: 'every visual explains how it is calculated, and the administrator sees the technical source of each number',
+    n10_if: 'The system takes care of the data: it reads the ERP on a schedule, keeps several years of history and shows where each piece of information comes from. People take care of the questions: they build the dashboards, explore without changing the original and adjust the goals that are theirs to set.',
+    n10_f1: 'ERP data on a schedule', n10_f2: 'Explained field catalog', n10_f3: 'Dashboard built by dragging fields', n10_f4: 'AI draft, saved on confirmation', n10_f5: 'Reading and exploring, nothing changed', n10_f6: 'Monthly goals and bonus',
+    n10_sit: 'Sales analysis needs figures from several parts of the ERP in one place, calculated by the same rule for everyone, and dashboards the department itself can build, read and check.',
+    n10_d1: 'Mapped the day-to-day analyses with the sales team, then designed and built the engine inside the hub, from the database to the screen.',
+    n10_d2: 'Brought invoicing, orders, quotes and leads, calls, new customers and bonuses into the same engine, with several years of history. Data comes straight from the ERP and refreshes on its own schedule, and the settings show where each piece of information comes from.',
+    n10_d3: 'Built the dashboard editor: the department drags fields into rows, columns, values and filters and chooses pivot tables, charts, goal cards and a secondary axis.',
+    n10_d4: 'Connected the AI to the editor: it builds the dashboard from a written request and delivers a draft, saved only on confirmation. It sees only the field catalog, never the sales data, draws on a business knowledge base, asks a short question when the request is ambiguous and keeps the answer as learning. It never claims a filter it did not apply.',
+    n10_d5: 'Let readers explore without changing the original: they swap fields, filters and sort order and go back to the default whenever they want.',
+    n10_d6: 'Put the goals on the dashboard itself, adjusted by whoever the administrator authorizes and with a history, and the bonus calculated with a monthly close and audited reopening.',
+    n10_d7: 'Made every visual explain how it is calculated, and the administrator also sees the technical source of each number.',
+    n10_d8: 'Controlled access person by person and logged every CSV or Excel export. The engine is built for many people at once and works on the phone.',
+    n10_how: 'I certified each dataset in the database before opening the dashboards: invoicing to the cent, quotes month by month, calls record by record and bonuses line by line, against the same information read from the ERP. The AI went through a battery of test requests before being switched on, and every real request is logged.',
+    n10_res: 'In production: the department builds, reads and explores its own dashboards in the hub, with ERP data refreshed on its own, goals adjusted on the dashboard itself and the bonus closed month by month.',
+    n10_m1v: 'Up to 3.7 s', n10_m1: 'to open a dashboard the first time; with the cache, which is shared by everyone, it opens in under 0.3 s.',
+    n10_t6: 'CSV and Excel export',
+
+    p11l: 'Checks every supplier invoice against the purchase order at two moments: when the XML arrives and again at receipt. It compares everything to the cent, shows invoice and order side by side and writes nothing: it only reads.',
+    n11_i1n: 'On arrival', n11_i1l: 'the check runs when the XML arrives and again at receipt, to catch an order changed afterwards', n11_i2n: 'To the cent', n11_i2l: 'price, quantity, totals, tax data, payment terms, freight and delivery date, item by item', n11_i3n: 'Side by side', n11_i3l: 'invoice and order on the same screen, with the discrepancy under each item and a partial delivery flagged as regular', n11_i4n: 'Read-only', n11_i4l: 'it never writes to the ERP; tolerances and exceptions are recorded by the administrator',
+    n11_if: 'The system runs the field-by-field check, matches the items and points out each discrepancy. The purchasing and tax teams decide what to do about it, and the administrator records the tolerances and exceptions, which apply to the next invoices.',
+    n11_sit: 'Every supplier invoice has to match the approved purchase order: price, quantity, taxes, payment terms, freight and delivery date. Since the order can change after the invoice is issued, the check has to be repeated at receipt.',
+    n11_d1: 'Worked out with Purchasing and Tax what has to match between invoice and order, mapped the purchase order and the XML field by field, then designed and built the system, from the database to the screen.',
+    n11_d2: 'Made the check run at two moments: as soon as the XML arrives and again when the invoice is received, to catch an order changed afterwards.',
+    n11_d3: 'Wrote the to-the-cent comparison of price, quantity, totals, tax data, payment terms, freight and delivery date.',
+    n11_d4: 'Taught the system to match each invoice item to the order item by order number, supplier history, price and description, with unit equivalence.',
+    n11_d5: 'Built the screen with invoice and order side by side and the discrepancy under each item. A partial delivery, with a balance still to receive on the order, appears as a regular situation.',
+    n11_d6: 'Kept the system read-only: it does not post, does not change the order and never writes to the ERP. Tolerances and exceptions are recorded by the administrator, and every change is logged with the user.',
+    n11_how: 'I tested the check end to end with real invoices and adjusted the rules after measuring, separating what is a discrepancy from what is only a warning.',
+    n11_res: 'In production: every supplier invoice reaches receipt already checked against the order, with any discrepancy pointed out item by item on screen.',
+    n11_f1: 'Supplier XML arrives', n11_f2: 'Purchase order read from the ERP', n11_f3: 'Items matched', n11_f4: 'To-the-cent comparison', n11_f5: 'Invoice and order side by side', n11_f6: 'Re-check at receipt',
+    n11_t5: 'NF-e XML (Brazilian e-invoice)',
+
+    p12l: 'The phone app that measures the wire on each coil from a photo, for fast inventories on the factory floor. Vision AI finds and measures each coil, per-wire-type calibration turns the measurement into weight and length, and counting carries on even without signal.',
+    n12_i1n: 'By photo', n12_i1l: 'the tube of known diameter works as the ruler, and the wire measurement comes from the photo itself', n12_i2n: 'Vision AI', n12_i2l: 'finds and measures each coil in the photo, and the live camera guides the framing', n12_i3n: 'Offline', n12_i3l: 'with no signal, readings stay on the phone and are sent on their own when the connection returns, without losing any', n12_i4n: 'Calibrated', n12_i4l: 'per-wire-type calibration converts the measurement into weight and length',
+    n12_if: 'The app does the measuring and the math: it finds the coils, measures the wire and converts it into weight and length. People count area by area with their hub login, and each reading\'s photo is kept for review.',
+    n12_sit: 'A wire coil inventory means knowing how much wire is left on each coil, one by one, on the factory floor, where the network signal does not always reach.',
+    n12_d1: 'Mapped with the inventory team how counting happens on the factory floor, then designed and built the app and the API, with the hub login.',
+    n12_d2: 'Used the tube of known diameter as the photo\'s ruler: the wire measurement comes from the scale it provides, with no ruler needed during the count.',
+    n12_d3: 'Wired in vision AI to find and measure each coil, with the live camera guiding the framing before the shot.',
+    n12_d4: 'Built per-wire-type calibration, which converts the measurement into weight and length and comes with a check: after the factor is saved, a new photo of the same coil has to fall within tolerance.',
+    n12_d5: 'Organized the count by area, with areas opened and closed by those with permission and each reading\'s photo kept for review.',
+    n12_d6: 'Made the app work with no signal: readings wait in a queue on the phone and are sent on their own when the connection returns, and none is lost, not even when the server rejects an upload.',
+    n12_how: 'I compared the AI\'s measurement with a manual measurement on the same test photos before real use. In calibration, a new photo of the same coil confirms the factor before it takes effect.',
+    n12_res: 'In production: the coil inventory is done on the phone, area by area, with each reading measured from the photo, converted into weight and length and kept for review.',
+    n12_f1: 'Hub login on the phone', n12_f2: 'Camera guides the framing', n12_f3: 'AI finds and measures', n12_f4: 'Weight and length by calibration', n12_f5: 'Count by area', n12_f6: 'Upload when there is signal',
+    n12_t1: 'Installable app (PWA)', n12_t2: 'Live camera in the browser', n12_t3: 'Vision AI API', n12_t4: 'Offline queue on the phone',
+
+    p13l: 'Crosses stock, the order book and expected receipts and shows, order by order, what can be fulfilled on time: fulfilled, partly fulfilled or not fulfilled, with what is missing. The views follow the product area, the sales rep and the team.',
+    n13_i1n: 'By due date', n13_i1l: 'each order comes out as fulfilled, partly fulfilled or not fulfilled, with what is missing, and each expected receipt counts from its own date', n13_i2n: 'Bill today', n13_i2l: 'a tab shows what can be invoiced today with stock alone', n13_i3n: 'By area', n13_i3l: 'views by product area and by sales rep, with each rep\'s daily report', n13_i4n: 'By team', n13_i4l: 'supervisors see their whole team in a view of its own, built automatically from the orders',
+    n13_if: 'The system runs the cross-check order by order, in delivery-date order, and builds the views and the daily report. The sales team decides from the ready list what to confirm to the customer and what to bring forward.',
+    n13_f1: 'Today\'s stock', n13_f2: 'Expected receipts by date', n13_f3: 'Order book by due date', n13_f4: 'Fulfilled, partly or not', n13_f5: 'Today\'s early billing', n13_f6: 'Daily report',
+    n13_sit: 'Confirming a date to a customer means knowing, order by order, whether today\'s stock and expected receipts cover the order book, in the order deliveries fall due.',
+    n13_d1: 'Mapped with the sales team how availability was checked, then designed and built the system, from the database to the screen.',
+    n13_d2: 'Wrote the cross-check rule: stock and expected receipts serve the order book in delivery-date order, and each receipt counts from its own date.',
+    n13_d3: 'Made each order come out with its status and with what that order is missing. When it is not fulfilled, the screen shows the next receipt, to support the conversation about the date.',
+    n13_d4: 'Built the early-billing tab, which shows what can be invoiced today with stock alone.',
+    n13_d5: 'Built the register of expected receipts in the hub, with a reason and a history for every change; each one clears on its own when the actual receipt happens in the ERP.',
+    n13_d6: 'Built the views by area, by sales rep and by team, with each rep\'s daily report, and kept the ERP read-only.',
+    n13_how: 'I checked the result product by product against the order book read straight from the ERP. The order types that count as demand live in each area\'s settings and change without a new release.',
+    n13_res: 'In production: the sales team sees, order by order, what can be fulfilled on time and what can already be invoiced today, by area, by sales rep and by team.',
+    n13_t6: 'CSV report',
 
     eco_h: 'My working ecosystem',
     eco_lede: 'Every project left something behind for the next one: a memory, a rule, an assistant, a tool. I organized it the way I organize a system, and that is how each project became part of the ecosystem that supports the hub today.',
     eco_thesis: 'Knowledge doesn’t stay locked in one person.',
     eco_thesis_p: 'What I learned in each system is documented: how it works, the decisions and the precautions for each one. Any IT professional can deploy and maintain these systems by following that documentation.',
     eco_map_h: 'From memory to systems',
-    e1_k: 'Memory', e1_d: 'shared memories the AI reads at the start of every session',
+    e1_k: 'Memory', e1_n: 'Over 200', e1_d: 'shared memories, with an index the AI reads at the start of every session',
     e2_k: 'Assistants', e2_d: 'assistants specialized by subject (invoices, freight, checking, rules, innovation, hub and more), following 12 shared rules',
     e3_k: 'Agents', e3_d: 'specialized agents: checking, solving cases, maintaining the rules and proposing the next step',
-    e4_k: 'Systems', e4_d: 'systems in production in the hub, deployed and maintained by following that memory', eco_date: 'Count as of Oct 27, 2026.',
+    e4_k: 'Systems', e4_d: 'systems in production in the hub, deployed and maintained by following that memory',
     eco_plate_title: 'Ecosystem foundation', eco_plate_sub: 'What keeps the memory organized, safe and within reach of whoever comes next',
     b1_k: 'Custom skills', b1_d: 'to start a new project and to point to the right tool',
     b2_k: 'Knowledge library', b2_d: 'searchable and organised by topic',
@@ -2238,7 +2649,7 @@ html:not(.motion) .stack-btn{display:none}
     r4_t: 'Every mistake becomes a rule', r4_p: 'When a delivery fails, the cause becomes an item on the checklist I go through before every following delivery.',
 
     skills_h: 'Skills',
-    ar_fc: 'Tax · Purchasing', ar_ff: 'Tax · Finance', ar_com: 'Sales', ar_rh: 'HR', ar_ges: 'Managers',
+    ar_fc: 'Tax · Purchasing', ar_ff: 'Tax · Finance', ar_com: 'Sales', ar_rh: 'HR', ar_ges: 'Managers', ar_op: 'Operations',
     sk1: 'Network', sk5: 'AI', sk5_t: 'Claude Code, AI APIs, Agents',
     stack_cap: 'End to end: from network to AI, in layers.', stack_pause: 'Pause animation', stack_play: 'Resume animation',
     g1: 'Infrastructure', g1_1: 'Networking', g1_3: 'Servers',
