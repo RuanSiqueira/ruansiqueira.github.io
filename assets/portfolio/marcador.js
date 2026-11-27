@@ -20,11 +20,13 @@ const laminas = itens.map((el, i) => {
   el.id ||= 'secao-' + dois(i + 1);
   const li = document.createElement('li');
   if (i && GRUPOS.includes(i)) li.className = 'vao';
+  if (i >= itens.length / 2) li.classList.add('sobe');   // metade de baixo: o nome da atual cresce para cima (CSS)
   li.innerHTML = `<a href="#${el.id}"><i class="lamina" aria-hidden="true"></i><span class="rotulo"><b>${dois(i + 1)}</b> <span></span></span></a>`;
   lista.append(li);
   return { li, link: li.firstChild, nome: li.querySelector('.rotulo span'), texto: '' };
 });
 nav.append(lista);
+nav.style.setProperty('--n', itens.length);   // o CSS calcula o passo entre as lâminas para a pilha caber na janela
 
 let ativo = -1, ultimoY = -1, ultimoH = -1, yAntes = scrollY, chaveRot = '';
 
@@ -89,7 +91,22 @@ nav.addEventListener('click', e => {
   nav.classList.remove('aberta');
   irPara(itens[laminas.findIndex(l => l.link === link)]);
   link.blur();   // fecha o leque depois do clique
+  recolher();
 });
+// Fecha o leque mesmo com o ponteiro ainda em cima dele: a pilha deixa de reagir ao ponteiro (.recolhida) até ele
+// sair de cima da pilha estreita. Sem isto o leque continuava aberto por cima do começo das linhas de texto, e o
+// clique seguinte (num "Competências", por exemplo) caía num link do leque e levava a página para outra seção.
+function recolher() {
+  if (celular.matches || nav.classList.contains('recolhida')) return;
+  nav.classList.add('recolhida');
+  const solta = e => {
+    const r = nav.getBoundingClientRect();
+    if (e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) return;
+    nav.classList.remove('recolhida');
+    removeEventListener('pointermove', solta);
+  };
+  addEventListener('pointermove', solta);
+}
 // Vai a uma seção: na abertura viva, à posição de rolagem do capítulo; no resto, rolagem suave nativa.
 function irPara(el) {
   marcador.aoNavegar?.();

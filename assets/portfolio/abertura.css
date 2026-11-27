@@ -94,7 +94,9 @@ svg{display:inline-block;flex:none}
    da margem; as vizinhas aparecem um pouco e as distantes recuam e esmaecem. Com o mouse (ou o foco do teclado)
    a pilha abre em leque e mostra o nome de todas. */
 .camadas{display:none}
-.js .camadas{--base:rgba(230,224,204,.78);--ativa:#242E25;--fio:rgba(29,35,28,.4);--passo:21px;
+.js .camadas{--base:rgba(230,224,204,.78);--ativa:#242E25;--fio:rgba(29,35,28,.4);
+  /* o passo entre as lâminas encolhe em janela baixa: --n (quantas seções) vem do marcador.js; 190px = topo da pilha + folga */
+  --passo:clamp(12px,calc((100vh - 190px)/var(--n,16)),21px);
   display:block;position:fixed;z-index:22;left:6px;top:128px;width:60px;color:#1D231C;font-size:10px;line-height:12px;
   perspective:640px;perspective-origin:30px 40%}
 .marcador-claro .camadas{--base:rgba(230,224,204,.3);--ativa:#E6E0CC;--fio:rgba(230,224,204,.5);color:#E6E0CC}
@@ -115,15 +117,21 @@ svg{display:inline-block;flex:none}
   font-weight:600;padding:7px 2px;border-radius:99px;background:#EFEBDD;color:#1D231C;box-shadow:0 0 0 1px rgba(29,35,28,.14);
   opacity:clamp(0,calc((var(--a) - .5)*20),1);transition:opacity .15s}
 .camadas .rotulo b{font-weight:800}
+/* Depois de um clique numa seção o leque se recolhe e não reage ao ponteiro até ele sair de cima da pilha (marcador.js):
+   aberto, ele cobre o começo das linhas de texto, e o clique seguinte caía num link dele em vez de cair no conteúdo. */
+.camadas.recolhida{pointer-events:none}
 /* Leque: aberto com o mouse ou com o foco do teclado */
 @media (min-width:720px){
-  .camadas:hover,.camadas:focus-within{--passo:34px;--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
+  /* pilha fechada: na metade de baixo o nome da seção atual sobe a partir da lâmina, para não sair pela base da janela */
+  .camadas:not(:hover):not(:focus-within) li.sobe .rotulo{top:auto;bottom:-4px}
+  /* aberto, o leque também cabe em qualquer altura: as linhas se aproximam em vez de sair da janela */
+  .camadas:hover,.camadas:focus-within{--passo:clamp(13px,calc((100vh - 190px)/var(--n,16)),34px);--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
   .camadas::before{content:"";position:absolute;inset:-12px -6px -14px -2px;border-radius:12px;background:rgba(240,236,222,.97);
     box-shadow:0 0 0 1px rgba(29,35,28,.12),0 24px 48px -24px rgba(18,20,16,.55);opacity:0;pointer-events:none;transition:opacity .25s}
   .camadas:hover::before,.camadas:focus-within::before{opacity:1}
   .camadas:hover .lamina,.camadas:focus-within .lamina{opacity:1;
     transform:translateX(calc(var(--a)*8px)) rotateX(54deg) rotateZ(-24deg) translateZ(calc(var(--a)*10px)) scale(calc(1 + var(--a)*.12))}
-  .camadas:hover .rotulo,.camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:7px;opacity:1;padding:0;background:none;box-shadow:none;
+  .camadas:hover .rotulo,.camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:calc(var(--passo)/2 - 10px);opacity:1;padding:0;background:none;box-shadow:none;
     color:color-mix(in srgb,#1D231C calc(72% + var(--a)*28%),#EFEBDD)}
   .camadas a:hover .rotulo,.camadas a:focus-visible .rotulo{color:#1D231C;text-decoration:underline;text-underline-offset:3px}
   .camadas a:hover .lamina,.camadas a:focus-visible .lamina{background:var(--ativa)}
@@ -293,4 +301,14 @@ svg{display:inline-block;flex:none}
   .camadas.aberta li:first-child,.camadas.aberta li.vao{border-top-color:rgba(29,35,28,.14)}
   .camadas.aberta a{gap:9px}
   .camadas.aberta .rotulo{letter-spacing:.08em}
+}
+
+/* ───────── Janela de computador baixa (notebook com a janela reduzida) ─────────
+   O texto de cada capítulo desce e o capítulo 5 aperta os espaços, para o rótulo e o título não entrarem debaixo do logotipo. */
+@media (min-width:720px) and (max-height:640px){
+  .tem-3d .bloco,.tem-3d .indicador{bottom:56px}
+  .dica{display:none !important}
+  .pilulas{margin-top:18px}
+  .giro{margin-top:14px}
+  .controles .acoes{margin-top:18px}
 }
