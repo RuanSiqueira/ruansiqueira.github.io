@@ -4,6 +4,10 @@
 // A pilha "folheia" com a rolagem: cada lâmina recebe --a (0 a 1, quanto ela é a atual) e --p (0 a 1, quão perto está
 // da atual) e o CSS faz o resto. Na abertura viva (palco preso) quem diz a posição é o abertura.js, em marcador.posicao;
 // no resto da página vale a seção cujo topo já passou do meio da tela, com a fração até a próxima.
+// Na abertura viva a pilha muda só na troca de capítulo, e a passagem é uma transição do CSS (transform e opacity, feita
+// pelo compositor): ali a posição muda a cada quadro da rolagem, e as lâminas reescritas a cada quadro eram o maior gasto
+// da lateral (medido em 27/11). Na leitura ela continua folheando, porque a posição só tem fração na passagem de uma
+// seção para a outra; parada no meio dessa passagem, a pilha mostra o meio-termo, como antes.
 const html = document.documentElement;
 const itens = [...document.querySelectorAll('[data-nome]')];
 const nav = document.querySelector('.camadas');
@@ -28,8 +32,17 @@ const laminas = itens.map((el, i) => {
 nav.append(lista);
 nav.style.setProperty('--n', itens.length);   // o CSS calcula o passo entre as lâminas para a pilha caber na janela
 
-let ativo = -1, ultimoY = -1, ultimoH = -1, yAntes = scrollY, chaveRot = '';
+let ativo = -1, ultimoY = -1, ultimoH = -1, yAntes = scrollY, chaveRot = '', barraEscrita = '';
 
+let alturaDaPagina = 0, alturaLidaEm = -1e9;
+// Início de cada seção na página. Seção presa pelo ScrollTrigger fica dentro de um .pin-spacer: vale a caixa dele
+// (presa, a seção em si está fixa na janela). Refeito quando a altura da página muda e quando o ScrollTrigger refaz as medidas.
+let topos = [];
+function medirTopos() {
+  const y = scrollY;
+  topos = itens.map(el => { const c = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el; return c.getBoundingClientRect().top + y; });
+}
+window.ScrollTrigger?.addEventListener('refresh', () => { medirTopos(); alturaLidaEm = -1e9; });
 export const marcador = {
   posicao: 0,           // posição na abertura viva: capítulo de 0 a 4, com fração durante a troca (escrita pelo abertura.js)
   fimDoPalco: Infinity, // rolagem em que o palco preso solta (escrita pelo abertura.js)
@@ -37,9 +50,16 @@ export const marcador = {
   aoNavegar: null,      // avisado antes de qualquer rolagem feita por clique (o abertura.js segura o encaixe da abertura)
   aoMudar: null,        // chamado quando a seção atual troca (a plaqueta do logotipo usa para dar uma volta)
   atualizar() {
-    const vh = innerHeight, max = html.scrollHeight - vh, y = scrollY;
+    // a altura da página é lida no máximo 4 vezes por segundo: lida a cada quadro, forçava o navegador a refazer as medidas
+    const vh = innerHeight, y = scrollY, agora = performance.now();
+    if (agora - alturaLidaEm > 250 || vh !== ultimoH) {
+      const h = html.scrollHeight; alturaLidaEm = agora;
+      if (h !== alturaDaPagina || vh !== ultimoH) { alturaDaPagina = h; medirTopos(); }
+    }
+    const max = alturaDaPagina - vh;
     ultimoY = y; ultimoH = vh;
-    barra.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
+    const b = `scaleX(${max > 0 ? Math.min(1, y / max).toFixed(4) : 0})`;
+    if (b !== barraEscrita) barra.style.transform = barraEscrita = b;
 
     // Posição contínua na lista de seções.
     const vivo = html.classList.contains('tem-3d');
@@ -52,17 +72,20 @@ export const marcador = {
       let k = vivo ? 4 : 0, topoProx = null;
       itens.forEach((el, i) => {
         if (vivo && el.classList.contains('cap')) return;
-        const t = el.getBoundingClientRect().top;
+        const t = topos[i] - y;   // posição guardada: nenhuma leitura de layout por quadro
         if (t <= vh * .3) { k = i; topoProx = null; } else if (topoProx === null) topoProx = t;
       });
       // a lâmina folheia enquanto o topo da próxima seção sobe de 50% para 30% da tela (a marca troca aos 40%)
       pos = k + (topoProx === null ? 0 : limita((vh * .5 - topoProx) / (vh * .2)));
     }
     const atual = Math.round(limita(pos, 0, itens.length - 1));
+    const folha = naAbertura ? atual : pos;   // na abertura viva, só a seção atual (a transição do CSS faz a passagem)
     laminas.forEach((l, i) => {
-      const d = Math.abs(i - pos);
-      l.li.style.setProperty('--a', limita(1 - d).toFixed(3));
-      l.li.style.setProperty('--p', limita(1 - d / 5).toFixed(3));
+      const d = Math.abs(i - folha);
+      // só quando o valor muda: a cada quadro, as 16 lâminas eram reescritas mesmo paradas
+      const a = limita(1 - d).toFixed(2), p = limita(1 - d / 5).toFixed(2);
+      if (a !== l.a) l.li.style.setProperty('--a', l.a = a);
+      if (p !== l.p) l.li.style.setProperty('--p', l.p = p);
       const texto = itens[i].dataset.nome;
       if (texto !== l.texto) l.nome.textContent = l.texto = texto;   // o nome muda quando o idioma muda
     });

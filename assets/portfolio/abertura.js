@@ -11,6 +11,8 @@ import { idioma, t } from './idiomas.js';
 import { marcador } from './marcador.js';
 import { iniciarLeitura, texturasDaLeitura } from './leitura.js';
 import { iniciarMergulho, preverDemo } from './mergulho.js';
+import { iniciarPlaqueta } from './plaqueta.js';
+import { iniciarEncaixe } from './encaixe.js';
 
 // As imagens ficam ao lado deste arquivo: o endereço não depende de onde a página está.
 const TEX = new URL('./tex/', import.meta.url).href;
@@ -87,7 +89,7 @@ const CAPITULOS = [
 const N = CAPITULOS.length;
 // Paradas em sequência, cada uma sabendo de que capítulo é e qual a sua ordem dentro dele.
 const PARADAS = CAPITULOS.flatMap((c, cap) => c.cena.map((p, passo) => ({ ...p, cap, passo })));
-const ALTURAS_DE_ROLAGEM = 5;  // quanto se rola, em alturas de tela, para atravessar o palco preso
+const ALTURAS_DE_ROLAGEM = 4;  // quanto se rola, em alturas de tela, para atravessar o palco preso (eram 5: rolagem demais por capítulo)
 
 // ───────────────────────── utilidades ─────────────────────────
 const rad = g => g * Math.PI / 180;
@@ -136,7 +138,7 @@ const DIST = 10, CAMPO = 30;                                // câmera
 const MEIA_ALTURA = Math.tan(rad(CAMPO / 2)) * DIST;        // 2,68
 const PROF_LETRA = .22;                                     // extrusão das letras de cenário (fração da altura)
 
-async function montarCena(canvas) {
+async function montarCena(canvas, gl) {
   const [THREE, { FontLoader }, { TextGeometry }, { RoomEnvironment }, { default: dadosFonte }] = await Promise.all([
     import('three'),
     import('three/addons/loaders/FontLoader.js'),
@@ -145,7 +147,8 @@ async function montarCena(canvas) {
     import('./nome_fonte.js'),
   ]);
 
-  const render = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); // fundo transparente: o degradê é CSS
+  // O contexto é o mesmo que testou se há WebGL (ver CONTEXTO, nos modos): um contexto só na página inteira.
+  const render = new THREE.WebGLRenderer({ canvas, context: gl }); // fundo transparente: o degradê é CSS
   const cena = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(CAMPO, 1, .3, 60);   // plano próximo curto: no mergulho a câmera chega bem perto da tela
   camera.position.z = DIST;
@@ -167,14 +170,27 @@ async function montarCena(canvas) {
   cena.add(sol);
   // Sombra real só para os objetos 3D dos sistemas (os únicos que projetam e recebem); notebook e letras não entram.
   render.shadowMap.enabled = true;
+  render.shadowMap.autoUpdate = false;   // quem pede é o desenhar(), só com objeto à vista
+  let sombraFeita = false;
   render.shadowMap.type = THREE.PCFShadowMap;
   sol.castShadow = true;
-  sol.shadow.mapSize.set(2048, 2048);
   Object.assign(sol.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -5, near: 1, far: 30 });
   sol.shadow.camera.updateProjectionMatrix();
   sol.shadow.bias = -.0005;
   sol.shadow.normalBias = .012;
-  sol.shadow.radius = 3;
+  // Tamanho do mapa de sombra. O de 2048 px custava de 4 a 5 ms de GPU a cada quadro da passagem, mesmo vazio (Intel
+  // UHD); o de 1024 com o raio pela metade (a mesma suavidade em unidades de cena) custa de 0,3 a 1,8 ms. Os objetos em
+  // voo usam o de 1024; as fotos dos objetos pousados continuam tiradas com o de 2048 (ver fotografar).
+  let emFoto = false;
+  const sombraEm = (tam, raio) => {
+    if (sol.shadow.mapSize.x === tam) return;
+    sol.shadow.mapSize.set(tam, tam);
+    sol.shadow.radius = raio;
+    sol.shadow.map?.dispose();
+    sol.shadow.map = null;
+    sombraFeita = false;   // mapa novo: o próximo desenho o refaz
+  };
+  sombraEm(1024, 1.5);
 
   // Retângulo de cantos arredondados (contorno) e placa com espessura e quina suavizada.
   const contorno = (l, a, r) => {
@@ -239,6 +255,7 @@ async function montarCena(canvas) {
     new THREE.MeshStandardMaterial({ color: 0x23262a, metalness: .85, roughness: .25, envMap: estudio, envMapIntensity: .9 }));
   selo.position.set(0, A / 2, -ESP_TAMPA - .003);
   tampa.add(selo);
+  const costas = new THREE.Vector3(), normalCostas = new THREE.Vector3();   // ver desenhar(): o selo só vai à tela de costas
 
   // Tela: textura trocada pela rolagem, sem luz nem mapa de tons (cores exatas da interface).
   const LT = L - .16, AT = LT / 1.6;
@@ -257,6 +274,7 @@ async function montarCena(canvas) {
     return (pedidos[nome] ??= carregador.loadAsync(`${TEX}${nome}.webp`).catch(() => carregador.loadAsync(`${TEX}${nome}.png`)).then(t => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = render.capabilities.getMaxAnisotropy();
+      render.initTexture(t);   // já sobe para a placa de vídeo: senão isso acontecia no quadro em que a tela aparece pela primeira vez
       texturas[nome] = t;
       aoChegarTela?.();
     }));
@@ -303,37 +321,88 @@ async function montarCena(canvas) {
     });
     return (jogos[n] = { g, lista });
   }
+  // Cada objeto dos sistemas é feito de dezenas de pecinhas (desenhadas uma a uma, eram cerca de 250 chamadas de desenho
+  // por quadro, contando a passada da sombra). Todas usam o mesmo material fosco, só muda a cor: aqui cada objeto vira
+  // UMA malha, com a cor de cada pecinha gravada nos vértices, e os cinco usam um material só. São 5 chamadas, mais 5 na
+  // passada da sombra (eram 32 + 32). A cor do vértice está no mesmo espaço linear da cor do material: o desenho é igual.
+  const matObjetos = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
+  function juntarMalhas(grupo) {
+    grupo.updateMatrixWorld(true);
+    const volta = new THREE.Matrix4().copy(grupo.matrixWorld).invert(), partes = [];
+    grupo.traverse(m => { if (m.isMesh) partes.push([(m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(new THREE.Matrix4().multiplyMatrices(volta, m.matrixWorld)), m.material.color]); });
+    const total = partes.reduce((s, [g]) => s + g.attributes.position.count, 0);
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), cor = new Float32Array(total * 3);
+    let o = 0;
+    partes.forEach(([g, c]) => {
+      pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o);
+      for (const fim = o + g.attributes.position.count * 3; o < fim; o += 3) { cor[o] = c.r; cor[o + 1] = c.g; cor[o + 2] = c.b; }
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+    const malha = new THREE.Mesh(geo, matObjetos);
+    malha.castShadow = malha.receiveShadow = true;
+    grupo.clear();
+    grupo.add(malha);
+  }
   const degrau = (a, b, v) => { v = limita((v - a) / (b - a)); return v * v * (3 - 2 * v); };
   const pousa = b => 1 + 2.5 * (b - 1) ** 3 + 1.5 * (b - 1) ** 2;                // chega passando um pouco do ponto
   function telaLisa() {
     for (const n in jogos) jogos[n].g.visible = false;
     tela.visible = true;
+    fundoTela.visible = false;   // fica inteiro atrás da tela: só aparece na troca por peças
   }
 
   // ── Objetos 3D dos cinco sistemas (objetos.js): criados sob demanda, usados na passagem para a leitura.
   let objetos = null;
 
-  // ── Palavra de cenário "HUB": uma malha por letra, altura da maiúscula = 1 antes da escala.
+  // ── Palavra de cenário "HUB": uma malha só para as três letras (uma chamada de desenho; eram três), altura da
+  // maiúscula = 1 antes da escala. Cada letra continua com posição, giro e tamanho próprios (cada uma numa
+  // profundidade): a matriz de cada letra vai para o shader e cada vértice sabe de que letra é.
   const matLetras = new THREE.MeshLambertMaterial({ color: 0xe6e0cc });
+  const matrizesLetras = { value: [0, 1, 2].map(() => new THREE.Matrix4()) };
+  matLetras.onBeforeCompile = s => {
+    s.uniforms.matLetra = matrizesLetras;
+    s.vertexShader = 'uniform mat4 matLetra[3];\nattribute float letra;\n' + s.vertexShader
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n\tobjectNormal = mat3(matLetra[int(letra)]) * objectNormal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n\ttransformed = (matLetra[int(letra)] * vec4(transformed, 1.0)).xyz;');
+  };
+  matLetras.customProgramCacheKey = () => 'hub';
   const letras = [...'HUB'].map(ch => {
     const g = texto3d(ch, 1, PROF_LETRA);
     g.computeBoundingBox();
-    const m = new THREE.Mesh(g, matLetras);
-    abertura.add(m);
-    return { m, avanco: avanco(ch), direita: g.boundingBox.max.x };
+    return { g, m: new THREE.Object3D(), avanco: avanco(ch), direita: g.boundingBox.max.x };   // m: só guarda a pose da letra
   });
+  {
+    const partes = letras.map(l => (l.g.index ? l.g.toNonIndexed() : l.g));
+    const total = partes.reduce((s, g) => s + g.attributes.position.count, 0);
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), qual = new Float32Array(total);
+    let o = 0;
+    partes.forEach((g, i) => { const n = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); qual.fill(i, o, o + n); o += n; });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute('letra', new THREE.BufferAttribute(qual, 1));
+    const palavra = new THREE.Mesh(geo, matLetras);
+    palavra.frustumCulled = false;   // a caixa da malha é a das letras sem a pose: o teste de enquadramento erraria
+    abertura.add(palavra);
+  }
   const cores = CAPITULOS.map(c => new THREE.Color(c.letras));
   let meiaLargura = MEIA_ALTURA, alturaQuadro = 1;
 
   return {
-    canvas, carregarTelas, pedirTela,
+    canvas, render, carregarTelas, pedirTela,
     set aoChegarTela(f) { aoChegarTela = f; },
-    // Reaproveitadas pelo logotipo 3D (placa, texto) e pelo mergulho (câmera, tela, notebook).
-    ferramentas: { THREE, placa, texto3d, avanco, camera, tela, matTela, notebook, desenhar: () => render.render(cena, camera) },
+    // Reaproveitadas pelo mergulho (câmera, tela, notebook).
+    ferramentas: { THREE, camera, tela, matTela, notebook, desenhar: () => render.render(cena, camera) },
     get porPx() { return 2 * MEIA_ALTURA / alturaQuadro; },   // unidades de cena por pixel da janela, no plano z = 0
     get meiaLargura() { return meiaLargura; },
     // Ajusta o quadro. Sem argumentos, usa o tamanho do canvas na página.
-    tamanho(w = canvas.clientWidth, h = canvas.clientHeight, densidade = Math.min(devicePixelRatio, 2)) {
+    // Densidade: até 1,5 pixel por ponto em qualquer tela (em tela de densidade 2 eram 4 pixels por ponto; agora 2,25).
+    // "teto" vira 1 no modo leve (ver o laço de medida na rolagem).
+    teto: 1.5,
+    tamanho(w = canvas.clientWidth, h = canvas.clientHeight, densidade = Math.min(devicePixelRatio, this.teto)) {
       render.setPixelRatio(densidade);
       render.setSize(w, h, false);
       alturaQuadro = h;
@@ -360,6 +429,8 @@ async function montarCena(canvas) {
         l.m.position.set(ax * k, ay * k, z);
         l.m.rotation.z = h.rz + (1 - k1) * .07;
         l.m.scale.setScalar(h.s * k);
+        l.m.updateMatrix();
+        matrizesLetras.value[i].copy(l.m.matrix);
         x += l.avanco + h.esp;
       });
     },
@@ -378,6 +449,7 @@ async function montarCena(canvas) {
       // enquanto uma das duas texturas não chegou, vale a troca simples
       if (!texturas[`tela_${de}${suf}`] || !texturas[`tela_${para}${suf}`]) { this.tela(t >= .5 ? para : de, suf); return; }
       tela.visible = false;
+      fundoTela.visible = true;
       for (const n in jogos) jogos[n].g.visible = false;
       const sombra = texturas[`tela_${t < .5 ? de : para}${suf}`];
       if (sombra && matFundoTela.map !== sombra) { matFundoTela.map = sombra; matFundoTela.needsUpdate = true; }
@@ -411,8 +483,38 @@ async function montarCena(canvas) {
     async criarObjetos() {
       const { criarObjetos } = await import('./objetos.js');
       objetos = criarObjetos(THREE);
-      objetos.forEach(o => { o.grupo.visible = false; cena.add(o.grupo); });
+      objetos.forEach(o => { juntarMalhas(o.grupo); o.grupo.visible = false; cena.add(o.grupo); });
       return objetos.map(o => ({ heroi: o.heroi, base: o.base }));
+    },
+    // Foto de um objeto pousado: desenha o quadro só com o objeto i na pose q e recorta o retângulo (x, y, w, h, em
+    // pixels da janela). Sai idêntico ao que o canvas mostraria ali, porque é o próprio canvas. Devolve um <canvas> 2D.
+    // Quem chama redesenha o quadro de verdade em seguida, na mesma tarefa: nada disto chega a aparecer.
+    fotografar(i, q, x, y, w, h) {
+      const antes = objetos.map(o => o.grupo.visible), aberta = abertura.visible, k = canvas.width / (canvas.clientWidth || 1);
+      objetos.forEach((o, j) => { o.grupo.visible = j === i; });
+      abertura.visible = false;
+      this.objeto(i, q);
+      emFoto = true;
+      sombraEm(2048, 3);   // a foto fica com a sombra de sempre; o desenho seguinte, fora da foto, volta ao de 1024
+      this.desenhar();
+      emFoto = false;
+      const foto = document.createElement('canvas');
+      foto.width = Math.round(w * k); foto.height = Math.round(h * k);
+      foto.getContext('2d').drawImage(canvas, Math.round(x * k), Math.round(y * k), foto.width, foto.height, 0, 0, foto.width, foto.height);
+      objetos.forEach((o, j) => { o.grupo.visible = antes[j]; });
+      abertura.visible = aberta;
+      return foto;
+    },
+    // Deixa prontos, numa hora parada, os jogos de peças do capítulo 4 e os programas de desenho deles: sem isto a
+    // primeira troca de tela montava as peças e compilava o programa no meio da animação. Quem chama redesenha depois.
+    aquecer() {
+      [4, 5, 6].forEach(jogoDe);
+      for (const n in jogos) {
+        jogos[n].g.visible = true;
+        jogos[n].lista.forEach(q => { q.peca.visible = true; if (!q.frente.material.map && matTela.map) { q.frente.material.map = matTela.map; q.frente.material.needsUpdate = true; } });
+      }
+      render.compile(cena, camera);
+      telaLisa();
     },
     // Põe o objeto i na pose q = { x, y, z, s, rx, ry, rz } (unidades de cena); sem pose, esconde.
     objeto(i, q) {
@@ -424,7 +526,18 @@ async function montarCena(canvas) {
       g.rotation.set(q.rx, q.ry, q.rz);
       g.scale.setScalar(q.s);
     },
-    desenhar() { render.render(cena, camera); },
+    desenhar() {
+      if (!emFoto) sombraEm(1024, 1.5);
+      // O monograma das costas da tampa só é desenhado quando a câmera vê as costas (nas voltas do notebook); de frente,
+      // a própria tampa o esconde inteiro.
+      tampa.updateWorldMatrix(true, false);
+      costas.set(0, A / 2, -ESP_TAMPA).applyMatrix4(tampa.matrixWorld);
+      selo.visible = normalCostas.set(0, 0, -1).transformDirection(tampa.matrixWorld).dot(costas.subVectors(camera.position, costas)) > 0;
+      // o mapa de sombra só serve aos objetos dos sistemas: sem nenhum à vista (a abertura inteira), não é refeito
+      // (o primeiro desenho sempre faz o mapa: sem nenhum mapa feito, os materiais iluminados não aparecem)
+      if (!sombraFeita || objetos?.some(o => o.grupo.visible)) { render.shadowMap.needsUpdate = true; sombraFeita = true; }
+      render.render(cena, camera);
+    },
   };
 }
 
@@ -461,112 +574,23 @@ function texturaSombra(THREE) {
   return new THREE.CanvasTexture(c);
 }
 
-// ───────────────────────── 4. LOGOTIPO 3D ─────────────────────────
-// Plaqueta clara com "RS" e "RUAN SIQUEIRA" em relevo, num canvas pequeno próprio, em cima do cartão HTML.
-// Tem renderizador próprio para poder desenhar com 3 a 4 vezes mais pixels que a tela (o navegador reduz
-// e o texto fica nítido no tamanho do cartão) e para o ponteiro inclinar a plaqueta sem redesenhar a cena grande.
-// Unidade = altura do cartão. Mesma receita de luz (soma pi de frente), com sombra real das letras.
-async function montarLogo({ THREE, placa, texto3d, avanco }, cartao) {
-  const FOLGA = 30; // px em volta da plaqueta, para o giro e a sombra caberem
-  await document.fonts.load('600 96px "Mona Sans"').catch(() => {}); // usada na linha miúda
-
-  const canvas = document.createElement('canvas');
-  canvas.className = 'logo3d';
-  canvas.setAttribute('aria-hidden', 'true');
-  cartao.append(canvas);
-  const render = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  render.shadowMap.enabled = true;
-  render.shadowMap.type = THREE.PCFShadowMap;
-  const cena = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(20, 1, .1, 60);
-  cena.add(new THREE.AmbientLight(0xffffff, 2.0));
-  const luz = new THREE.DirectionalLight(0xffffff, 1.64);
-  luz.position.set(-4, 6, 7);
-  luz.castShadow = true;
-  luz.shadow.mapSize.set(2048, 2048);
-  Object.assign(luz.shadow.camera, { left: -2.2, right: 2.2, top: 1.2, bottom: -1.2, near: 1, far: 20 });
-  luz.shadow.camera.updateProjectionMatrix();
-  luz.shadow.bias = -.0004;
-  luz.shadow.normalBias = .01;
-  luz.shadow.radius = 2.5;
-  cena.add(luz);
-
-  const ALT_RS = .5, ALT_NOME = .3, RELEVO = .08, RELEVO_NOME = .045, ESP_NOME = .02, MARGEM = .22, VAO = .2;
-  const NOME = 'RUAN SIQUEIRA';
-  const largRS = avanco('RS') * ALT_RS, largNome = avanco(NOME) * ALT_NOME + ESP_NOME * (NOME.length - 1);
-  const LARG = MARGEM + largRS + VAO + largNome + MARGEM + .02;
-  const matPlaca = new THREE.MeshLambertMaterial({ color: 0xe6e0cc });
-  const matTinta = new THREE.MeshLambertMaterial({ color: 0x1d231c });
-  const plaqueta = new THREE.Group();          // gira e inclina
-  cena.add(plaqueta);
-  const corpo = new THREE.Mesh(placa(LARG, 1, .12, .06), matPlaca);
-  corpo.receiveShadow = true;
-  corpo.castShadow = true;   // sem isso, no giro, a sombra das letras atravessaria a plaqueta e cairia nas costas
-  plaqueta.add(corpo);
-  const emRelevo = (g, x, y) => { const m = new THREE.Mesh(g, matTinta); m.position.set(x, y, 0); m.castShadow = true; plaqueta.add(m); };
-  const xRS = -LARG / 2 + MARGEM, xNome = xRS + largRS + VAO;
-  emRelevo(texto3d('RS', ALT_RS, RELEVO), xRS, -.17);
-  emRelevo(new THREE.BoxGeometry(largRS - .03, .065, RELEVO).translate((largRS - .03) / 2 + .015, 0, RELEVO / 2), xRS, -.275); // traço sob o RS
-  // Nome letra a letra, com um respiro entre elas: junto demais, empasta no tamanho do cartão.
-  let xLetra = xNome;
-  for (const ch of NOME) {
-    if (ch !== ' ') emRelevo(texto3d(ch, ALT_NOME, RELEVO_NOME), xLetra, -.01);
-    xLetra += avanco(ch) * ALT_NOME + ESP_NOME;
-  }
-  // Linha miúda: textura de alta resolução (texto fino demais para virar malha), refeita quando o idioma muda.
-  const matMiuda = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false });
-  const linhaMiuda = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), matMiuda);
-  linhaMiuda.position.set(xNome + largNome / 2, -.2, .004);
-  plaqueta.add(linhaMiuda);
-  plaqueta.children.forEach(o => { o.position.z += .06; });   // centro da espessura na origem, para o giro
-  // Sombra da plaqueta na página: fica parada enquanto a plaqueta inclina.
-  const sombra = new THREE.Mesh(new THREE.PlaneGeometry(LARG * 1.9, 1.9),
-    new THREE.MeshBasicMaterial({ map: texturaSombra(THREE), transparent: true, depthWrite: false, opacity: .3 }));
-  sombra.position.set(.03, -.1, -.3);
-  cena.add(sombra);
-
-  return {
-    // Escreve a linha miúda, na tinta, ocupando a largura do nome.
-    linha(texto) {
-      const c = document.createElement('canvas'), g = c.getContext('2d');
-      const estilo = () => { g.font = '600 96px "Mona Sans", ui-sans-serif, system-ui, sans-serif'; g.letterSpacing = '13px'; g.textBaseline = 'middle'; g.fillStyle = '#1D231C'; };
-      estilo();
-      c.width = Math.ceil(g.measureText(texto).width); c.height = 120;
-      estilo(); // mudar o tamanho do canvas apaga o estilo
-      g.fillText(texto, 0, 64);
-      matMiuda.map?.dispose();
-      matMiuda.map = new THREE.CanvasTexture(c);
-      matMiuda.map.colorSpace = THREE.SRGBColorSpace;
-      matMiuda.map.anisotropy = render.capabilities.getMaxAnisotropy();
-      matMiuda.needsUpdate = true;
-      // Largura do nome; se o texto for curto (inglês), mantém a mesma altura de letra e alinha à esquerda.
-      const alt = .145, larg = Math.min(largNome, alt * c.width / c.height);
-      linhaMiuda.scale.set(larg, larg * c.height / c.width, 1);
-      linhaMiuda.position.x = xNome + larg / 2;
-    },
-    // Canvas na mesma posição e altura do cartão HTML, com folga em volta. 1 unidade = altura do cartão.
-    tamanho() {
-      const h = cartao.clientHeight, lw = Math.round(LARG * h) + 2 * FOLGA, lh = h + 2 * FOLGA;
-      Object.assign(canvas.style, { left: -FOLGA + 'px', top: -FOLGA + 'px', width: lw + 'px', height: lh + 'px' });
-      render.setPixelRatio(Math.min(4, Math.max(3, devicePixelRatio * 2)));
-      render.setSize(lw, lh, false);
-      camera.aspect = lw / lh;
-      camera.position.z = (lh / h / 2) / Math.tan(rad(camera.fov / 2));
-      camera.updateProjectionMatrix();
-    },
-    // Inclinação (rx, ry) e giro, em radianos; já desenha.
-    desenhar(rx, ry, giro) {
-      plaqueta.rotation.set(rx, ry + giro, 0);
-      render.render(cena, camera);
-    },
-  };
-}
+// ───────────────────────── 4. LOGOTIPO ─────────────────────────
+// A plaqueta do logotipo mora no plaqueta.js: imagens prontas da plaqueta 3D num cartão de CSS 3D, sem WebGL.
 
 // ───────────────────────── 5. MODOS ─────────────────────────
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Só para teste: "?sem3d" força o caminho sem WebGL; "?semencaixe" desliga o encaixe por capítulo.
+// Só para teste: "?sem3d" força o caminho sem WebGL; "?semencaixe" desliga o encaixe (o da abertura, por capítulo, e o da leitura).
 // Com movimento reduzido a página é a estática (imagens das telas) e o three.js nem é baixado.
-const temGL = !movimentoReduzido && !/[?&]sem3d/.test(location.search) && !!document.createElement('canvas').getContext('webgl2');
+// Modo leve (ver rolagemGuiada): começa ligado em máquina modesta (até 4 núcleos ou até 4 GB) ou com "?leve";
+// "?leve=0" nunca liga (para medir a cena inteira numa máquina lenta).
+const PEDIDO_LEVE = new URLSearchParams(location.search).get('leve');
+const LEVE_DE_SAIDA = PEDIDO_LEVE !== '0' && (PEDIDO_LEVE !== null || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
+// O contexto WebGL nasce aqui, já no canvas da cena e com os atributos dela: o teste "tem WebGL?" não cria um segundo
+// contexto (eram dois: um de teste, jogado fora, e o da cena). Alta performance: em notebook com duas placas, a dedicada.
+// Antisserrilhado: o atributo é do contexto e não muda depois; no modo leve desde o começo, a cena nasce sem ele.
+const CONTEXTO = { alpha: true, antialias: !LEVE_DE_SAIDA, powerPreference: 'high-performance', stencil: false };
+const gl = !movimentoReduzido && !/[?&]sem3d/.test(location.search) ? document.getElementById('cena')?.getContext('webgl2', CONTEXTO) : null;
+const temGL = !!gl;
 // Só para gerar a capa: "?capa" congela a cena no primeiro quadro (sem a animação de entrada) e não mostra a capa.
 const soCapa = /[?&]capa(&|$)/.test(location.search);
 const comEncaixe = !/[?&]semencaixe/.test(location.search);
@@ -594,9 +618,12 @@ function tirarCapa() {
 
 let cena = null;
 if (temGL) {
-  try { cena = await montarCena(document.getElementById('cena')); await cena.pedirTela(CAPITULOS[0].cena[0].tela, sufixo()); }
+  try { cena = await montarCena(document.getElementById('cena'), gl); await cena.pedirTela(CAPITULOS[0].cena[0].tela, sufixo()); }
   catch (erro) { cena = null; console.warn('Cena 3D indisponível, seguindo no modo estático.', erro); }
 }
+
+// Só para medir: "?fps" mostra o tempo por quadro e o tempo de assentamento (medidor.js, baixado só nesse caso).
+if (cena && /[?&]fps(&|=|$)/.test(location.search)) (await import('./medidor.js')).ligar(cena);
 
 // Página estática (sem WebGL ou com movimento reduzido): os capítulos continuam empilhados, como no HTML puro,
 // e a imagem de cada um é a tela do sistema.
@@ -654,6 +681,7 @@ iniciarLeitura();
 iniciarMergulho(vivo ? cena : null, vivo ?? { naAbertura: () => false, pausar() {}, retomar() {} });
 window.ScrollTrigger?.refresh();
 marcador.atualizar();
+if (comEncaixe) iniciarEncaixe();   // depois do palco preso e da leitura: a página não descansa com a divisa de duas seções no meio da tela
 
 // ── Endereço com #id (um caso, uma seção recolhida ou algo dentro delas): abre o que estiver fechado e rola até lá.
 // O salto do navegador não serve aqui: ele acontece antes de o palco e o trilho ficarem presos (na carga) e antes de
@@ -694,21 +722,35 @@ if (location.hash) {
 }
 
 async function rolagemGuiada(cena) {
-  const logo = await montarLogo(cena.ferramentas, cartao);
+  const plaqueta = await iniciarPlaqueta(cartao);   // a plaqueta do logotipo (plaqueta.js)
   html.classList.add('tem-3d'); // prende o palco e sobrepõe os capítulos; o cartão HTML fica só para leitor de tela
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ ignoreMobileResize: true }); // a barra de endereço do celular não refaz o layout
 
   const estado = { p: 0, entrada: 0 };            // p = progresso da rolagem presa, de 0 a 1
-  const inclina = { rx: -.04, ry: .07, giro: 0 }; // plaqueta: inclinação de repouso e giro
   let mostrado = -1, sistemaMostrado = -1, noCinco = false;
   let pausado = false;         // durante o mergulho no hub, a rolagem não redesenha a cena
   let rolou = false;           // antes da primeira rolagem só se baixa o que o capítulo 1 mostra
+  let preparado = false, relogioPreparo = 0;   // preparo numa hora parada (jogos de peças, objetos dos sistemas): ver preparar()
+  let fotosProntas = false, relogioFotos = 0, larguraDasFotos = 0;  // fotos dos objetos pousados: ver fotografarObjetos()
+  // Modo leve: densidade 1 e nada 3D na leitura (os objetos dos sistemas aparecem só como foto, sem o voo a partir do
+  // notebook; sem objeto 3D à vista, o mapa de sombra não é refeito). Começa ligado em máquina modesta (LEVE_DE_SAIDA,
+  // e aí também sem antisserrilhado) e liga sem recarregar se a abertura não acompanhar a rolagem (laço de medida).
+  let leve = LEVE_DE_SAIDA;
+  if (leve) cena.teto = 1;
+  cena.modoLeve = () => leve;   // o medidor (?fps) mostra
   let navegando = false, fimDaNavegacao = 0;   // rolagem pedida por clique em andamento: o encaixe espera
   marcador.aoNavegar = () => { navegando = true; clearTimeout(fimDaNavegacao); fimDaNavegacao = setTimeout(() => { navegando = false; }, 1800); };
   let gatilho = null;          // o ScrollTrigger que prende o palco
   let nbNaTela = { x: 0, y: 0 }; // onde o notebook está (unidades de cena): os objetos nascem dali
+  // Rolagem guardada no próprio evento de rolagem: ler scrollY depois de escrever estilo obrigava o navegador a
+  // refazer o estilo ali mesmo, no meio do quadro.
+  let yRolagem = scrollY;
+  addEventListener('scroll', () => { yRolagem = scrollY; }, { passive: true });
+  // Estilo só é escrito quando o valor muda (o último valor escrito em cada elemento fica guardado aqui).
+  const escritos = new WeakMap();
+  const escreve = (el, prop, v) => { const e = escritos.get(el) ?? escritos.set(el, {}).get(el); if (e[prop] !== v) el.style[prop] = e[prop] = v; };
 
   // Texto acima da cena: o canvas é fixo na janela e fica por cima do palco. Para o notebook e as letras nunca
   // passarem na frente de um título, a navegação, os blocos de texto e o indicador saem do palco e vão para uma
@@ -721,13 +763,9 @@ async function rolagemGuiada(cena) {
     c.bloco.classList.toggle('dir', c.secao.classList.contains('dir'));
     c.bloco.classList.toggle('primeiro', i === 0);
     c.bloco.classList.toggle('ultimo', i === N - 1);
-    sobre.append(c.bloco);
+    sobre.append(c.bloco);   // o fundo de cada capítulo é camada própria só na abertura (abertura.css, .fundo)
   });
   sobre.append(indicador.caixa);
-
-  const desenharLogo = () => logo.desenhar(inclina.rx, inclina.ry, inclina.giro);
-  // Giro curto da plaqueta: uma volta, sempre a partir de uma volta inteira (não salta se for chamado no meio).
-  const girarLogo = () => gsap.to(inclina, { giro: (Math.round(inclina.giro / VOLTA) + 1) * VOLTA, duration: 1.1, ease: 'power2.inOut', overwrite: 'auto', onUpdate: desenharLogo });
 
   function aplicar() {
     if (pausado) return;
@@ -751,7 +789,8 @@ async function rolagemGuiada(cena) {
     cena.pose(p, estado.entrada);
     nbNaTela = { x: p.nb.x * cena.meiaLargura, y: p.nb.y };
     // texturas sob demanda: a desta parada, a da próxima e a da seguinte
-    if (!rolou && (estado.p > .001 || scrollY > 2)) { rolou = true; pedirObjetos(); }
+    if (!rolou && (estado.p > .001 || yRolagem > 2)) rolou = true;
+    if (rolou && !preparado) agendarPreparo();
     if (rolou) {
       cena.pedirTela(b.tela, sufixo());
       if (PARADAS[k + 2]) cena.pedirTela(PARADAS[k + 2].tela, sufixo());
@@ -766,15 +805,24 @@ async function rolagemGuiada(cena) {
     }
     cena.corLetras(a.cap, b.cap, f);
     cena.desenhar();
+    // As camadas laterais folheiam junto com a troca de capítulo. Vem antes das escritas abaixo: o marcador lê a
+    // rolagem, e ler depois delas obrigava o navegador a refazer o estilo no meio do quadro.
+    marcador.posicao = tc;
+    marcador.atualizar();
 
     // Camada HTML: o fundo do capítulo seguinte entra por cima; o texto some rápido e o próximo entra no fim.
+    // Fundo ainda transparente, ou já coberto pelo seguinte inteiro, sai da pintura (visibility): no máximo dois
+    // fundos de tela cheia na composição (eram até cinco, empilhados). Bloco invisível não muda de posição.
     caps.forEach((c, j) => {
-      const d = tc - j, visivel = limita(1 - Math.abs(d) / .3);
-      c.fundo.style.opacity = suave(limita(d + 1));
-      c.bloco.style.opacity = visivel;
-      c.bloco.style.transform = `translateY(${(-d * 60).toFixed(1)}px)`;
+      // d > 0: este capítulo está saindo (some nos primeiros 20% da passagem); d < 0: está entrando (só aparece nos
+      // últimos 25%). No meio, só o notebook e as letras fazem o percurso: nenhum texto pela metade.
+      const d = tc - j, visivel = limita(1 - (d > 0 ? d / .2 : -d / .25)), fundo = suave(limita(d + 1));
+      escreve(c.fundo, 'opacity', fundo.toFixed(4));
+      escreve(c.fundo, 'visibility', fundo <= 0 || (j < N - 1 && d >= 1) ? 'hidden' : '');
+      escreve(c.bloco, 'opacity', visivel.toFixed(4));
+      if (visivel > 0 || !escritos.get(c.bloco).transform) escreve(c.bloco, 'transform', `translateY(${(-d * 60).toFixed(1)}px)`);
       c.bloco.classList.toggle('ativo', visivel > .6);
-      if (j === 3) indicador.caixa.style.opacity = visivel;
+      if (j === 3) escreve(indicador.caixa, 'opacity', visivel.toFixed(4));
     });
 
     // Capítulo 4: três pontos e o nome do sistema que está na tela.
@@ -792,12 +840,10 @@ async function rolagemGuiada(cena) {
       palco.classList.toggle('escuro', escuro);
       sobre.classList.toggle('escuro', escuro);
     }
-    marcador.posicao = tc;                              // as camadas laterais folheiam junto com a troca de capítulo
-    marcador.atualizar();
 
     // Capítulo 5: os controles só recebem foco e clique quando ele está na tela (e o palco ainda não soltou).
-    noCinco = tc > N - 1.1 && (!gatilho || scrollY <= gatilho.end + 10);
-    controles.inert = !noCinco;
+    noCinco = tc > N - 1.1 && (!gatilho || yRolagem <= gatilho.end + 10);
+    if (controles.inert === noCinco) controles.inert = !noCinco;
     palco.classList.toggle('livre', noCinco);
     if (noCinco) preverDemo();   // a demonstração fica a um clique: o navegador já pode ir buscando
     if (noCinco && livre.auto) acordar();
@@ -851,41 +897,43 @@ async function rolagemGuiada(cena) {
   });
 
   cena.aoChegarTela = () => aplicar();   // textura pedida chegou: redesenha
+
+  // Máquina que não acompanha: rolando a abertura, se a média de 40 quadros seguidos passar de 1,25 vez o intervalo da
+  // tela (uns 21 ms numa tela de 60 Hz; em tela mais rápida, nunca menos de 17,5 ms), liga o modo leve sem recarregar:
+  // densidade 1 e os objetos da leitura só como foto. Só liga, nunca desliga na mesma visita. Não vale no celular (lá
+  // os objetos já são só foto) nem com "?leve=0". O antisserrilhado é do contexto: fica como nasceu.
+  let somaQuadros = 0, nQuadros = 0, quadroAntes = 0, menorQuadro = 1e9;
+  gsap.ticker.add(() => {
+    const agora = performance.now(), dt = agora - quadroAntes;
+    quadroAntes = agora;
+    if (leve || PEDIDO_LEVE === '0' || innerWidth < 720 || dt > 200 || !gatilho?.isActive || Math.abs(gatilho.getVelocity()) < 50) { somaQuadros = nQuadros = 0; return; }   // só conta rolando
+    menorQuadro = Math.min(menorQuadro, dt);
+    somaQuadros += dt;
+    if (++nQuadros < 40) return;
+    const media = somaQuadros / nQuadros;
+    somaQuadros = nQuadros = 0;
+    if (media <= 1.25 * Math.max(14, Math.min(16.7, menorQuadro))) return;
+    leve = true;
+    if (cena.teto > 1) { cena.teto = 1; cena.tamanho(); aplicar(); }
+    aposOPalco(true);   // os objetos da leitura passam a ser só foto
+  });
   cena.tamanho();
-  logo.tamanho();
-  logo.linha(cartao.querySelector('small').textContent);
   aplicar();
-  desenharLogo();
-  addEventListener('resize', () => { cena.tamanho(); logo.tamanho(); aplicar(); aposOPalco(true); desenharLogo(); });
-  marcador.aoMudar = girarLogo;   // troca de capítulo ou de seção: a plaqueta dá uma volta
+  addEventListener('resize', () => { cena.tamanho(); aplicar(); aposOPalco(true); });
+  marcador.aoMudar = plaqueta.girar;   // troca de capítulo ou de seção: a plaqueta dá uma volta
 
   // Abertura: a tampa abre, as letras assentam e a plaqueta dá uma volta.
   if (!soCapa) {
     gsap.to(estado, { entrada: 1, duration: 1.8, ease: 'power3.out', delay: .15, onUpdate: aplicar });
-    gsap.delayedCall(.3, girarLogo);
+    gsap.delayedCall(.3, plaqueta.girar);
   }
 
-  // A plaqueta inclina de leve na direção do ponteiro do mouse.
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    const c = cartao.getBoundingClientRect();
-    gsap.to(inclina, {
-      ry: .07 + limita((e.clientX - c.left - c.width / 2) / 700, -1, 1) * .2,
-      rx: -.04 + limita((e.clientY - c.top - c.height / 2) / 500, -1, 1) * .12,
-      duration: .6, ease: 'power2.out', overwrite: 'auto', onUpdate: desenharLogo,
-    });
-  });
-
-  // Rolagem: o palco fica preso e a rolagem percorre as paradas. Ao soltar, encaixa suave na parada mais próxima.
-  // Depois da última, o palco solta e a página segue normalmente.
+  // Rolagem: o palco fica preso e a rolagem percorre as paradas; a cena segue a rolagem com 0,1 s de atraso (o passo da
+  // roda chega suave). Depois da última parada, o palco solta e a página segue normalmente. O encaixe vem logo abaixo.
   gatilho = gsap.to(estado, {
     p: 1, ease: 'none', onUpdate: aplicar,
     scrollTrigger: {
-      trigger: palco, start: 'top top', end: () => '+=' + innerHeight * ALTURAS_DE_ROLAGEM, pin: true, scrub: .6, invalidateOnRefresh: true,
-      // Encaixe na parada mais próxima. Enquanto uma rolagem pedida por clique está em andamento (camada lateral,
-      // menu, "Ver todos os sistemas") o encaixe não age: antes ele às vezes puxava a página de volta.
-      snap: comEncaixe ? { snapTo: v => (navegando ? v : PARADAS.reduce((perto, s) => (Math.abs(s.em - v) < Math.abs(perto - v) ? s.em : perto), 0)),
-        inertia: false, duration: { min: .3, max: .8 }, delay: .15, ease: 'power2.inOut' } : false,
+      trigger: palco, start: 'top top', end: () => '+=' + innerHeight * ALTURAS_DE_ROLAGEM, pin: true, scrub: .1, invalidateOnRefresh: true,
       onLeave: aplicar, onEnterBack: aplicar,   // ao soltar o palco, o capítulo 5 deixa de ser interativo (e o giro automático para)
       onRefresh: st => { marcador.fimDoPalco = st.end; },   // o contador sabe onde a abertura acaba
     },
@@ -896,9 +944,80 @@ async function rolagemGuiada(cena) {
   // suave aqui, o encaixe da abertura às vezes pegava a página no meio do caminho e a puxava de volta.
   marcador.irPara = i => scrollTo({ top: gatilho.start + CAPITULOS[i].cena[0].em * (gatilho.end - gatilho.start), behavior: 'instant' });
 
+  // ── Encaixe da abertura (era o snap do ScrollTrigger, que esperava a velocidade zerar: 0,65 a 1,1 s até parar).
+  // Depois de um gesto (um passo da roda, uma tecla, o fim de um deslize), a página vai até a próxima parada no sentido
+  // do gesto; gesto menor que 36 px (ou que 8% do caminho até a próxima parada) volta à parada de onde saiu. A página
+  // nunca descansa no meio de uma troca de capítulo nem com peças soltas no capítulo 4. Espera 80 ms sem roda, tecla
+  // nem rolagem (mais, até 250 ms, se os passos do gesto chegam espaçados) e anda de 0,25 a 0,35 s, freando no fim, sem
+  // passar do ponto. Rolagem contínua nunca é pega no meio
+  // (cada evento adia o encaixe) e, se a pessoa voltar a rolar durante o encaixe, ele cede na hora. Dedo ou botão do
+  // mouse apertado: espera soltar. Não age em rolagem pedida por clique (navegando), em Home e End nem no mergulho.
+  // Só vale com o palco preso; depois dele quem encaixa é o encaixe.js.
+  function encaixarAbertura() {
+    const ESPERA = 80;
+    let sentido = 1, relogio = 0, apertado = false, anda = null, yVisto = scrollY, ultimoGesto = -1e9, pausaAte = 0, maiorPausa = 0;
+    const alvo = y => {
+      const ini = gatilho.start, total = gatilho.end - ini, v = (y - ini) / total;
+      const k = Math.max(0, PARADAS.findLastIndex(s => s.em <= v + 1e-4)), a = PARADAS[k].em, b = PARADAS[k + 1]?.em;
+      if (b === undefined) return gatilho.end;
+      const f = (v - a) / (b - a), lim = Math.min(.08, 36 / ((b - a) * total));
+      return Math.round(ini + total * (sentido >= 0 ? (f > lim ? b : a) : (f < 1 - lim ? a : b)));
+    };
+    const cede = () => { if (anda) { cancelAnimationFrame(anda.id); anda = null; } };
+    // A espera cresce com a maior pausa entre dois eventos do mesmo gesto (até 250 ms): em máquina lenta os passos da roda
+    // chegam espaçados (um a cada quadro, de 50 a 130 ms com a CPU 4x mais lenta), e com os 80 ms fixos o encaixe partia no
+    // meio da rolagem e puxava a página para trás (medido em 27/11). Com a roda a 33 ms por passo continua 80 ms.
+    const agendar = () => { clearTimeout(relogio); relogio = setTimeout(encaixar, Math.min(250, Math.max(ESPERA, 2 * maiorPausa))); };
+    function encaixar() {
+      cede();
+      const de = scrollY;
+      if (pausado || navegando || apertado || performance.now() < pausaAte || de < gatilho.start || de > gatilho.end) return;
+      const dist = alvo(de) - de;
+      if (Math.abs(dist) < 2) return;
+      const dur = Math.min(350, 250 + 120 * Math.abs(dist) / innerHeight), t0 = performance.now();
+      const passo = agora => {
+        const f = Math.min(1, (agora - t0) / dur);
+        yVisto = anda.y = Math.round(de + dist * (1 - (1 - f) ** 2));   // freia no fim (power2.out)
+        scrollTo({ top: anda.y, behavior: 'instant' });
+        if (f < 1) anda.id = requestAnimationFrame(passo); else anda = null;
+      };
+      anda = { y: de, id: requestAnimationFrame(passo) };
+    }
+    const gesto = s => {
+      const agora = performance.now(), pausa = agora - ultimoGesto;
+      maiorPausa = pausa < 300 ? Math.max(maiorPausa, pausa) : 0;   // gesto novo zera
+      ultimoGesto = agora; if (s) sentido = s; cede(); agendar();
+    };
+    addEventListener('wheel', e => gesto(Math.sign(e.deltaY)), { passive: true });
+    addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+      if (e.key === 'Home' || e.key === 'End') { cede(); pausaAte = performance.now() + 1500; return; }
+      const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
+      if (s) gesto(s);
+    });
+    const aperta = () => { apertado = true; cede(); }, solta = () => { if (apertado) { apertado = false; agendar(); } };
+    addEventListener('touchstart', aperta, { passive: true });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) aperta(); }, { passive: true });
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, solta, { passive: true }));
+    // Rolagem que não é do próprio encaixe: cede. A rolagem que o navegador faz logo depois de um passo da roda ou de uma
+    // tecla não adia o encaixe (a espera conta do gesto, não do fim da animação do navegador); a que vem sem gesto
+    // recente (inércia do dedo, barra de rolagem) adia, e o sentido passa a ser o do movimento.
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      if (Math.abs(y - yVisto) < 1) return;   // folga: em tela de densidade 1,25 ou 1,5 a rolagem cai no pixel da tela, não no pedido
+      const interrompeu = !!anda, desde = performance.now() - ultimoGesto;
+      cede();
+      if (desde > 300) sentido = Math.sign(y - yVisto);
+      yVisto = y;
+      if (interrompeu || desde > 120) agendar();
+    }, { passive: true });
+  }
+  if (comEncaixe) encaixarAbertura();
+
   // ── Depois do palco: a abertura sobe com a rolagem e os cinco objetos dos sistemas fazem a passagem para a leitura.
   // Tela larga: os objetos nascem do notebook e se espalham enquanto o palco sai; cada um pousa ao lado do número
-  // gigante da sua faixa. Celular (versão simplificada): não há o espalhar, só o objeto ao lado do número.
+  // gigante da sua faixa. Celular (versão simplificada): não há o espalhar nem o voo, só o objeto ao lado do número,
+  // e ele é sempre a foto (nada 3D na leitura do celular).
   // Tudo é função da rolagem: sem laço de animação, e nada é desenhado quando não há nada da cena na tela.
   const ancoras = [...document.querySelectorAll('.leitura .faixa .objeto')];
   const primeiraFaixa = document.querySelector('.leitura .faixa');
@@ -908,30 +1027,48 @@ async function rolagemGuiada(cena) {
                       [.86, 1.25, -1.5, .66, -.40, .10],   // RH
                       [.14, -1.55, .5, .58, -.50, 0],      // BI de Vendas
                       [.84, -1.45, -.5, .60, .30, .12]];   // AUTO CRM
-  let infoObjetos = null, ultimoY = -1, haviaCena = true;
+  const POUSO = .52;   // o objeto termina de pousar quando o topo da caixa de encaixe chega a esta fração da altura da janela
+  const pousados = ancoras.map(() => false);
+  // pose do objeto i no lugar dele: no centro da caixa de encaixe (cx, meio, em pixels da janela), de frente
+  const poseNoLugar = (i, cx, meio, largura, vh, porPx) => ({
+    x: (cx - innerWidth / 2) * porPx, y: (vh / 2 - meio) * porPx, z: 0, s: largura * porPx / 1.75,
+    rx: infoObjetos[i].heroi[0], ry: infoObjetos[i].heroi[1] + (meio / vh - .45) * -1.1, rz: 0,
+  });
+  let infoObjetos = null, ultimoY = -1, haviaCena = true, depoisDoPalco = false;
   function aposOPalco(forcar) {
     if (pausado || !gatilho) return;
     const y = scrollY;
     if (!forcar && y === ultimoY) return;
     ultimoY = y;
+    // muito depois da última faixa não há nada 3D: nem lê posições (a leitura rola sem custo de script)
+    if (!forcar && !haviaCena && y > fimDos3D) return;
     const vh = innerHeight, passou = y - gatilho.end, porPx = cena.porPx;
     // a camada de texto da abertura sobe junto com o palco e some quando ele sai da tela
     sobre.style.transform = passou > 0 ? `translateY(${-passou}px)` : '';
     sobre.style.visibility = passou >= vh ? 'hidden' : '';
     if (passou <= 0) {                                   // de volta ao palco preso: tudo como antes
-      if (!haviaCena || forcar) { cena.abertura(true, 0); ancoras.forEach((_, i) => cena.objeto(i, null)); cena.desenhar(); }
-      haviaCena = true;
+      // (também vindo direto da passagem com objetos no ar, num salto para a abertura: antes eles ficavam desenhados
+      // por cima dela, com a abertura ainda deslocada para cima)
+      if (!haviaCena || forcar || depoisDoPalco) { cena.canvas.style.visibility = ''; cena.abertura(true, 0); ancoras.forEach((_, i) => cena.objeto(i, null)); cena.desenhar(); }
+      haviaCena = true; depoisDoPalco = false;
       return;
     }
+    depoisDoPalco = true;
     let ha = passou < vh;                                // a abertura ainda aparece enquanto o palco sai
     cena.abertura(ha, passou * porPx);
     if (infoObjetos) {
       const larga = innerWidth >= 720;
       const surge = larga ? suave(limita(passou / (vh * .5))) : 0;
-      const some = suave(limita((vh * .6 - primeiraFaixa.getBoundingClientRect().top) / (vh * .4)));
+      const some = suave(limita((vh * .6 - (faixas[0].de - y)) / (vh * .4)));
       const espalha = surge * (1 - some);
       ancoras.forEach((el, i) => {
-        const r = el.getBoundingClientRect();
+        // faixa ainda longe (e nada espalhado) ou já para trás: decide sem ler posição nenhuma
+        const longe = espalha === 0 && y < faixas[i].de - vh * 1.3, passada = y > faixas[i].ate + vh * .3;
+        const r = longe || passada ? null : el.getBoundingClientRect();
+        // pousado (ou modo leve): vale a foto dentro da caixa, que rola com a página; o objeto 3D sai de cena
+        const pousado = fotosProntas && !longe && (leve || !larga || passada || r.top <= vh * POUSO);
+        if (pousado !== pousados[i]) el.classList.toggle('pousado', pousados[i] = pousado);
+        if (pousado || longe || passada) { cena.objeto(i, null); return; }
         const naTela = r.bottom > -120 && r.top < vh + 120;
         const pousa = naTela ? suave(limita((vh * .92 - r.top) / (vh * .4))) : 0;   // 0 = espalhado, 1 = ao lado do número
         const peso = Math.max(espalha * (1 - pousa), pousa);
@@ -944,32 +1081,82 @@ async function rolagemGuiada(cena) {
           z: ez * surge, s: es, rx: .12, ry: ery - (1 - surge) * Math.PI, rz: erz,
         };
         // pousado: no centro da caixa de encaixe, de frente, virando um pouco conforme a faixa passa
-        const meio = r.top + r.height / 2;
-        const noLugar = {
-          x: (r.left + r.width / 2 - innerWidth / 2) * porPx, y: (vh / 2 - meio) * porPx, z: 0, s: r.width * porPx / 1.75,
-          rx: infoObjetos[i].heroi[0], ry: infoObjetos[i].heroi[1] + (meio / vh - .45) * -1.1, rz: 0,
-        };
+        const noLugar = poseNoLugar(i, r.left + r.width / 2, r.top + r.height / 2, r.width, vh, porPx);
         const q = mistura(solto, noLugar, pousa);
         q.s *= Math.min(1, peso);
         cena.objeto(i, q);
       });
     }
     if (ha || haviaCena) cena.desenhar();
+    // sem nada 3D à vista o canvas sai da composição: uma camada transparente de tela cheia por cima da leitura custava a cada quadro
+    if (ha !== haviaCena) cena.canvas.style.visibility = ha ? '' : 'hidden';
     haviaCena = ha;
   }
+  // onde acaba a região com 3D (fim da última faixa, mais uma janela): medido quando as medidas da rolagem são refeitas
+  // e onde começa e acaba a faixa de cada objeto (posição na página)
+  let fimDos3D = Infinity, faixas = ancoras.map(() => ({ de: 0, ate: Infinity }));
+  const medirFimDos3D = () => {
+    faixas = ancoras.map(el => { const b = el.closest('.faixa').getBoundingClientRect(); return { de: b.top + scrollY, ate: b.bottom + scrollY }; });
+    fimDos3D = faixas.length ? faixas[faixas.length - 1].ate + innerHeight : Infinity;
+  };
+  ScrollTrigger.addEventListener('refresh', medirFimDos3D);
+  medirFimDos3D();
   gsap.ticker.add(() => aposOPalco(false));
-  // os cinco objetos (objetos.js) só são baixados e montados na primeira rolagem: quem chama é o aplicar()
-  function pedirObjetos() {
-    cena.criarObjetos().then(info => { infoObjetos = info; aposOPalco(true); }).catch(erro => console.warn('Objetos 3D indisponíveis.', erro));
+  // Preparo: depois da primeira rolagem, numa hora parada (a cena 700 ms sem ser redesenhada: a pessoa parou num
+  // capítulo), ficam prontos os jogos de peças do capítulo 4 e os cinco objetos dos sistemas (objetos.js), já com a
+  // foto de cada um pousado. Antes isto era feito no meio do primeiro gesto de rolagem, e a página engasgava ali.
+  // Se a pessoa for direto até o fim da abertura sem parar, não espera mais: os objetos entram logo depois do palco.
+  function agendarPreparo() {
+    clearTimeout(relogioPreparo);
+    if (estado.p > .8 || (gatilho && scrollY > gatilho.end)) preparar(); else relogioPreparo = setTimeout(preparar, 700);
   }
+  async function preparar() {
+    if (preparado || pausado) return;
+    preparado = true;
+    clearTimeout(relogioPreparo);
+    const t0 = performance.now();
+    cena.aquecer();
+    aplicar();
+    const t1 = performance.now();
+    // (no celular os objetos também são criados, só para as fotos: sem eles a faixa ficava sem o objeto ao lado do número)
+    try { infoObjetos = await cena.criarObjetos(); } catch (erro) { console.warn('Objetos 3D indisponíveis.', erro); return; }
+    const t2 = performance.now();
+    fotografarObjetos();
+    aplicar();
+    aposOPalco(true);
+    if (window.__fps) window.__fps.preparo = { aquecer: Math.round(t1 - t0), objetos: Math.round(t2 - t1), fotos: Math.round(performance.now() - t2) };
+  }
+  // Foto de cada objeto pousado, posta dentro da caixa de encaixe dele: é ela que aparece ao lado do número depois que
+  // o objeto termina de pousar, e rola com a página sem custo. A foto é tirada na pose e no ponto da janela em que a
+  // troca acontece (o topo da caixa em POUSO da altura da janela), então a troca do 3D pela foto não aparece.
+  // Simplificado em 27/11: pousado, o objeto era redesenhado em 3D a cada quadro da rolagem, virando de leve; agora fica parado.
+  function fotografarObjetos() {
+    if (!infoObjetos || pausado) return;
+    const vh = innerHeight, porPx = cena.porPx;
+    ancoras.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), lado = Math.round(r.width * 1.4);
+      const cx = r.left + r.width / 2, meio = vh * POUSO + r.height / 2;
+      const foto = cena.fotografar(i, poseNoLugar(i, cx, meio, r.width, vh, porPx), cx - lado / 2, meio - lado / 2, lado, lado);
+      foto.setAttribute('aria-hidden', 'true');
+      foto.style.cssText = `width:${lado}px;height:${lado}px;left:${(r.width - lado) / 2}px;top:${(r.height - lado) / 2}px`;
+      el.replaceChildren(foto);
+    });
+    fotosProntas = true;
+    larguraDasFotos = innerWidth;
+  }
+  // As caixas mudam de lugar e de tamanho com a largura da janela: fotos novas. Só a altura mudando (a barra de endereço
+  // do celular aparecendo e sumindo ao rolar) não refaz as fotos: seriam cinco desenhos a cada vez.
+  addEventListener('resize', () => {
+    clearTimeout(relogioFotos);
+    relogioFotos = setTimeout(() => { if (fotosProntas && innerWidth !== larguraDasFotos) { fotografarObjetos(); aplicar(); aposOPalco(true); } }, 300);
+  });
 
   return {
     // Idioma ou sistema mudou: refaz indicador, linha miúda da plaqueta e a cena.
     redesenhar(mudouIdioma) {
       if (mudouIdioma) {
         sistemaMostrado = -1;
-        logo.linha(cartao.querySelector('small').textContent);
-        desenharLogo();
+        plaqueta.idioma();
       }
       aplicar();
     },

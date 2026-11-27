@@ -80,21 +80,23 @@ svg{display:inline-block;flex:none}
 /* ───────── Barra de progresso da página inteira ───────── */
 .progresso{display:none}
 .js .progresso{display:block;position:fixed;z-index:20;right:var(--margem);bottom:46px;width:200px;height:2px;color:#1D231C;
-  border-radius:99px;transition:box-shadow .3s,color .3s}
+  border-radius:99px;transition:box-shadow .3s,color .3s;contain:layout paint}
 .progresso::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.3}
-.progresso i{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(0)}
+/* o traço que cresce é uma camada própria: a escala muda a cada quadro da rolagem e só o compositor a refaz (antes a
+   barra era redesenhada a cada quadro) */
+.progresso i{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .marcador-claro .progresso{color:#E6E0CC}
 /* Fora da abertura viva: fundo claro próprio, legível em cima de qualquer seção */
 .lendo .progresso{color:#1D231C;box-shadow:0 0 0 10px rgba(230,224,204,.94),0 0 0 11px rgba(29,35,28,.12);background:rgba(230,224,204,.94)}
 
 /* ───────── Navegador lateral: as seções como uma pilha de camadas ───────── */
 /* Cada seção é uma lâmina fina, inclinada em 3D, empilhada na margem esquerda entre o logotipo e o rodapé.
-   O marcador.js escreve em cada item --a (0 a 1: quanto ela é a atual) e --p (0 a 1: quão perto da atual).
-   A atual salta para a frente e para a direita, ganha a cor de destaque e mostra "02 NOME" na vertical, dentro
+   O marcador.js escreve em cada item --a (0 a 1: quanto ela é a atual) e --p (0 a 1: quão perto da atual), só quando
+   o valor muda. A atual salta para a frente e para a direita, ganha a cor de destaque e mostra "02 NOME" na vertical, dentro
    da margem; as vizinhas aparecem um pouco e as distantes recuam e esmaecem. Com o mouse (ou o foco do teclado)
    a pilha abre em leque e mostra o nome de todas. */
 .camadas{display:none}
-.js .camadas{--base:rgba(230,224,204,.78);--ativa:#242E25;--fio:rgba(29,35,28,.4);
+.js .camadas{contain:layout;--base:rgba(230,224,204,.78);--ativa:#242E25;--fio:rgba(29,35,28,.4);
   /* o passo entre as lâminas encolhe em janela baixa: --n (quantas seções) vem do marcador.js; 190px = topo da pilha + folga */
   --passo:clamp(12px,calc((100vh - 190px)/var(--n,16)),21px);
   display:block;position:fixed;z-index:22;left:6px;top:128px;width:60px;color:#1D231C;font-size:10px;line-height:12px;
@@ -110,7 +112,12 @@ svg{display:inline-block;flex:none}
   box-shadow:0 5px 7px -5px rgba(0,0,0,.4);
   opacity:calc(.3 + .7*var(--p));
   transform:translateX(calc(var(--a)*9px)) rotateX(62deg) rotateZ(-34deg) translateZ(calc(var(--a)*15px - (1 - var(--p))*8px)) scale(calc(1 + var(--a)*.2));
-  transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .3s,background-color .3s}
+  /* Na abertura viva --a e --p só mudam na troca de capítulo (marcador.js) e a transição faz a passagem, no compositor;
+     entre uma troca e outra a pilha fica parada. A cor troca de uma vez: transição de cor redesenharia as lâminas a
+     cada quadro (medido: 3 por quadro rolando a abertura). Na leitura a pilha folheia com a rolagem: lá não há
+     transição, que recomeçaria a cada quadro. */
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.lendo .lamina{transition:none}
 /* O nome da atual vai numa etiqueta com fundo próprio: fica legível em qualquer ponto, inclusive na passagem entre
    seção clara e escura. Ela aparece inteira ou não aparece (sem meio-tom durante a troca). */
 .camadas .rotulo{position:absolute;left:46px;top:-4px;writing-mode:vertical-rl;white-space:nowrap;pointer-events:none;
@@ -129,7 +136,7 @@ svg{display:inline-block;flex:none}
   .camadas::before{content:"";position:absolute;inset:-12px -6px -14px -2px;border-radius:12px;background:rgba(240,236,222,.97);
     box-shadow:0 0 0 1px rgba(29,35,28,.12),0 24px 48px -24px rgba(18,20,16,.55);opacity:0;pointer-events:none;transition:opacity .25s}
   .camadas:hover::before,.camadas:focus-within::before{opacity:1}
-  .camadas:hover .lamina,.camadas:focus-within .lamina{opacity:1;
+  .camadas:hover .lamina,.camadas:focus-within .lamina{opacity:1;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s;
     transform:translateX(calc(var(--a)*8px)) rotateX(54deg) rotateZ(-24deg) translateZ(calc(var(--a)*10px)) scale(calc(1 + var(--a)*.12))}
   .camadas:hover .rotulo,.camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:calc(var(--passo)/2 - 10px);opacity:1;padding:0;background:none;box-shadow:none;
     color:color-mix(in srgb,#1D231C calc(72% + var(--a)*28%),#EFEBDD)}
@@ -140,7 +147,7 @@ svg{display:inline-block;flex:none}
 @media (prefers-reduced-motion:reduce){
   .js .camadas{perspective:none}
   .camadas li,.lamina,.camadas .rotulo{transition:none !important}
-  .lamina,.camadas:hover .lamina,.camadas:focus-within .lamina{transform:none;top:9px;height:3px;width:calc(14px + var(--a)*18px);border:0;box-shadow:none;
+  .lamina,.camadas:hover .lamina,.camadas:focus-within .lamina{transform:none;top:9px;height:3px;width:32px;clip-path:inset(0 calc((1 - var(--a))*18px) 0 0 round 1.5px);border-radius:0;border:0;box-shadow:none;
     background:currentColor;opacity:calc(.35 + .65*var(--a))}
 }
 
@@ -148,15 +155,23 @@ svg{display:inline-block;flex:none}
 /* O canvas é um só, fixo na janela, por cima da página e por baixo do logotipo e do contador */
 .tem-3d #cena{display:block;position:fixed;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .tem-3d .palco{height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
+/* O fundo de cada capítulo é uma camada pronta: na troca de capítulo o abertura.js muda só a opacidade dela, e o
+   compositor mistura (antes o degradê da janela inteira era redesenhado a cada quadro da troca). Só na abertura: na
+   leitura (.lendo) a camada obrigava a leitura inteira a virar outra camada, por sobreposição, e o texto dela perdia a
+   suavização de borda que tem no ar (conferido em foto, 27/11). */
+.tem-3d:not(.lendo) .fundo{will-change:opacity}
 .tem-3d .palco.livre{cursor:grab}
 .tem-3d .palco.arrastando{cursor:grabbing;user-select:none}
 .tem-3d .cap{position:static;display:block;min-height:0;padding:0}
 .tem-3d .estatica{display:none}
 .tem-3d .titulo{white-space:nowrap}
-/* Texto da abertura: numa camada fixa por cima do canvas (o abertura.js leva para lá a navegação, os blocos e o indicador) */
-.sobre-cena{position:fixed;z-index:4;inset:0;pointer-events:none;color:var(--tinta)}
+/* Texto da abertura: numa camada fixa por cima do canvas (o abertura.js leva para lá a navegação, os blocos e o indicador).
+   Cada bloco (e o indicador) é uma camada própria: o abertura.js muda opacidade e posição deles a cada quadro da troca de
+   capítulo, e a camada só é movida e misturada, sem ser redesenhada (antes a camada da janela inteira, com a navegação,
+   era redesenhada a cada quadro). Só opacity: com transform também, o texto saía com outro antisserrilhado. */
+.sobre-cena{position:fixed;z-index:4;inset:0;pointer-events:none;color:var(--tinta);contain:layout paint}
 .sobre-cena .topo{pointer-events:auto}
-.tem-3d .bloco{position:absolute;z-index:4;left:var(--margem);bottom:100px;pointer-events:none}
+.tem-3d .bloco{position:absolute;z-index:4;left:var(--margem);bottom:100px;pointer-events:none;will-change:opacity}
 .tem-3d .bloco.ativo{pointer-events:auto;touch-action:pan-y}
 .tem-3d .bloco.dir{left:54%}
 .tem-3d .role{display:flex}
@@ -164,15 +179,14 @@ svg{display:inline-block;flex:none}
 .tem-3d .dica{display:block}
 
 /* Capítulo 4: três pontos e o nome do sistema na tela, ao lado do notebook */
-.tem-3d .indicador{display:flex;position:absolute;z-index:4;left:var(--margem);bottom:100px;align-items:center;gap:14px;
+.tem-3d .indicador{will-change:opacity;display:flex;position:absolute;z-index:4;left:var(--margem);bottom:100px;align-items:center;gap:14px;
   font-size:12px;line-height:14px;pointer-events:none}
 .pontos{display:flex;gap:7px}
 .pontos i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--tinta);transition:background .2s}
 .pontos i.ativo{background:var(--tinta)}
 
-/* Logotipo: com a cena viva, a plaqueta 3D é desenhada num canvas próprio em cima do cartão.
+/* Logotipo: com a cena viva, a plaqueta (plaqueta.js, que traz o próprio estilo) fica em cima do cartão.
    O cartão HTML fica invisível, mas continua sendo o link e o texto lido pelo leitor de tela. */
-.logo3d{position:absolute;pointer-events:none}
 .tem-3d .logotipo{background:none;box-shadow:none;color:transparent}
 .tem-3d .logotipo .mono{color:transparent;border-color:transparent}
 .tem-3d .logotipo:focus-visible{outline-color:var(--tinta)}
@@ -262,14 +276,16 @@ svg{display:inline-block;flex:none}
   .lendo .camadas ol{flex-direction:column;align-items:flex-end;gap:3px;padding:0}
   .lendo .camadas li{width:auto}
   .lendo .camadas li.vao{margin:6px 0 0}
-  .lendo .camadas .lamina{width:calc(5px + var(--a)*5px);height:6px}
+  .lendo .camadas .lamina{width:10px;height:6px;clip-path:inset(0 0 0 calc((1 - var(--a))*5px) round 2px)}
   .lendo .camadas .rotulo{display:none}
   .lendo .progresso{box-shadow:none;background:none}   /* só o traço fino, sem fundo: não esconde o texto que passa por baixo */
   .marcador-claro.lendo .progresso{color:#E6E0CC}
   .camadas ol{display:flex;align-items:flex-end;gap:3px;padding-top:15px}
   .camadas li{position:static;height:auto;width:8px}   /* o nome da atual se posiciona pela pilha inteira, acima das barras */
   .camadas li.vao{margin:0 0 0 6px}
-  .lamina{position:static;display:block;width:8px;height:calc(7px + var(--a)*9px);border-radius:2px;border:1px solid var(--fio);box-shadow:none;transform:none;opacity:calc(.45 + .55*var(--p))}
+  /* a barra tem sempre a caixa da maior (16 px) e mostra só a altura de agora (7 a 16 px, de baixo para cima) com um recorte:
+     mudar o recorte só repinta a barra; mudar a altura refazia o layout da pílula (a coluna da leitura faz o mesmo na largura) */
+  .lamina{position:static;display:block;width:8px;height:16px;clip-path:inset(calc((1 - var(--a))*9px) 0 0 round 2px);transition:clip-path .3s,opacity .3s;border-radius:0;border:1px solid var(--fio);box-shadow:none;transform:none;opacity:calc(.45 + .55*var(--p))}
   /* sem 3D no celular: assim o nome da atual se posiciona pela pilha inteira (acima das barras), e não pelo próprio link */
   .camadas ol,.camadas li,.camadas a{transform-style:flat}
   .camadas .rotulo{left:8px;top:5px;writing-mode:horizontal-tb;padding:0;background:none;box-shadow:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}
@@ -283,7 +299,7 @@ svg{display:inline-block;flex:none}
   .camadas.aberta li:first-child{border-top-color:transparent}
   .camadas.aberta li.vao{margin:0;border-top-color:rgba(29,35,28,.42)}
   .camadas.aberta a{display:flex;align-items:center;gap:12px;min-height:44px}
-  .camadas.aberta .lamina{flex:none;width:14px;height:10px;opacity:1}
+  .camadas.aberta .lamina{flex:none;width:14px;height:10px;opacity:1;clip-path:none;border-radius:2px}
   .camadas.aberta .rotulo{display:block;position:static;opacity:1;margin:0;max-width:none;overflow:visible;white-space:normal;font-size:12px;line-height:14px}
   .tem-3d .indicador{bottom:auto;top:calc(58% - 34px);font-size:12px}
 }

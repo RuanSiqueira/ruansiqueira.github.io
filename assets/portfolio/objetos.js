@@ -37,22 +37,26 @@ export function criarObjetos(THREE) {
     f.lineTo(-w, -h + r); f.quadraticCurveTo(-w, -h, -w + r, -h);
     return f;
   };
-  // Extrusão com quina suavizada, centrada na espessura.
-  const extrusao = (forma, esp, q) => new THREE.ExtrudeGeometry(forma,
-    { depth: esp - 2 * q, bevelEnabled: true, bevelThickness: q, bevelSize: q, bevelSegments: 3, curveSegments: 10 })
+  // Quantos segmentos cada curva precisa: o objeto aparece com até uns 190 px por unidade (tela de 1080 px de altura),
+  // e a curva não pode mostrar quina nesse tamanho. Cantos de 1 a 2 px levam 2 segmentos; os maiores (lombada do livro,
+  // base do gráfico, uns 16 a 19 px) levam 5 a 6. Eram 10 em todos: dois terços dos triângulos da passagem.
+  const segs = r => Math.min(6, Math.max(2, Math.round(2 + r * 35)));
+  // Extrusão com quina suavizada, centrada na espessura. A quina tem no máximo 2 px na tela: um degrau só basta.
+  const extrusao = (forma, esp, q, curvas = 4) => new THREE.ExtrudeGeometry(forma,
+    { depth: esp - 2 * q, bevelEnabled: true, bevelThickness: q, bevelSize: q, bevelSegments: 1, curveSegments: curvas })
     .translate(0, 0, q - esp / 2);
   // Placa: retângulo arredondado no plano XY, espessura em Z, centrada. A quina se ajusta a peças finas.
   const placa = (l, a, esp, r, q = .012) => {
     q = Math.min(q, esp * .3, r * .6);
-    return extrusao(contorno(l - 2 * q, a - 2 * q, r - q), esp, q);
+    return extrusao(contorno(l - 2 * q, a - 2 * q, r - q), esp, q, segs(r));
   };
   // Bloco: a mesma placa deitada (base arredondada no chão, altura em Y).
   const bloco = (l, alt, prof, r, q) => placa(l, prof, alt, r, q).rotateX(-Math.PI / 2);
   // Anel de funil: parede fina e inclinada (raio de cima e de baixo), bordas arredondadas, centrado na altura.
   const anelFunil = (rCima, rBaixo, h, esp = .06) => {
-    const pts = contorno(esp, h, esp * .45).getPoints(5).map(p => new V2(p.x + (rCima + rBaixo) / 2 + (rCima - rBaixo) * p.y / h, p.y));
+    const pts = contorno(esp, h, esp * .45).getPoints(2).map(p => new V2(p.x + (rCima + rBaixo) / 2 + (rCima - rBaixo) * p.y / h, p.y));
     pts.push(pts[0].clone());
-    return new THREE.LatheGeometry(pts, 72);
+    return new THREE.LatheGeometry(pts, 48);   // 48 em volta: o contorno do anel maior (uns 150 px de raio) não mostra quina
   };
 
   // 1. NF Autônoma: folha de nota levemente curvada, linhas em relevo e selo de conferido; uma segunda via atrás.
@@ -109,7 +113,7 @@ export function criarObjetos(THREE) {
       borda[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
     }
     malha(selo, extrusao(borda, .03, .007), M.salvia);
-    malha(selo, new THREE.TorusGeometry(R * .74, .007, 8, 56), M.creme, 0, 0, .016);
+    malha(selo, new THREE.TorusGeometry(R * .74, .007, 4, 40), M.creme, 0, 0, .016);
     const traco = (comp, graus, x, y) => {   // traço de ponta redonda saindo de (x, y)
       const m = malha(selo, placa(comp, .034, .016, .0165).translate(comp / 2 - .017, 0, 0), M.creme, x, y, .02);
       m.rotation.z = rad(graus);
@@ -176,12 +180,12 @@ export function criarObjetos(THREE) {
     rel(placa(.76, .12, .014, .04), M.verde, 0, .33);                       // faixa da empresa
     rel(placa(.2, .026, .01, .012), M.creme, -.22, .33, .03);
     rel(placa(.36, .44, .014, .05), M.rosado, -.2, -.02);                   // foto
-    const cabeca = malha(c, new THREE.SphereGeometry(.078, 32, 20), M.verde, -.2, .06, z + .012);
+    const cabeca = malha(c, new THREE.SphereGeometry(.078, 20, 12), M.verde, -.2, .06, z + .012);
     cabeca.scale.z = .45;
     const ombros = new THREE.Shape();
     ombros.moveTo(-.13, 0); ombros.lineTo(.13, 0); ombros.lineTo(.13, .03);
     ombros.quadraticCurveTo(.13, .14, 0, .14); ombros.quadraticCurveTo(-.13, .14, -.13, .03);
-    rel(extrusao(ombros, .02, .006), M.verde, -.2, -.215, .03);
+    rel(extrusao(ombros, .02, .006, 6), M.verde, -.2, -.215, .03);
     rel(placa(.3, .05, .014, .02), M.tinta, .2, .12);                       // nome
     rel(placa(.26, .026, .012, .012), M.linha, .18, .03);
     rel(placa(.2, .026, .012, .012), M.linha, .15, -.04);
@@ -193,12 +197,12 @@ export function criarObjetos(THREE) {
     });
     // Presilha, argola, conta e cordão (um laço que sobe e volta, caindo um pouco para trás).
     malha(c, placa(.15, .24, .075, .04), M.grafite, 0, yFuro + .08, 0);
-    malha(c, new THREE.TorusGeometry(.055, .014, 12, 40), M.grafite, 0, H / 2 + .13, 0);
+    malha(c, new THREE.TorusGeometry(.055, .014, 6, 24), M.grafite, 0, H / 2 + .13, 0);
     const y0 = H / 2 + .22;
-    malha(c, new THREE.CylinderGeometry(.04, .04, .09, 24), M.rosado, 0, y0, 0);
+    malha(c, new THREE.CylinderGeometry(.04, .04, .09, 16), M.rosado, 0, y0, 0);
     const laco = new THREE.CatmullRomCurve3([[0, 0, 0], [-.07, .1, -.01], [-.22, .32, -.06], [-.3, .56, -.13], [-.17, .76, -.2], [0, .82, -.22],
       [.17, .76, -.2], [.3, .56, -.13], [.22, .32, -.06], [.07, .1, -.01], [0, 0, 0]].map(p => new THREE.Vector3(p[0], p[1] + y0, p[2])));
-    malha(c, new THREE.TubeGeometry(laco, 120, .022, 10), M.verde);
+    malha(c, new THREE.TubeGeometry(laco, 64, .022, 6), M.verde);
     return { grupo: g, base: (H / 2 + .5) * .82, heroi: [.06, -.32] };
   }
 
@@ -225,7 +229,7 @@ export function criarObjetos(THREE) {
     [[.78, .62, .26, .43, M.creme], [.56, .43, .24, .12, M.rosado], [.38, .27, .22, -.17, M.salvia], [.2, .165, .3, -.49, M.verde]]
       .forEach(([rc, rb, h, y, cor]) => malha(g, anelFunil(rc, rb, h), cor, 0, y, 0));
     const contatos = [[-.3, .80, .08, M.grafite], [.06, .98, -.1, M.rosado], [.31, .76, .16, M.verde]]
-      .map(([x, y, z, cor]) => malha(g, new THREE.SphereGeometry(.068, 28, 18), cor, x, y, z));
+      .map(([x, y, z, cor]) => malha(g, new THREE.SphereGeometry(.068, 20, 12), cor, x, y, z));
     const y0 = contatos.map(m => m.position.y);
     return {
       grupo: g, base: .64, heroi: [.34, -.3],
