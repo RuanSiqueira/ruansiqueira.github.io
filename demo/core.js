@@ -1,9 +1,9 @@
 /* ProjectHub de demonstração · núcleo 3.3.0
-   Casca (login, painel, administração, menu, cabeçalho), roteador por hash, idioma, três temas (Rack, Crachá, Plaqueta), o alto contraste de acessibilidade,
+   Casca (login, painel, administração, menu, cabeçalho), roteador por hash, idioma, dois temas (Crachá, o padrão, e Rack), o alto contraste de acessibilidade,
    a moldura que envolve cada sistema e o kit de UI para os módulos.
    JavaScript puro, sem framework e sem build. Componentes com as classes do daisyUI 5 (prefixo "dy-"). Todos os dados são fictícios.
    Contrato dos módulos: Hub.registrar({ id, ordem, grupo, icone, nome, resumo, manual, montar(el, api) }). Detalhes em CONTRATO.md.
-   Rotas: #/entrar login · #/ painel · #/<id> sistema (alias #/<id>/sistema) · #/<id>/manual manual · #/admin/<tela> administração.
+   Rotas: #/entrar trocar perfil · #/ painel · #/<id> sistema (alias #/<id>/sistema) · #/<id>/manual manual · #/admin/<tela> administração.
    Carga sob demanda: com data-modulos no <script> do core, cada módulo é baixado só quando a rota dele abre.
    Versão pública: com <html data-publico>, api.publico = true, o rastro mostra só título, tipo, estado e tempo de cada passo e o manual omite outras_empresas. */
 (() => {
@@ -27,25 +27,25 @@
   const apagar = k => { try { localStorage.removeItem(k); } catch (e) { /* sem armazenamento */ } };
   const consulta = q => { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } };
 
-  /* Três temas com conceito (data-visual mantém os ids antigos: escuro = Rack, claro = Crachá, portfolio = Plaqueta).
+  /* Dois temas (data-visual mantém os ids antigos: claro = Crachá, o padrão; escuro = Rack). O tema Plaqueta (portfolio) saiu das
+     opções em 26/11/2026: quem tinha esse valor salvo cai no claro.
      O alto contraste não é tema: é uma opção de acessibilidade que vale sobre qualquer um (data-visual="contraste"). */
   const VISUAIS = {
-    escuro: { rotulo: P('Rack', 'Rack'), desc: P('A sala de TI: painéis de metal presos no rack e LEDs de status.', 'The server room: metal panels mounted on the rack and status LEDs.'), cor: '#0c0e11', amostra: ['#0c0e11', '#23272e', '#60a5fa', '#34d399'] },
     claro: { rotulo: P('Crachá', 'Badge'), desc: P('O crachá corporativo: cartões brancos, chip dourado e uma faixa de cor por indicador.', 'The corporate badge: white cards, a gold chip and one color stripe per indicator.'), cor: '#eef2f7', amostra: ['#e8edf4', '#ffffff', '#3b82f6', '#10b981'] },
-    portfolio: { rotulo: P('Plaqueta', 'Asset tag'), desc: P('O tema do portfólio: fita amarela, preto anodizado e alumínio escovado.', 'The portfolio theme: yellow label tape, anodized black and brushed aluminum.'), cor: '#111214', amostra: ['#111214', '#bfc4c9', '#f2c500', '#f39200'] },
+    escuro: { rotulo: P('Rack', 'Rack'), desc: P('A sala de TI: painéis de metal presos no rack e LEDs de status.', 'The server room: metal panels mounted on the rack and status LEDs.'), cor: '#0c0e11', amostra: ['#0c0e11', '#23272e', '#60a5fa', '#34d399'] },
   };
-  const ALIAS_VISUAL = { rack: 'escuro', corporativo: 'escuro', cracha: 'claro', plaqueta: 'portfolio' };
+  const ALIAS_VISUAL = { rack: 'escuro', corporativo: 'escuro', cracha: 'claro', plaqueta: 'claro', portfolio: 'claro' };
   const normVisual = v => (VISUAIS[v] ? v : (ALIAS_VISUAL[v] || null));
   const ehContraste = v => v === 'contraste' || v === 'alto-contraste';
   const CHAVE_CONTRASTE = 'ph-demo-contraste';
 
   let lang = ler(CHAVE_LANG) === 'en' ? 'en' : 'pt';
-  let visual = normVisual(ler(CHAVE_VISUAL)) || 'portfolio';
+  let visual = normVisual(ler(CHAVE_VISUAL)) || 'claro';
   /* sem escolha salva, segue a preferência do sistema; o tema antigo "contraste" vira a opção ligada */
   let altoContraste = ler(CHAVE_CONTRASTE) != null ? ler(CHAVE_CONTRASTE) === '1' : (ehContraste(ler(CHAVE_VISUAL)) || consulta('(prefers-contrast: more)'));
   const visualAplicado = () => (altoContraste ? 'contraste' : visual);
 
-  /* ---------- catálogo: os 17 sistemas aparecem no menu e no painel sem baixar o arquivo do módulo ---------- */
+  /* ---------- catálogo: os sistemas aparecem no menu e no painel sem baixar o arquivo do módulo ---------- */
   const GRUPOS = [
     { id: 'fiscal', nome: P('Fiscal e financeiro', 'Tax and finance'), icone: 'landmark', descricao: P('Entrada de notas, notas de débito, controle de verba e planejamento orçamentário.', 'Inbound invoices, debit notes, budget control and budget planning.') },
     { id: 'comercial', nome: P('Comercial', 'Sales'), icone: 'chart-line', descricao: P('Reativação da base, funis, campanhas, CRM, atendimento automático e planejamento de importados.', 'Customer reactivation, funnels, campaigns, CRM, automated service and import planning.') },
@@ -55,17 +55,18 @@
     { id: 'outros', nome: P('Outros', 'Other'), icone: 'folder', descricao: P('Sistemas fora do catálogo.', 'Systems outside the catalog.') },
   ];
   const T3 = (pt, en) => ({ pt, en: en || pt });
-  /* Os sistemas com vídeo de ~20 s da versão completa (hoje 15 dos 17: gestao_pessoas e planejamento_importados entram na etapa de vídeos; sem vídeo, o cartão e o fim do tour ficam só com o contato; caminho a partir da raiz do site): o cartão "fora da demonstração" mostra o vídeo.
+  /* Os sistemas com vídeo de ~20 s da versão completa (hoje 17 dos 22; sem vídeo, o cartão e o fim do tour ficam só com o contato; caminho a partir da raiz do site): o cartão "fora da demonstração" mostra o vídeo.
      O testes/ferramenta_publicar.js lê esta lista para conferir os arquivos. */
   const CONTATO = { linkedin: 'https://www.linkedin.com/in/ruan-siqueira-1898b7252', email: 'ruandoaqw@gmail.com', completo: 'https://ruan-hub-completo.pages.dev/' }; // os mesmos da seção Contato do portfólio
   const VIDEOS = ['nf_autonoma', 'nota_debito', 'controle_verba', 'planejamento_orcamentario', 'disparos', 'base', 'leads', 'exportacao', 'raio_x', 'dash_ia', 'planejamento_importados', 'gestao_pessoas', 'pesquisa_clima', 'estoque_epi', 'controle_veiculos', 'carrossel_tv', 'base_conhecimento'];
   const CATALOGO = [
-    ['nf_autonoma', 'fiscal', 'receipt', P('Notas fiscais de entrada', 'Inbound invoices'), P('A camada inteligente sobre o ERP que lança as notas fiscais de entrada e os CT-es (fretes) da empresa: decide em camadas, simula antes de gravar e, com o modo automático ligado, lança tudo sozinha.', 'The intelligent layer on top of the ERP that posts the company\'s inbound invoices and CT-es (freight bills): it decides in layers, simulates before writing and, with automatic mode on, posts everything on its own.'), T3(['C# / .NET', 'SQL Server', 'API de IA generativa'], ['C# / .NET', 'SQL Server', 'Generative AI API'])],
+    ['nf_autonoma', 'fiscal', 'receipt', P('NF Autônoma', 'Autonomous Invoice Posting'), P('A camada inteligente sobre o ERP que lança as notas fiscais de entrada e os CT-es (fretes) da empresa: decide em camadas, simula antes de gravar e, com o modo automático ligado, lança tudo sozinha.', 'The intelligent layer on top of the ERP that posts the company\'s inbound invoices and CT-es (freight bills): it decides in layers, simulates before writing and, with automatic mode on, posts everything on its own.'), T3(['C# / .NET', 'SQL Server', 'API de IA generativa'], ['C# / .NET', 'SQL Server', 'Generative AI API'])],
+    ['gria', 'fiscal', 'scroll-text', P('GRIA', 'GRIA'), P('Sistema completo para escritório contábil: carteira de clientes, agenda de obrigações com prazo, apuração de tributos conferida ao centavo com memória de cálculo, folha, contabilidade, honorários e portal do cliente.', 'A complete system for an accounting firm: client portfolio, deadline-driven filing calendar, tax calculations checked to the cent with a full calculation trail, payroll, bookkeeping, fees and a client portal.'), T3(['React', 'TypeScript', 'Banco de dados SQL'], ['React', 'TypeScript', 'SQL database'])],
     ['nota_debito', 'fiscal', 'file-minus', P('Notas de débito', 'Debit notes'), P('Nota de Débito de pagamento antecipado da Reforma Tributária: cria e emite a nota a partir do pedido, vincula a nota ao pedido e, na venda, encontra o gatilho para levar a nota ao cliente, como a Reforma pede.', 'Advance-payment debit note introduced by Brazil\'s tax reform: it creates and issues the note from the sales order, links it to the order and, at the sale, finds the trigger to carry the note to the customer, as the reform calls for.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
     ['validacao_nfe_oc', 'fiscal', 'shield-check', P('Validação NF-e × OC', 'Invoice × PO check'), P('Confere cada nota de fornecedor contra a ordem de compra assim que o XML chega e de novo na entrada: preço, quantidade, totais, dados fiscais, pagamento e frete, ao centavo, com nota e pedido lado a lado.', 'Checks every supplier invoice against the purchase order as soon as the XML arrives and again at receipt: price, quantity, totals, tax data, payment and freight, to the cent, with invoice and order side by side.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
     ['controle_verba', 'fiscal', 'wallet', P('Controle de verba', 'Budget control'), P('A camada inteligente sobre o ERP para a verba de cada conta: planejado, previsto, realizado e saldo, cofre de reservas mantido por um robô e aviso de estouro.', 'The intelligent layer on top of the ERP for the budget of each account: planned, committed, actual and balance, a reservation vault kept by a robot and overrun alerts.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
     ['planejamento_orcamentario', 'fiscal', 'calculator', P('Planejamento orçamentário', 'Budget planning'), P('O orçamento anual de cada gestor no lugar da planilha: grade de contas por mês com o realizado do ano anterior como referência, envio para aprovação e pedidos de verba entre gestores.', 'Each manager\'s annual budget in place of the spreadsheet: an accounts-by-month grid with last year\'s actuals as a reference, submission for approval and budget requests between managers.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
-    ['disparos', 'comercial', 'refresh-cw', P('Reativação de clientes', 'Customer reactivation'), P('Reativa a base de clientes pelo WhatsApp e mede quanto virou orçamento e compra no funil do vendedor.', 'Reactivates the customer base on WhatsApp and measures how much turned into quotes and orders in the sales rep\'s funnel.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
+    ['disparos', 'comercial', 'refresh-cw', P('Motor de clientes', 'Customer Engine'), P('Reativa a base de clientes pelo WhatsApp e mede quanto virou orçamento e compra no funil do vendedor.', 'Reactivates the customer base on WhatsApp and measures how much turned into quotes and orders in the sales rep\'s funnel.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
     ['base', 'comercial', 'funnel', P('Funis do CRM', 'CRM funnels'), P('A camada inteligente sobre o ERP que leva ao funil de vendas todo cliente tocado pelas campanhas de WhatsApp, pela Regra do Ciclo: um card por cliente, para o vendedor certo, sem duplicar.', 'The intelligent layer on top of the ERP that takes every customer touched by WhatsApp campaigns to the sales funnel, using the Cycle Rule: one card per customer, for the right sales rep, with no duplicates.'), T3(['C# / .NET', 'SQL Server', 'Next.js / React'])],
     ['leads', 'comercial', 'megaphone', P('Leads e campanhas', 'Leads and campaigns'), P('Responde ao lead do marketing em minutos pelo WhatsApp, avança a oportunidade no ERP, manda o lead de exportação para o setor certo e dispara campanhas por lista.', 'Answers the marketing lead within minutes on WhatsApp, moves the opportunity forward in the ERP, routes export leads to the right team and runs list campaigns.'), T3(['Next.js / React', 'TypeScript', 'C# / .NET'])],
     ['exportacao', 'comercial', 'bot', P('AUTO CRM', 'AUTO CRM'), P('CRM comercial por setor: funil de cada vendedor, leads com cadência, mapa de mercados e gerencial que une ERP e hub.', 'Sales CRM by sector: each seller\'s funnel, leads with a cadence, market map and a management report joining ERP and hub.'), T3(['Next.js', 'React', 'TypeScript'])],
@@ -130,7 +131,7 @@
     menuUsuario: P(n => 'Usuário: ' + n, n => 'User: ' + n),
     bemVindo: P('Bem-vindo ao', 'Welcome to'),
     heroAutoria: P('Projetado e construído por Ruan Siqueira, do levantamento de requisitos à implantação.', 'Designed and built by Ruan Siqueira, from requirements gathering to deployment.'),
-    heroContagem: P((n, tot) => n + ' de ' + tot + ' sistemas com demonstração navegável', (n, tot) => n + ' of ' + tot + ' systems with a hands-on demo'),
+    heroContagem: P((n, tot) => (n === tot ? 'Todos os sistemas' : n + ' sistemas') + ' com demonstração navegável', (n, tot) => (n === tot ? 'Every system' : n + ' systems') + ' with a hands-on demo'), // a mensagem não cita quantos são
     buscarSistema: P('Buscar sistema ou tecnologia', 'Search system or technology'),
     todos: P('Todos', 'All'),
     filtrarGrupo: P('Filtrar por departamento', 'Filter by department'),
@@ -159,7 +160,7 @@
     abrindoModulo: P('Abrindo o sistema', 'Opening the system'),
     naoEncontrado: P('Página não encontrada', 'Page not found'),
     naoEncontradoSis: P('Sistema não encontrado', 'System not found'),
-    naoEncontradoTexto: P('O endereço não corresponde a nenhum dos 17 sistemas nem a uma tela do hub.', 'This address does not match any of the 17 systems or a hub screen.'),
+    naoEncontradoTexto: P('O endereço não corresponde a nenhum sistema nem a uma tela do hub.', 'This address does not match any system or a hub screen.'),
     irInicio: P('Voltar ao painel', 'Back to the dashboard'),
     tentarDeNovo: P('Tentar de novo', 'Try again'),
     secoes: P('Seções', 'Sections'),
@@ -224,12 +225,11 @@
     erpConsulta: P('Consulta: somente leitura', 'Inquiry: read-only'),
     erpModoConsulta: P('CONSULTA', 'INQUIRY'),
     erpNarracao: P(['Abrindo o programa...', 'Preenchendo os campos...', 'Gravando os itens...'], ['Opening the program...', 'Filling in the fields...', 'Writing the items...']),
-    avisoAuto: P('Você entrou como Visitante para abrir este endereço direto. Para administrar ou ver outro papel, troque de perfil.', 'You were signed in as Visitor to open this address directly. To administer or see another role, switch profile.'),
-    fecharAviso: P('Fechar aviso', 'Close notice'),
+    seloPerfil: P(p => 'Perfil: ' + p + '. Trocar perfil', p => 'Profile: ' + p + '. Switch profile'),
     acessoRestrito: P('Acesso restrito', 'Restricted access'),
     acessoRestritoTexto: P('Esta área é do Gestor do departamento e do Super admin. Entre com outro perfil para ver.', 'This area belongs to the Department manager and the Super admin. Sign in with another profile to see it.'),
     bemVindoToast: P(p => 'Bem-vindo ao ProjectHub. Você entrou como ' + p + '.', p => 'Welcome to ProjectHub. You are signed in as ' + p + '.'),
-    sessaoEncerrada: P('Sessão encerrada. Escolha um perfil para entrar de novo.', 'Signed out. Choose a profile to sign in again.'),
+    sessaoEncerrada: P('Sessão encerrada. Escolha um perfil para continuar.', 'Signed out. Pick a profile to continue.'),
     temaAplicado: P(n => 'Tema ' + n + ' aplicado.', n => n + ' theme applied.'),
     avisos: P('Avisos', 'Notices'),
     tourBotao: P('Tour', 'Tour'),
@@ -237,7 +237,7 @@
     tourSistema: P('Tour deste sistema', 'Tour of this system'),
     tourNome: P('Primeiro dia na EMPRESA DEMO', 'First day at EMPRESA DEMO'),
     tourConviteKicker: P('Tour guiado', 'Guided tour'),
-    tourConviteTexto: P('Quer conhecer o hub? Eu mostro tudo na interface de verdade, sem vídeo: a entrada, o painel, um sistema por dentro, a auditoria e os temas.', 'Want to get to know the hub? I will show you everything in the real interface, no video: signing in, the dashboard, a system inside, the audit log and the themes.'),
+    tourConviteTexto: P('Quer conhecer o hub? Eu mostro tudo na interface de verdade, sem vídeo: o painel, uma nota fiscal lançada do começo ao fim e a auditoria do gesto.', 'Want to get to know the hub? I will show you everything in the real interface, no video: the dashboard, an invoice posted from start to finish and the audit log of that gesture.'),
     tourAssistir: P('Assistir o tour (1 min)', 'Watch the tour (1 min)'),
     tourPassoAPasso: P('Passo a passo', 'Step by step'),
     tourSozinho: P('Explorar sozinho', 'Explore on my own'),
@@ -571,7 +571,7 @@
   }
   const temDemo = x => !!(x.def || (SOB_DEMANDA && x.catalogo && cargas.get(x.id) !== 'falhou'));
 
-  /* Menu, painel, busca e contagem mostram só o catálogo (os 17). Um módulo fora do catálogo (página de teste do kit)
+  /* Menu, painel, busca e contagem mostram só o catálogo (os 22). Um módulo fora do catálogo (página de teste do kit)
      abre só pelo endereço direto e nunca aparece para o visitante nem entra na contagem. */
   function itens() {
     return CATALOGO.map(c => {
@@ -603,10 +603,9 @@
     super: { rotulo: P('Super admin', 'Super admin'), descricao: P('Vê e administra todo o hub: usuários, departamentos e auditoria.', 'Sees and manages the whole hub: users, departments and audit log.'), nome: 'Marina Costa', email: 'marina.costa@empresademo.example', admin: true, super: true, deptos: [], meus: ['nf_autonoma', 'controle_verba', 'base_conhecimento', 'carrossel_tv'] },
   };
   let perfilId = PERFIS[ler(CHAVE_PERFIL)] ? ler(CHAVE_PERFIL) : null;
-  let perfilAuto = false;      // entrou sozinho como Visitante por um link direto (não fica salvo)
+  let perfilAuto = false;      // entrou direto como Visitante, sem escolher (não fica salvo)
   let perfilEdit = {};         // nome e e-mail alterados em Configurações, só nesta visita
   let retornoLogin = '';       // rota para onde o login devolve
-  let avisoPerfilFechado = false;
   const perfil = () => (perfilId ? { id: perfilId, ...PERFIS[perfilId], ...perfilEdit } : null);
 
   const MIN = 6e4;
@@ -633,7 +632,7 @@
       auditoria: [
         [5, P('Membro adicionado', 'Member added'), 'create', P('Sofia Martins em Comercial (Membro)', 'Sofia Martins in Sales (Member)'), 'Marina Costa', 'departamentos'],
         [32, P('Configuração alterada', 'Setting changed'), 'update', P('Tema do sistema: Corporativo claro', 'System theme: Corporate light'), 'Marina Costa', 'aparencia'],
-        [58, P('Projeto atualizado', 'Project updated'), 'update', P('Reativação de clientes: status Ativo', 'Customer reactivation: status Active'), 'Eduarda Lins', 'sistemas'],
+        [58, P('Projeto atualizado', 'Project updated'), 'update', P('Motor de clientes: status Ativo', 'Customer Engine: status Active'), 'Eduarda Lins', 'sistemas'],
         [97, P('Papel alterado', 'Role changed'), 'update', P('Davi Pacheco em Operação: Membro', 'Davi Pacheco in Operations: Member'), 'Bruno Teixeira', 'departamentos'],
         [140, P('Usuário criado', 'User created'), 'create', 'Sofia Martins (sofia.martins@empresademo.example)', 'Marina Costa', 'usuarios'],
         [210, P('Projeto criado', 'Project created'), 'create', P('Base de conhecimento em Conhecimento', 'Knowledge base in Knowledge'), 'Juliana Rocha', 'sistemas'],
@@ -648,14 +647,14 @@
         [4720, P('Depto removido', 'Department unlinked'), 'delete', P('Raio-X do cliente desligado de Pessoas', 'Customer X-ray unlinked from People'), 'Patrícia Gomes', 'departamentos'],
         [5820, P('Projeto criado', 'Project created'), 'create', P('Carrossel TV em Operação', 'TV Carousel in Operations'), 'Bruno Teixeira', 'sistemas'],
         [7230, P('Papel alterado', 'Role changed'), 'update', P('Eduarda Lins em Comercial: Admin', 'Eduarda Lins in Sales: Admin'), 'Marina Costa', 'departamentos'],
-        [8650, P('Projeto atualizado', 'Project updated'), 'update', P('Notas fiscais de entrada: status Ativo', 'Inbound invoices: status Active'), 'Carla Menezes', 'sistemas'],
+        [8650, P('Projeto atualizado', 'Project updated'), 'update', P('NF Autônoma: status Ativo', 'Autonomous Invoice Posting: status Active'), 'Carla Menezes', 'sistemas'],
       ].map(([m, acao, tipo, detalhes, usuario, area], k) => ({ seq: k + 1, quando: haMin(m), acao, tipo, detalhes, usuario, area })),
       atividade: [
         [4, 'Robô NF', P('Nota lançada', 'Invoice posted'), 'ok', P('NF 47990 de Metalúrgica Exemplo Ltda lançada na produção', 'Invoice 47990 from Metalúrgica Exemplo Ltda posted to production'), 'nf_autonoma'],
         [21, 'Carla Menezes', P('Bloqueio analisado', 'Block reviewed'), 'alerta', P('NF 90217 aguarda o XML corrigido do fornecedor', 'Invoice 90217 is waiting for the supplier\'s corrected XML'), 'nf_autonoma'],
         [38, 'Marina Costa', P('Membro adicionado', 'Member added'), 'info', P('Sofia Martins entrou em Comercial como Membro', 'Sofia Martins joined Sales as Member'), ''],
         [66, 'Robô Verba', P('Alerta', 'Alert'), 'erro', P('Conta G-2206 Manutenção perto do limite do mês', 'Account G-2206 Maintenance close to the monthly limit'), 'controle_verba'],
-        [112, 'Eduarda Lins', P('Projeto atualizado', 'Project updated'), 'info', P('Reativação de clientes: nova régua de disparos', 'Customer reactivation: new message schedule'), 'disparos'],
+        [112, 'Eduarda Lins', P('Projeto atualizado', 'Project updated'), 'info', P('Motor de clientes: nova régua de disparos', 'Customer Engine: new message schedule'), 'disparos'],
         [170, 'Davi Pacheco', P('Entrega registrada', 'Delivery logged'), 'neutro', P('12 pares de luva de proteção entregues à expedição', '12 pairs of safety gloves delivered to shipping'), 'estoque_epi'],
       ].map(([m, quem, acao, tom, texto, sistema]) => ({ quando: haMin(m), quem, acao, tom, texto, sistema })),
       lancHoje: 42,
@@ -670,7 +669,7 @@
   }
   const POOL = [
     ['Robô NF', P('Nota lançada', 'Invoice posted'), 'ok', P('NF 48230 de Parafusos Amostra Ltda lançada na produção', 'Invoice 48230 from Parafusos Amostra Ltda posted to production'), 'nf_autonoma', true],
-    ['Robô Verba', P('Previsão consumida', 'Commitment used'), 'info', P('OC 7802 consumiu R$ 4.120,00 da conta G-2101 Matéria-prima', 'PO 7802 used BRL 4,120.00 of account G-2101 Raw material'), 'controle_verba'],
+    ['Robô Verba', P('Previsão consumida', 'Commitment used'), 'info', P('OC 7802 consumiu a previsão da conta G-2101 Matéria-prima', 'PO 7802 used the commitment of account G-2101 Raw material'), 'controle_verba'],
     ['Robô NF', P('Conferência', 'Check'), 'info', P('NF 66120 conferida antes do lançamento: sem bloqueios', 'Invoice 66120 checked before posting: no blocks'), 'nf_autonoma'],
     ['Atendimento IA', P('Resposta enviada', 'Reply sent'), 'neutro', P('Cliente 4471 recebeu a segunda via do boleto pelo WhatsApp', 'Customer 4471 got a copy of the bank slip on WhatsApp'), 'dash_ia'],
     ['Renato Alves', P('Campanha agendada', 'Campaign scheduled'), 'info', P('Reativação: 120 clientes inativos na campanha', 'Reactivation: 120 inactive customers in the campaign'), 'disparos'],
@@ -895,6 +894,64 @@
     return el;
   }
 
+  /* celular: faixa que rola de lado (abas, tabela larga) leva is-rola-esq / is-rola-dir enquanto houver conteúdo escondido
+     daquele lado; o core.css esmaece a borda. Sem medida (DOM de teste), nada acontece. */
+  const rolaveis = new WeakSet();
+  function rolavel(el) {
+    if (!el || rolaveis.has(el) || !window.ResizeObserver) return el;
+    rolaveis.add(el);
+    const medir = () => { el.classList.toggle('is-rola-esq', el.scrollLeft > 2); el.classList.toggle('is-rola-dir', el.scrollWidth - el.clientWidth - el.scrollLeft > 2); const c = el.querySelector('th'); if (c) el.classList.toggle('is-col-fixa', c.offsetWidth < el.clientWidth * .45); };
+    el.addEventListener('scroll', medir, { passive: true });
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return el;
+  }
+  /* a aba ativa vem para a vista dentro da faixa (só a faixa rola, nunca a página) */
+  function abaAVista(b) {
+    if (!b || typeof b.getBoundingClientRect !== 'function' || !window.ResizeObserver) return;
+    requestAnimationFrame(() => {
+      const l = b.parentNode;
+      if (!l || !b.isConnected) return;
+      const rb = b.getBoundingClientRect(), rl = l.getBoundingClientRect();
+      if (rb.left < rl.left + 28 || rb.right > rl.right - 28) l.scrollLeft += rb.left - rl.left - (rl.width - rb.width) / 2;
+    });
+  }
+  /* celular: a tabela larga do kit vira lista de cartões (core.css, abaixo de 640 px). Cada célula ganha data-label com o texto
+     do cabeçalho e a tabela ganha is-cartoes. Tabela com rowspan, cabeçalho de duas linhas ou linha fora do padrão continua
+     tabela, com rolagem lateral, borda esmaecida e a primeira coluna fixa. data-cartoes="nao" na tabela desliga os cartões. */
+  function rotularTabela(tab) {
+    const wrap = tab.parentNode;
+    if (!wrap || !wrap.classList || !wrap.classList.contains('ph-tabela-wrap')) return;
+    rolavel(wrap);
+    const ths = [...tab.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    let ok = ths.length > 1 && tab.getAttribute('data-cartoes') !== 'nao' && !tab.querySelector('[rowspan], thead tr + tr');
+    if (ok) for (const tr of tab.querySelectorAll('tbody > tr')) {
+      const tds = [...tr.children];
+      if (tds.some(td => td.hasAttribute('colspan'))) continue;
+      if (tds.length !== ths.length) { ok = false; break; }
+      tds.forEach((td, i) => { if (td.getAttribute('data-label') !== ths[i]) td.setAttribute('data-label', ths[i]); });
+    }
+    tab.classList.toggle('is-cartoes', ok);
+    wrap.classList.toggle('is-cartoes', ok);
+  }
+  function vigiarTabelas() {
+    if (!window.MutationObserver || !document.body) return;
+    new MutationObserver(ms => {
+      const tabs = new Set();
+      for (const m of ms) {
+        const dono = m.target.closest && m.target.closest('table.ph-tabela');
+        if (dono) tabs.add(dono);
+        for (const n of m.addedNodes) if (n.nodeType === 1) {
+          if (n.matches('table.ph-tabela')) tabs.add(n);
+          n.querySelectorAll('table.ph-tabela').forEach(x => tabs.add(x));
+          if (Date.now() < demoAte) [n, ...n.querySelectorAll('details')].forEach(d => { if (d.open && /(^|-)demo( |$)/.test(d.getAttribute('class') || '')) d.open = false; });
+        }
+      }
+      tabs.forEach(rotularTabela);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function abas(o, estado) {
     const lista = (o.abas || []).filter(Boolean);
     const chave = o.chave || 'aba';
@@ -926,6 +983,7 @@
         if (sel) b.classList.add('dy-tab-active'); else b.classList.remove('dy-tab-active');
       });
       painel.setAttribute('aria-labelledby', base + '-' + ativa);
+      abaAVista(botoes[lista.findIndex(x => x.id === ativa)]);
       painel.replaceChildren();
       contadores();
       if (!a) return;
@@ -952,7 +1010,7 @@
 
     const raiz = h('div', { class: 'ph-abas-raiz' },
       h('div', { class: 'ph-abas' },
-        h('div', { class: 'ph-abas-lista dy-tabs dy-tabs-border', role: 'tablist', 'aria-label': o.rotulo || TX.secoes }, botoes),
+        rolavel(h('div', { class: 'ph-abas-lista dy-tabs dy-tabs-border', role: 'tablist', 'aria-label': o.rotulo || TX.secoes }, botoes)),
         o.acoes && h('div', { class: 'ph-abas-acoes' }, o.acoes)),
       painel);
     pintar();
@@ -1002,7 +1060,7 @@
       return v;
     }
     function linha(l) {
-      const tr = h('tr', { class: o.aoClicarLinha ? 'is-clicavel' : null }, cols.map(c => h('td', { class: cls(c.tipo === 'numero' && 'is-num', c.quebra && 'is-quebra') }, celula(c, l))));
+      const tr = h('tr', { class: o.aoClicarLinha ? 'is-clicavel' : null }, cols.map(c => h('td', { class: cls(c.tipo === 'numero' && 'is-num', c.quebra && 'is-quebra'), 'data-label': c.rotulo || null }, celula(c, l))));
       if (o.aoClicarLinha) {
         tr.tabIndex = 0;
         tr.addEventListener('click', () => o.aoClicarLinha(l));
@@ -1024,8 +1082,8 @@
 
     cabecalho();
     pintar();
-    const wrap = h('div', { class: 'ph-tabela-wrap', tabindex: '0', role: 'region', 'aria-label': o.rotulo || TX.tabela, style: o.alturaMax ? { maxHeight: o.alturaMax } : null },
-      h('table', { class: 'ph-tabela dy-table dy-table-sm' }, o.rotulo && h('caption', { class: 'vh' }, o.rotulo), thead, tbody));
+    const wrap = h('div', { class: cls('ph-tabela-wrap', cols.length > 1 && 'is-cartoes'), tabindex: '0', role: 'region', 'aria-label': o.rotulo || TX.tabela, style: o.alturaMax ? { maxHeight: o.alturaMax } : null },
+      h('table', { class: cls('ph-tabela dy-table dy-table-sm', cols.length > 1 && 'is-cartoes') }, o.rotulo && h('caption', { class: 'vh' }, o.rotulo), thead, tbody));
     const raiz = h('div', { class: 'ph-tabela-raiz' },
       (o.busca !== false || o.acoes) && h('div', { class: 'ph-tabela-topo' },
         o.busca !== false && busca({ placeholder: o.placeholder || TX.buscar, aoDigitar: v => { termo = v; pintar(); } }),
@@ -1700,7 +1758,7 @@
     const cor = $('meta[name="theme-color"]');
     if (cor) cor.setAttribute('content', altoContraste ? '#000000' : VISUAIS[visual].cor);
     pintarUsuario();
-    pintarAvisoPerfil();
+    pintarSeloPerfil();
   }
 
   /* Menu recolhido (trilho de ícones): recolhe sozinho ao entrar num sistema e volta aberto nas telas do hub.
@@ -1847,18 +1905,14 @@
       botao({ texto: TX.sair, icone: 'log-out', tom: 'perigo', classe: 'dy-btn-block', aoClicar: () => sair() }));
   }
 
-  function pintarAvisoPerfil() {
-    const caixa = $('#ph-aviso-perfil');
-    if (!caixa) return;
-    const mostrar = perfilAuto && !avisoPerfilFechado && rotaAtual().id !== 'entrar';
-    caixa.hidden = !mostrar;
-    if (!mostrar) { caixa.replaceChildren(); return; }
-    caixa.replaceChildren(h('div', { class: 'ph-aviso-perfil-caixa dy-alert dy-alert-info dy-alert-soft', role: 'status' },
-      icone('info'),
-      h('p', null, TX.avisoAuto),
-      h('div', { class: 'ph-linha' },
-        botao({ texto: TX.trocarPerfil, icone: 'arrow-left-right', tamanho: 'p', tom: 'primario', aoClicar: () => trocarPerfil() }),
-        botao({ icone: 'fechar', titulo: TX.fecharAviso, tamanho: 'p', tom: 'fantasma', aoClicar: () => { avisoPerfilFechado = true; pintarAvisoPerfil(); const m = main && (main.querySelector('[data-foco]') || main); if (m) m.focus(); } }))));
+  /* selo discreto do perfil no cabeçalho (#ph-selo-perfil): diz quem está navegando e leva ao "Trocar perfil" */
+  function pintarSeloPerfil() {
+    const selo = $('#ph-selo-perfil');
+    if (!selo) return;
+    const p = rotaAtual().id !== 'entrar' && perfil();
+    selo.hidden = !p;
+    selo.textContent = p ? t(p.rotulo) : '';
+    if (p) { selo.setAttribute('aria-label', tx('seloPerfil', t(p.rotulo))); selo.setAttribute('title', t(TX.trocarPerfil)); }
   }
 
   /* relógio do cabeçalho e do menu (texto, sem região viva) */
@@ -1941,7 +1995,6 @@
     perfilId = id;
     perfilAuto = !!auto;
     perfilEdit = {};
-    avisoPerfilFechado = false;
     const d = dadosHub();
     d.depSel = PERFIS[id].deptos[0] || 'fiscal';
     if (!auto) { gravar(CHAVE_PERFIL, id); gravar(CHAVE_PERFIL + '-ultimo', id); }
@@ -1988,113 +2041,34 @@
     });
   }
 
-  /* --- login --- */
+  /* --- trocar perfil (#/entrar): só os 4 perfis, um clique entra. Sem e-mail, senha nem tema (decisão do dono, 26/11/2026) --- */
   function telaLogin() {
-    const ultimo = PERFIS[ler(CHAVE_PERFIL + '-ultimo')] ? ler(CHAVE_PERFIL + '-ultimo') : 'visitante';
-    let escolhido = ultimo;
-    const email = campo({ tipo: 'email', rotulo: P('E-mail', 'Email'), placeholder: 'nome@empresademo.example', obrigatorio: true, autocomplete: 'off',
-      validar: v => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : P('Informe um e-mail válido, como nome@empresademo.example.', 'Enter a valid email, such as name@empresademo.example.')) });
-    const senha = campo({ tipo: 'senha', rotulo: P('Senha', 'Password'), obrigatorio: true, autocomplete: 'off', ajuda: P('Na demonstração, qualquer e-mail e senha entram com o perfil escolhido abaixo. Nada é guardado.', 'In the demo, any email and password sign in with the profile chosen below. Nothing is stored.') });
-    const verSenha = h('button', { type: 'button', class: 'ph-ver-senha dy-btn dy-btn-ghost dy-btn-xs dy-btn-square', 'aria-pressed': 'false', 'aria-label': P('Mostrar senha', 'Show password') }, icone('eye'));
-    verSenha.addEventListener('click', () => {
-      const ver = senha.input.getAttribute('type') === 'password';
-      senha.input.setAttribute('type', ver ? 'text' : 'password');
-      verSenha.setAttribute('aria-pressed', String(ver));
-      verSenha.setAttribute('aria-label', t(ver ? P('Ocultar senha', 'Hide password') : P('Mostrar senha', 'Show password')));
-      verSenha.replaceChildren(icone(ver ? 'eye-off' : 'eye'));
-    });
-    const caixaSenha = h('div', { class: 'ph-senha-caixa' });
-    senha.input.replaceWith(caixaSenha);
-    caixaSenha.append(senha.input, verSenha);
-    const msg = h('div', { class: 'ph-login-msg', 'aria-live': 'assertive' });
-    const entrarJa = () => {
-      entrarComo(escolhido, false);
+    const entrarJa = k => {
+      entrarComo(k, false);
       const destino = retornoLogin;
       retornoLogin = '';
-      toast(tx('bemVindoToast', t(PERFIS[escolhido].rotulo)), 'ok');
+      toast(tx('bemVindoToast', t(PERFIS[k].rotulo)), 'ok');
       irPara(destino);
     };
-    const formEl = h('form', { class: 'ph-form-login', novalidate: true },
-      msg, email, senha,
-      h('button', { type: 'submit', class: 'ph-btn dy-btn dy-btn-primary dy-btn-block ph-brilho' }, h('span', null, P('Entrar', 'Sign in')), icone('arrow-right')));
-    formEl.addEventListener('submit', e => {
-      if (e && e.preventDefault) e.preventDefault();
-      msg.replaceChildren();
-      const ok = form.validar({ email, senha });
-      if (!ok) { msg.replaceChildren(aviso(P('Preencha todos os campos', 'Fill in all fields'), 'erro')); return; }
-      senha.input.value = '';
-      entrarJa();
-    });
-    const nomeRadio = uid('perfil');
-    const opcoes = Object.entries(PERFIS).map(([k, p]) => {
-      const id = nomeRadio + '-' + k;
-      const r = h('input', { type: 'radio', class: 'dy-radio dy-radio-primary dy-radio-sm', name: nomeRadio, id, value: k, checked: k === escolhido ? true : null });
-      r.addEventListener('change', () => { if (r.checked) escolhido = k; });
-      return h('label', { class: 'ph-opcao', for: id }, r, h('span', { class: 'ph-opcao-txt' }, h('strong', null, p.rotulo), h('span', null, p.descricao)));
-    });
-    /* tema à vista na entrada ("nem todos gostam do preto"): a miniatura mostra o visual do tema mesmo com a tela em outro;
-       trocar aplica na hora pela mesma função do cabeçalho (grava e entra na auditoria quando há perfil). O alto contraste fica em Configurações. */
-    const nomeTema = uid('tema');
-    const CURTA = { portfolio: P('Preto e alumínio, fita amarela', 'Black and aluminum, yellow tape'), escuro: P('Escuro, metal e LEDs', 'Dark, metal and LEDs'), claro: P('Fundo claro, cartões brancos', 'Light background, white cards') };
-    const temas = h('fieldset', { class: 'ph-perfis ph-login-temas' }, h('legend', { class: 'ph-campo-rotulo' }, TX.temaInterface),
-      h('div', { class: 'ph-temas-grade' }, ['portfolio', 'escuro', 'claro'].map(k => {
-        const id = nomeTema + '-' + k;
-        const r = h('input', { type: 'radio', class: 'dy-radio dy-radio-primary dy-radio-sm', name: nomeTema, id, value: k, checked: k === visual ? true : null, 'data-tema-radio': '' });
-        r.addEventListener('change', () => { if (r.checked) trocarVisual(k); });
-        return h('label', { class: 'ph-opcao ph-tema-cartao', for: id },
-          h('span', { class: 'ph-tema-mini', 'data-mini': k, 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-          h('span', { class: 'ph-tema-txt' }, r, h('strong', null, VISUAIS[k].rotulo), h('span', null, CURTA[k])));
-      })),
-      h('p', { class: 'ph-somente', 'data-contraste-nota': '', hidden: !altoContraste }, TX.contrasteNota));
+    const opcoes = Object.entries(PERFIS).map(([k, p]) => h('button', { type: 'button', class: 'ph-opcao ph-perfil-botao', 'data-perfil': k, 'aria-current': k === perfilId ? 'true' : null, onclick: () => entrarJa(k) },
+      h('span', { class: 'ph-opcao-txt' }, h('strong', null, p.rotulo, k === perfilId && h('em', { class: 'ph-perfil-atual' }, P('em uso', 'in use'))), h('span', null, p.descricao))));
     const segLang = h('div', { class: 'ph-seg dy-join', role: 'group', 'aria-label': TX.idioma },
       ['pt', 'en'].map(l => h('button', { type: 'button', class: 'dy-join-item dy-btn dy-btn-sm', 'data-lang': l, 'aria-pressed': String(l === lang), onclick: () => trocarLang(l) }, l.toUpperCase())));
-    const linhasTerm = [
-      ['$', 'projecthub iniciar --empresa "EMPRESA DEMO"', ''],
-      ['>', P('conectando ao motor central ....... ', 'connecting to the core engine ..... '), 'ok'],
-      ['>', P(CATALOGO.length + ' sistemas em 5 departamentos .... ', CATALOGO.length + ' systems in 5 departments ....... '), 'ok'],
-      ['>', P('robô de notas fiscais ............. ', 'invoice robot ..................... '), P('em execução', 'running')],
-      ['>', P('modo demonstração: dados fictícios', 'demo mode: fictitious data'), ''],
-    ];
-    const term = h('div', { class: 'ph-terminal', 'aria-hidden': 'true' });
-    const pintarTerm = n => term.replaceChildren(...linhasTerm.slice(0, n).map(([pre, txt, ok], k) => h('pre', { class: cls(k === linhasTerm.length - 1 && 'is-aviso') }, h('span', { class: 'ph-term-pre' }, pre), h('code', null, txt, ok && h('span', { class: 'ph-term-ok' }, ok === 'ok' ? 'ok' : ok))), n >= linhasTerm.length && h('pre', null, h('span', { class: 'ph-term-pre' }, '$'), h('span', { class: 'ph-cursor' }))));
-    const nums = [[CATALOGO.length, P('sistemas', 'systems')], [5, P('departamentos', 'departments')], [42, P('lançamentos hoje', 'postings today')]];
     const el = h('div', { class: 'ph-login' },
       h('div', { class: 'ph-login-topo' },
         h('span', { class: 'ph-marca-txt' }, marca(false), h('span', null, 'ProjectHub')),
         h('div', { class: 'ph-linha' }, segLang,
           h('a', { class: 'ph-btn dy-btn dy-btn-sm dy-btn-ghost', href: '../index.html' }, icone('voltar'), h('span', null, TX.voltarPortfolio)))),
-      h('div', { class: 'ph-login-meio' },
-        h('section', { class: 'ph-heroi', 'aria-labelledby': 'ph-h1' },
-          h('div', { class: 'ph-heroi-marca' }, marca(true),
-            h('div', null,
-              h('h1', { id: 'ph-h1', class: 'ph-heroi-titulo', tabindex: '-1', 'data-foco': '' }, 'Project', h('b', null, 'Hub')),
-              h('p', { class: 'ph-empresa-g' }, TX.empresa))),
-          h('p', { class: 'ph-lema' }, P('Os sistemas da empresa em um só lugar: notas fiscais, comercial, pessoas, operação e conhecimento, com robôs trabalhando por trás de cada tela.', 'The company systems in one place: invoices, sales, people, operations and knowledge, with robots working behind every screen.')),
-          term,
-          h('div', { class: 'ph-heroi-nums' }, nums.map(([n, r]) => h('div', null, h('strong', { class: 'ph-num', 'data-contador': String(n) }, String(n)), h('span', null, r))))),
-        h('section', { class: 'ph-login-cartao dy-card', 'aria-labelledby': 'ph-login-t' },
+      h('div', { class: 'ph-login-meio ph-trocar' },
+        h('section', { class: 'ph-login-cartao dy-card', 'aria-labelledby': 'ph-h1' },
           h('div', { class: 'dy-card-body' },
-            h('h2', { id: 'ph-login-t', class: 'ph-login-titulo' }, P('Acesse o ProjectHub', 'Sign in to ProjectHub')),
-            h('p', { class: 'ph-texto-mudo' }, TX.empresa, P(' · ambiente de demonstração', ' · demo environment')),
-            formEl,
-            h('div', { class: 'dy-divider ph-ou' }, P('ou explore sem senha', 'or explore without a password')),
-            h('fieldset', { class: 'ph-perfis' }, h('legend', { class: 'ph-campo-rotulo' }, P('Perfil de acesso da demonstração', 'Demo access profile')), h('div', { class: 'ph-perfis-grade' }, opcoes)),
-            temas,
-            h('button', { type: 'button', class: 'ph-btn dy-btn dy-btn-outline dy-btn-primary dy-btn-block', 'data-acao': 'entrar-visitante', onclick: entrarJa }, icone('log-in'), h('span', null, P('Entrar como visitante', 'Enter as visitor'))),
-            aviso(h('span', null, h('strong', null, TX.faixa), h('br'), P('Nenhuma tela acessa sistemas reais e nenhuma senha é guardada.', 'No screen reaches real systems and no password is stored.')), 'info')))),
+            h('h1', { id: 'ph-h1', class: 'ph-login-titulo', tabindex: '-1', 'data-foco': '' }, TX.trocarPerfil),
+            h('p', { class: 'ph-texto-mudo' }, TX.empresa, ' · ', P('Cada perfil vê o hub de um jeito. Escolha um para continuar.', 'Each profile sees the hub its own way. Pick one to continue.')),
+            h('div', { class: 'ph-perfis-grade' }, opcoes),
+            perfilId && h('a', { class: 'ph-btn dy-btn dy-btn-sm dy-btn-ghost ph-trocar-voltar', href: normRota(retornoLogin) }, icone('voltar'), h('span', null, P('Voltar sem trocar', 'Go back without switching'))),
+            aviso(h('span', null, h('strong', null, TX.faixa), h('br'), P('Nenhuma tela acessa sistemas reais e nada é guardado.', 'No screen reaches real systems and nothing is stored.')), 'info')))),
       h('p', { class: 'ph-login-rodape' }, 'ProjectHub ' + new Date().getFullYear() + ' · ' + TX.empresa + ' · ', TX.autoria));
-    return {
-      el, titulo: P('Entrar', 'Sign in'), migalhas: [], semCasca: true,
-      depois() {
-        animarContadores(el);
-        /* primeira visita: o convite do tour já aparece na entrada, a primeira tela do hub (sair da tela antes cancela) */
-        if (!tour && !ler(CHAVE_TOUR)) depois(() => { if (!tour && !abertos.size && rotaAtual().id === 'entrar') tourConvidar(false); }, 1200);
-        if (semMovimento()) { pintarTerm(linhasTerm.length); return; }
-        let n = 0;
-        const passo = () => { n++; pintarTerm(n); if (n < linhasTerm.length) depois(passo, 420); };
-        passo();
-      },
-    };
+    return { el, titulo: TX.trocarPerfil, migalhas: [], semCasca: true };
   }
 
   /* --- números animados e minigráficos --- */
@@ -2151,7 +2125,7 @@
     const saud = hora < 12 ? P('Bom dia', 'Good morning') : hora < 18 ? P('Boa tarde', 'Good afternoon') : P('Boa noite', 'Good evening');
     const primeiroNome = p.id === 'visitante' ? t(P('visitante', 'visitor')) : String(t(p.nome)).split(' ')[0];
     const tiles = [
-      { cor: 'azul', ic: 'app-window', rot: P('Sistemas ativos', 'Active systems'), valor: lista.length, nota: P('em 5 departamentos', 'in 5 departments'), serie: [9, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 17, 17], leds: 1 },
+      { cor: 'azul', ic: 'app-window', rot: P('Sistemas ativos', 'Active systems'), valor: lista.length, nota: P('em 5 departamentos', 'in 5 departments'), serie: [9, 10, 11, 11, 12, 12, 13, 13, 14, 15, 17, 17, 21, 22], leds: 1 },
       { cor: 'verde', ic: 'zap', rot: P('Lançamentos hoje', 'Postings today'), valor: d.lancHoje, nota: P('8 a mais que ontem', '8 more than yesterday'), serie: [18, 26, 22, 31, 28, 35, 30, 38, 29, 34, 36, 33, 34, 42], id: 'lanc', leds: 2 },
       { cor: 'ambar', ic: 'hourglass', rot: P('Pendências', 'Pending items'), valor: 7, nota: P('2 notas bloqueadas na fila', '2 invoices blocked in the queue'), serie: [12, 10, 11, 9, 9, 8, 10, 9, 8, 7, 8, 6, 8, 7], leds: 1 },
       { cor: 'vermelho', ic: 'triangle-alert', rot: P('Alertas', 'Alerts'), valor: 2, nota: P('1 de verba, 1 de estoque', '1 budget, 1 stock'), serie: [1, 0, 2, 1, 1, 3, 2, 1, 2, 2, 1, 3, 2, 2], leds: 3 },
@@ -2301,8 +2275,6 @@
           depois(tick, 5000);
         };
         depois(tick, 5000);
-        /* primeira visita: o convite do tour aparece depois que o painel assenta (sair da tela antes cancela) */
-        if (!tour && !ler(CHAVE_TOUR)) depois(() => { if (!tour && !abertos.size && !rotaAtual().id) tourConvidar(false); }, 900);
       },
     };
   }
@@ -2384,6 +2356,8 @@
     };
   }
 
+  const demoFechada = new Set();              // sistemas em que a faixa da demonstração já foi fechada nesta visita (uma vez por sistema)
+  let demoAte = 0;                            // até quando o vigia fecha a faixa da demonstração que aparecer (celular, primeira montagem)
   function montarModulo(item, alvo) {
     const minha = montagem;
     moduloAtual = item.id;
@@ -2394,6 +2368,10 @@
     };
     try {
       const r = item.def.montar(alvo, criarApi(item.id));
+      /* celular: a faixa "Controles da demonstração" (details com classe terminada em demo) nasce fechada, para o primeiro dado
+         do sistema caber na primeira tela; o toggle grava a escolha no estado do módulo, então ela continua fechada ao redesenhar.
+         Quem fecha é o vigia do DOM (vigiarTabelas), durante 1,5 s depois da primeira montagem: há módulo que desenha a faixa depois */
+      if (consulta('(max-width: 639.98px)') && !demoFechada.has(item.id)) { demoFechada.add(item.id); demoAte = Date.now() + 1500; }
       if (r && typeof r.then === 'function') {
         r.then(fn => { if (typeof fn !== 'function') return; if (minha === montagem) limpeza = fn; else fn(); }, falhar);
       } else if (typeof r === 'function') limpeza = r;
@@ -2767,7 +2745,7 @@
      Alvo que não aparece em 2 s: o passo é pulado, sem erro. O tour principal mora aqui; cada módulo pode trazer def.tour.
      Passo: { capitulo?, rota?, alvo?, titulo, texto, acao?: 'clicar', antes?, espera?, posicao? }. Só o core usa rota, alvo
      em lista (o holofote cobre todos), alvo, antes e cada passo como função, e fim: true (a chamada final com o contato). */
-  const CHAVE_TOUR = 'ph-demo-tour';          // escolha do convite da primeira visita: 'auto' | 'passo' | 'sozinho'
+  const CHAVE_TOUR = 'ph-demo-tour';          // escolha feita no convite do botão Tour: 'auto' | 'passo' | 'sozinho'
   const TOUR_ALVO_MS = 2000;                  // espera máxima pelo alvo antes de pular o passo
   const ANTES_DA_ROTA = ['fechar-dialogos', 'perfil-auditoria', 'perfil-devolver']; // ações que valem antes de desenhar a rota (o perfil muda a tela; trocar de rota fecharia o rastro calado, sem auditoria)
   let tour = null;                            // o tour em andamento ou o convite aberto (um de cada vez)
@@ -2786,7 +2764,7 @@
 
   /* O tour principal. Os alvos são ganchos estáveis (ids, classes, data-*), nunca texto da tela. */
   function tourHub() {
-    const C = { entrada: P('Entrada', 'Sign-in'), painel: P('Painel', 'Dashboard'), sistema: P('Um sistema', 'A system'), auditoria: P('Auditoria', 'Audit log'), temas: P('Temas', 'Themes'), contato: P('Contato', 'Contact') };
+    const C = { painel: P('Painel', 'Dashboard'), sistema: P('A nota fiscal', 'The invoice'), auditoria: P('Auditoria', 'Audit log'), contato: P('Contato', 'Contact') };
     /* a fila da NF Autônoma à vista, mesmo que a pessoa tenha deixado outra aba aberta */
     const telaDaFila = () => {
       const aba = $('.nfa-real [data-aba-id="lanc"]');
@@ -2794,26 +2772,13 @@
       const fila = $('.nfa-real [data-f="op-fila"]');
       if (fila && fila.getAttribute('aria-pressed') !== 'true') fila.click();
     };
-    /* troca o tema ao vivo pelos 3 e volta ao da pessoa; nada fica gravado nem entra na auditoria */
-    const cicloTemas = () => {
-      const orig = visual;
-      const mostrar = v => { visual = v; pintarCasca(); };
-      ['escuro', 'claro', 'portfolio'].filter(v => v !== orig).concat(orig).forEach((v, k) => tourTimer(() => mostrar(v), 900 + k * 1500, 'timersPasso'));
-      return () => mostrar(orig);
-    };
     return {
       id: 'hub', nome: TX.tourNome,
       passos: [
-        { capitulo: C.entrada, rota: '#/entrar', alvo: '.ph-login-temas', titulo: TX.tourNome,
-          texto: P('Bem-vindo. Eu levo você pela mão, na interface de verdade. Primeiro, como o hub se veste: Plaqueta, Rack ou Crachá. A escolha vale na hora.', 'Welcome. I will walk you through the real interface. First, how the hub dresses up: Asset tag, Rack or Badge. The choice applies at once.') },
-        { capitulo: C.entrada, rota: '#/entrar', antes: 'escolher-visitante', alvo: '[data-acao="entrar-visitante"]', acao: 'clicar', titulo: P('Entre como visitante', 'Enter as a visitor'),
-          texto: P('Sem senha e sem cadastro. Cada perfil vê o hub de um jeito; o visitante navega pelo painel e pelos 17 sistemas.', 'No password and no sign-up. Each profile sees the hub its own way; the visitor browses the dashboard and the 17 systems.') },
-        { capitulo: C.painel, rota: '#/', alvo: () => (depoisDe(2600) ? '.ph-feed' : '.ph-tiles'), titulo: P('O painel do dia', 'Today\'s dashboard'),
-          texto: P('Primeiro os indicadores, uma cor cada. Depois a atividade em tempo real: robôs e pessoas registrando o que fazem, uma linha nova a cada poucos segundos.', 'First the indicators, one color each. Then live activity: robots and people logging what they do, a new line every few seconds.') },
+        { capitulo: C.painel, rota: '#/', alvo: () => (depoisDe(2600) ? '.ph-feed' : '.ph-tiles'), titulo: TX.tourNome,
+          texto: P('Bem-vindo. Eu levo você pela mão, na interface de verdade. Este é o painel do dia: primeiro os indicadores, uma cor cada. Depois a atividade em tempo real: robôs e pessoas registrando o que fazem, uma linha nova a cada poucos segundos.', 'Welcome. I will walk you through the real interface. This is today\'s dashboard: first the indicators, one color each. Then live activity: robots and people logging what they do, a new line every few seconds.') },
         { capitulo: C.sistema, rota: '#/', antes: 'abrir-menu', alvo: '#ph-nav a[href="#/nf_autonoma"]', acao: 'clicar', titulo: P('Abra um sistema pelo menu', 'Open a system from the menu'),
-          texto: P('Os 17 sistemas ficam no menu, por departamento. Vamos ao robô que lança no ERP as notas fiscais de entrada.', 'The 17 systems live in the menu, by department. Let us visit the robot that posts inbound invoices to the ERP.') },
-        { capitulo: C.sistema, rota: '#/nf_autonoma', alvo: () => (largo() && !depoisDe(2600) ? '#ph-lateral' : '.ph-sysbar'), titulo: P('O menu recolhe, o sistema ganha espaço', 'The menu folds, the system gets room'),
-          texto: P('Dentro de um sistema o menu vira um trilho de ícones e a moldura mostra departamento e situação.', 'Inside a system the menu becomes an icon rail and the frame shows department and status.') },
+          texto: P('Os sistemas ficam no menu, por departamento. Vamos à NF Autônoma, o robô que lança no ERP as notas fiscais de entrada.', 'The systems live in the menu, by department. Let us visit Autonomous Invoice Posting, the robot that posts inbound invoices to the ERP.') },
         { capitulo: C.sistema, rota: '#/nf_autonoma', antes: telaDaFila, alvo: '.nfa-real button.n-robo.ph-btn--ok', acao: 'clicar', titulo: P('A fila viva e um gesto', 'The live queue and one gesture'),
           texto: P('O robô simula cada nota antes de gravar. Esta passou limpa: um clique em Lançar e ela segue para a produção.', 'The robot simulates every invoice before writing. This one passed clean: one click on Post and it goes to production.') },
         { capitulo: C.sistema, alvo: ['.ph-modal-rodape .dy-btn-primary', '.ph-modal'], acao: 'clicar', titulo: P('Confirme: lançar agora', 'Confirm: post now'),
@@ -2824,8 +2789,6 @@
           texto: P('As outras abas existem na versão completa. Aqui, cada uma mostra o vídeo do sistema funcionando.', 'The other tabs exist in the full version. Here, each one shows a video of the system running.') },
         { capitulo: C.auditoria, rota: '#/admin/auditoria', antes: ['fechar-dialogos', 'perfil-auditoria'], alvo: '.ph-painel-tabela tbody tr', titulo: P('A auditoria registrou o gesto', 'The audit log recorded the gesture'),
           texto: P('Quem fez, quando, o quê e onde. Para mostrar esta tela, o tour entrou por um instante como Super admin; o seu perfil volta no próximo passo.', 'Who, when, what and where. To show this screen, the tour signed in as Super admin for a moment; your profile comes back on the next step.') },
-        { capitulo: C.temas, rota: '#/', antes: ['perfil-devolver', cicloTemas], alvo: '#ph-tema-btn', espera: 600, titulo: P('Troque o tema ao vivo', 'Switch the theme live'),
-          texto: P('Plaqueta, Rack e Crachá: o mesmo hub, três mundos. A troca muda só a aparência e nada na tela é refeito.', 'Asset tag, Rack and Badge: the same hub, three worlds. Switching changes only the look and nothing on screen is rebuilt.') },
         { capitulo: C.contato, rota: '#/', antes: 'perfil-devolver', fim: true, titulo: TX.foraContatoTitulo,
           texto: P('Este foi o seu primeiro dia na EMPRESA DEMO. Fale comigo e eu apresento o sistema completo funcionando.', 'That was your first day at EMPRESA DEMO. Get in touch and I will walk you through the full system.') },
       ].filter(Boolean),
@@ -2858,7 +2821,7 @@
     tourIniciar(tourHub(), modo);
   }
 
-  /* ---- convite (primeira visita ou botão Tour do cabeçalho) ---- */
+  /* ---- convite (só pelo botão Tour do cabeçalho; não abre mais por conta própria na primeira visita) ---- */
   function tourConvidar(doBotao) {
     if (tour) return;
     tour = novoTour({ convite: true, doBotao: !!doBotao });
@@ -3055,9 +3018,6 @@
         fecharMenu(false);
         /* o rastro e a janela do ERP terminam antes de fechar: o que a ação grava (e a auditoria) acontece mesmo com pressa */
         for (let k = 0; k < 5 && abertos.size; k++) Array.from(abertos).reverse().forEach(c => { if (c.pular) { try { c.pular(); } catch (e) { /* já terminou */ } } c.fechar(true); });
-      } else if (a === 'escolher-visitante') {
-        const r = $$('.ph-perfis-grade input').find(x => x.value === 'visitante');
-        if (r && !r.checked) { r.checked = true; disparar(r, 'change'); }
       } else if (a === 'perfil-auditoria') {
         Object.assign(dadosHub().filtroAud, { tipo: 'all', termo: '', usuario: '', periodo: 'todos' });
         if (!(perfil() && perfil().admin)) {
@@ -3365,8 +3325,7 @@
     if (r.id === 'tour') { tourDaRota(r.sub); return; } // #/tour (links do portfólio) começa o tour principal; #/tour/passo, no passo a passo
     if (navegou && cargas.get(r.id) === 'falhou') cargas.delete(r.id); // voltar à rota tenta baixar o arquivo de novo
     if (r.id !== 'entrar' && !perfilId) {
-      if (!r.id) { substituirRota('entrar'); return; } // sem perfil, o hub abre no login
-      entrarComo('visitante', true);                 // link direto: entra como Visitante, com aviso
+      entrarComo('visitante', true); // entrada direta: sem perfil escolhido, entra como Visitante (não fica salvo; o selo do cabeçalho leva ao Trocar perfil)
     }
     const focoAntes = manterFoco && document.activeElement && main.contains(document.activeElement) && document.activeElement.hasAttribute('data-foco');
     desmontar();
@@ -3395,7 +3354,7 @@
     if (sis !== sistemaDoMenu) { sistemaDoMenu = sis; menuRecolhido = !!sis; } // entrou num sistema (ou trocou): recolhe; voltou ao hub: abre
     pintarNav();
     pintarMigalhas(tela.migalhas);
-    pintarAvisoPerfil();
+    pintarSeloPerfil();
     pintarTourSistema();
     rotaPintada = normRota(r.bruto);
     document.title = (tela.titulo ? t(tela.titulo) + ' · ' : '') + t(TX.tituloSufixo);
@@ -3467,6 +3426,7 @@
       fecharSuspensos(false);
     });
     $$('[data-acao="tour"]').forEach(b => b.addEventListener('click', () => { if (!tour) tourConvidar(true); }));
+    $$('#ph-selo-perfil').forEach(b => b.addEventListener('click', () => trocarPerfil()));
     window.addEventListener('hashchange', () => {
       if (tour && tour.convite) fecharConvite(false); // navegar com o convite aberto: explorar sozinho
       fecharMenu(false);
@@ -3476,6 +3436,7 @@
       const largo = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
       if (largo && largo.addEventListener) largo.addEventListener('change', e => { if (e.matches) fecharMenu(false); pintarNav(); }); // o trilho só existe no computador
     } catch (e) { /* navegador antigo */ }
+    vigiarTabelas();
     pintarCasca();
     rotear(false);
     relogio();

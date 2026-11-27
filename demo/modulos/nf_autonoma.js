@@ -118,7 +118,7 @@
     ordem: 1,
     grupo: P('Fiscal e financeiro', 'Tax and finance'),
     icone: '<path d="M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 14.5l2 2 4-4"/>',
-    nome: P('Notas fiscais de entrada', 'Inbound invoices'),
+    nome: P('NF Autônoma', 'Autonomous Invoice Posting'),
     resumo: P('A camada inteligente sobre o ERP que lança as notas fiscais de entrada e os CT-es (fretes) da empresa: decide, simula antes de gravar e, com o modo automático ligado, lança tudo sozinha.',
       'The intelligent layer on top of the ERP that posts the company\'s inbound invoices and CT-es (freight bills): it decides, simulates before writing and, with automatic mode on, posts everything on its own.'),
     manual: {
@@ -263,6 +263,8 @@
     '.nfa-real .n-lin{display:grid;grid-template-columns:150px 1fr;gap:9px;align-items:center;padding:7px 14px;border-bottom:1px solid var(--ph-border)}',
     '.nfa-real .n-barra{padding:10px 14px;border-bottom:1px solid var(--ph-border);background:var(--ph-surface);display:flex;align-items:center;gap:9px;flex-wrap:wrap}',
     '@media (max-width:1500px){.nfa-real .n-gi{min-width:1090px}.nfa-real .n-gh,.nfa-real .n-gr{grid-template-columns:170px 112px 70px 86px 78px minmax(140px,1fr) 108px 74px 44px 100px}}',
+    /* celular: cada linha da grade vira um cartão (rótulo: valor, com o data-label do cabeçalho), sem rolagem lateral */
+    '@media (max-width:639.98px){.nfa-real .rx{overflow-x:visible}.nfa-real .n-gi{min-width:0}.nfa-real .n-gh{display:none}.nfa-real .n-gb{max-height:64vh;position:relative}.nfa-real .n-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 16px;align-items:start}.nfa-real .n-gr>*{min-width:0}.nfa-real .n-gr>[data-label]::before{content:attr(data-label);display:block;font:700 12px/1.4 var(--ph-font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ph-text-dim)}.nfa-real .n-gr>.sit::before,.nfa-real .n-gr>.n-robo::before{content:none}.nfa-real .n-gr>:nth-child(4){order:1;font-size:15px}.nfa-real .n-gr>:nth-child(1){order:2;justify-self:end;align-self:center}.nfa-real .n-gr>:nth-child(6){order:3;grid-column:1/-1;white-space:normal}.nfa-real .n-gr>:nth-child(7){order:4}.nfa-real .n-gr>:nth-child(8){order:5}.nfa-real .n-gr>:nth-child(3){order:6}.nfa-real .n-gr>:nth-child(5){order:7}.nfa-real .n-gr>:nth-child(9){order:8}.nfa-real .n-gr>:nth-child(10){order:9}.nfa-real .n-gr>:nth-child(2){order:10;grid-column:1/-1;justify-self:stretch;min-height:44px}}',
     '@media (max-width:700px){.nfa-real .n-tb-top{padding:12px}.nfa-real .n-busca.ph-busca{flex:1 1 100%;max-width:none}.nfa-real .n-chip.ph-badge{white-space:normal}.nfa-real .n-lin{grid-template-columns:1fr;gap:2px}}',
   ].join('\n');
   function injetarCss() {
@@ -414,7 +416,7 @@
     const limpar = nbtn(P('Limpar', 'Clear'), () => { Object.assign(f, { busca: '', un: '', xml: '', sit: '' }); pintar('op-busca'); }, { ic: 'x', tom: 'fantasma' });
     const pintarLinhas = () => {
       const ls = filtrar(f.aba === 'proc' ? proc : pend, f.aba === 'proc');
-      corpo.replaceChildren(...(ls.length ? ls.map(linha) : [ui.vazio({ icone: IC.inbox, titulo: P('Nenhum registro encontrado', 'No records found'), texto: P('Ajuste os critérios de busca ou os filtros.', 'Adjust the search or the filters.') })]));
+      corpo.replaceChildren(...(ls.length ? ls.map(n => { const r = linha(n); [...r.children].forEach((c, i) => c.setAttribute('data-label', t(CAB[i]))); return r; }) : [ui.vazio({ icone: IC.inbox, titulo: P('Nenhum registro encontrado', 'No records found'), texto: P('Ajuste os critérios de busca ou os filtros.', 'Adjust the search or the filters.') })]));
       cont.textContent = t(PP(l => ls.length + (l === 'pt' ? ' de ' : ' of ') + (f.aba === 'proc' ? proc : pend).length));
       limpar.hidden = !(f.busca || f.un || f.xml || f.sit);
     };

@@ -1,4 +1,4 @@
-/* Reativação de clientes (id disparos) · versão pública curta do ProjectHub de demonstração.
+/* Motor de clientes (id disparos) · versão pública curta do ProjectHub de demonstração.
    Só o Painel é navegável, com números de exemplo já prontos; as outras telas do menu abrem o cartão "fora da demonstração".
    Dados fictícios, nenhuma chamada de rede. Projetado e construído por Ruan Siqueira. */
 (() => {
@@ -118,7 +118,7 @@
     ordem: 4,
     grupo: P('Comercial', 'Sales'),
     icone: '<path d="M4 5h16v11H9l-5 4z"/><path d="M9.2 12.2a3 3 0 1 0 .9-2.6M9.6 7.8v1.9h1.9"/>',
-    nome: P('Reativação de clientes', 'Customer reactivation'),
+    nome: P('Motor de clientes', 'Customer Engine'),
     resumo: P(
       'Reativa quem parou de comprar e prospecta empresas novas pelo WhatsApp, com modelos aprovados, e acompanha cada contato até o pedido no funil do vendedor.',
       'Reactivates customers who stopped buying and prospects new companies over WhatsApp, with approved templates, and follows each contact through to the order in the sales rep funnel.'

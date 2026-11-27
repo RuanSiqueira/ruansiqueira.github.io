@@ -1,0 +1,296 @@
+/* Base da página, abertura (palco dos cinco capítulos), logotipo e contador. Era o proto.css do protótipo.
+   A parte de leitura está em leitura.css; as fontes, em fontes.css.
+   Sem classe no <html> = página estática: capítulos empilhados, texto e imagem (sem JS, sem WebGL ou movimento reduzido).
+   .js          o script rodou: aparecem o contador e a barra de progresso da página (marcador.js)
+   .tem-3d      cena viva guiada pela rolagem: palco preso, capítulos sobrepostos, canvas fixo na janela
+   .espera-3d   a cena viva está sendo baixada e montada: a janela mostra a capa (foto do primeiro quadro)
+   .lendo       fora da abertura viva: o logotipo se recolhe (e sai de cena ao rolar para baixo, com .logo-fora)
+   .mergulhando "Abrir o hub" em andamento: o HTML do portfólio some conforme --vis (mergulho.js), antes de a página
+                navegar para a demonstração */
+
+:root{
+  --tinta:#1D231C; --destaque:#242E25; --cartao:#E6E0CC; --claro:#E6E0CC;
+  --verde:#242E25; --creme:#E6E0CC; --salvia:#A9B592; --areia:#DDD2B4; --rosado:#E0CCBC;
+  --margem:clamp(20px,5vw,72px);
+}
+/* Em tela larga a margem esquerda é fixa: é nela que vive o navegador lateral em camadas, e nenhum texto entra ali */
+@media (min-width:720px){:root{--margem:72px}}
+*{box-sizing:border-box}
+html{background:#DDD2B4}
+body{margin:0;background:#DDD2B4;color:var(--tinta);font:500 12px/1.2 "Mona Sans",ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+svg{display:inline-block;flex:none}
+.caixa{text-transform:uppercase;letter-spacing:.14em}
+
+/* ───────── Base: página estática ───────── */
+.palco{position:relative;color:var(--tinta)}
+.cap{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;gap:32px;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);padding:140px var(--margem) 72px;color:var(--tinta)}
+.escuro{--tinta:#E6E0CC;--destaque:#E6E0CC}
+.fundo{position:absolute;inset:0;z-index:0;background:linear-gradient(168deg,var(--a) 0%,var(--b) 100%)}
+.bloco{position:relative;z-index:1}
+.estatica{position:relative;z-index:1;display:block;width:100%;height:auto;
+  border:10px solid #1B1D20;border-radius:14px;box-shadow:0 30px 60px -30px rgba(18,20,16,.6)}
+#cena,.indicador,.role,.giro,.dica,.so-celular{display:none}
+
+/* Logotipo: fixo no canto durante a página toda */
+.logotipo{position:fixed;z-index:21;left:var(--margem);top:36px;height:68px;padding:0 22px 0 16px;display:flex;align-items:center;gap:14px;
+  color:#1D231C;background:var(--cartao);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 8px 20px -12px rgba(0,0,0,.25);
+  transform-origin:0 0;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+/* Na leitura o logotipo encolhe para não cobrir o texto, e sai de cena enquanto se rola para baixo */
+.lendo .logotipo{transform:translateY(-22px) scale(.62)}
+.lendo.logo-fora .logotipo{transform:translateY(-170%) scale(.62)}
+.mono{font:900 40px/34px "Mona Sans",sans-serif;font-stretch:75%;letter-spacing:-.02em;color:#242E25;
+  border-bottom:4px solid #242E25;padding-bottom:1px}
+.logotipo .nome b{display:block;font:900 23px/22px "Mona Sans",sans-serif;font-stretch:75%;letter-spacing:.01em}
+.logotipo .nome small{display:block;margin-top:5px;font:500 8.5px/10px "Mona Sans",sans-serif;letter-spacing:.22em}
+
+/* Navegação da abertura */
+.topo{position:absolute;z-index:2;left:var(--margem);right:var(--margem);top:36px;height:68px;display:flex;justify-content:flex-end;align-items:center}
+.nav{display:flex;align-items:flex-start;gap:36px;font-size:11.5px;line-height:20px;letter-spacing:.12em}
+.lingua a[aria-current="true"]{font-weight:800}
+.nav .acao{display:flex;align-items:center;gap:12px;padding-bottom:7px;border-bottom:2px solid var(--destaque);font-weight:700}
+
+/* Texto de cada capítulo */
+.rotulo{font-size:12px;line-height:14px;margin-bottom:20px;font-weight:600}
+.titulo{font:900 min(100px,13.2vw)/.88 "Mona Sans",sans-serif;font-stretch:75%;letter-spacing:-.005em;
+  text-transform:uppercase;white-space:nowrap}
+.titulo.menor{font-size:min(64px,9.2vw);line-height:.92}
+.sub{margin-top:26px;font:700 clamp(18px,1.7vw,24px)/1.25 "Source Serif 4",Georgia,serif}
+.role{margin-top:36px;align-items:center;gap:14px;font-size:11px;line-height:14px}
+
+/* Capítulo 5: escolha do sistema, giro e ações */
+.pilulas{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;max-width:470px}
+.pilula{font:600 11.5px/1 "Mona Sans",sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;
+  border-radius:99px;border:1.5px solid var(--tinta);background:transparent;color:var(--tinta);cursor:pointer}
+.pilula[aria-pressed="true"]{background:var(--destaque);border-color:var(--destaque);color:var(--claro)}
+.giro{margin-top:20px;align-items:center;gap:10px;padding:0;border:0;background:none;color:inherit;cursor:pointer;
+  font:600 11px/16px "Mona Sans",sans-serif}
+.giro i{position:relative;width:32px;height:18px;border-radius:99px;border:1.5px solid var(--tinta)}
+.giro i::after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--tinta);transition:transform .2s}
+.giro[aria-pressed="true"] i{background:var(--destaque)}
+.giro[aria-pressed="true"] i::after{transform:translateX(14px);background:var(--claro)}
+.dica{margin-top:10px;font-size:12px;line-height:16px;opacity:.75;max-width:340px}
+.controles .acoes{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px 30px;font-size:11.5px;line-height:20px;letter-spacing:.12em}
+.controles .acoes a{display:inline-flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:2px solid var(--destaque);font-weight:700}
+
+/* ───────── Barra de progresso da página inteira ───────── */
+.progresso{display:none}
+.js .progresso{display:block;position:fixed;z-index:20;right:var(--margem);bottom:46px;width:200px;height:2px;color:#1D231C;
+  border-radius:99px;transition:box-shadow .3s,color .3s}
+.progresso::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.3}
+.progresso i{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(0)}
+.marcador-claro .progresso{color:#E6E0CC}
+/* Fora da abertura viva: fundo claro próprio, legível em cima de qualquer seção */
+.lendo .progresso{color:#1D231C;box-shadow:0 0 0 10px rgba(230,224,204,.94),0 0 0 11px rgba(29,35,28,.12);background:rgba(230,224,204,.94)}
+
+/* ───────── Navegador lateral: as seções como uma pilha de camadas ───────── */
+/* Cada seção é uma lâmina fina, inclinada em 3D, empilhada na margem esquerda entre o logotipo e o rodapé.
+   O marcador.js escreve em cada item --a (0 a 1: quanto ela é a atual) e --p (0 a 1: quão perto da atual).
+   A atual salta para a frente e para a direita, ganha a cor de destaque e mostra "02 NOME" na vertical, dentro
+   da margem; as vizinhas aparecem um pouco e as distantes recuam e esmaecem. Com o mouse (ou o foco do teclado)
+   a pilha abre em leque e mostra o nome de todas. */
+.camadas{display:none}
+.js .camadas{--base:rgba(230,224,204,.78);--ativa:#242E25;--fio:rgba(29,35,28,.4);--passo:21px;
+  display:block;position:fixed;z-index:22;left:6px;top:128px;width:60px;color:#1D231C;font-size:10px;line-height:12px;
+  perspective:640px;perspective-origin:30px 40%}
+.marcador-claro .camadas{--base:rgba(230,224,204,.3);--ativa:#E6E0CC;--fio:rgba(230,224,204,.5);color:#E6E0CC}
+.camadas ol{list-style:none;margin:0;padding:0;transform-style:preserve-3d}
+.camadas li{--a:0;--p:1;position:relative;height:var(--passo);transform-style:preserve-3d;transition:height .3s}
+.camadas li.vao{margin-top:13px}
+.camadas a{display:block;height:100%;border-radius:4px;transform-style:preserve-3d}
+.camadas a:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.lamina{position:absolute;left:6px;top:0;width:36px;height:22px;border-radius:4px;border:1px solid var(--fio);
+  background:color-mix(in srgb,var(--ativa) calc(var(--a)*100%),var(--base));
+  box-shadow:0 5px 7px -5px rgba(0,0,0,.4);
+  opacity:calc(.3 + .7*var(--p));
+  transform:translateX(calc(var(--a)*9px)) rotateX(62deg) rotateZ(-34deg) translateZ(calc(var(--a)*15px - (1 - var(--p))*8px)) scale(calc(1 + var(--a)*.2));
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .3s,background-color .3s}
+/* O nome da atual vai numa etiqueta com fundo próprio: fica legível em qualquer ponto, inclusive na passagem entre
+   seção clara e escura. Ela aparece inteira ou não aparece (sem meio-tom durante a troca). */
+.camadas .rotulo{position:absolute;left:46px;top:-4px;writing-mode:vertical-rl;white-space:nowrap;pointer-events:none;
+  font-weight:600;padding:7px 2px;border-radius:99px;background:#EFEBDD;color:#1D231C;box-shadow:0 0 0 1px rgba(29,35,28,.14);
+  opacity:clamp(0,calc((var(--a) - .5)*20),1);transition:opacity .15s}
+.camadas .rotulo b{font-weight:800}
+/* Leque: aberto com o mouse ou com o foco do teclado */
+@media (min-width:720px){
+  .camadas:hover,.camadas:focus-within{--passo:34px;--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
+  .camadas::before{content:"";position:absolute;inset:-12px -6px -14px -2px;border-radius:12px;background:rgba(240,236,222,.97);
+    box-shadow:0 0 0 1px rgba(29,35,28,.12),0 24px 48px -24px rgba(18,20,16,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+  .camadas:hover::before,.camadas:focus-within::before{opacity:1}
+  .camadas:hover .lamina,.camadas:focus-within .lamina{opacity:1;
+    transform:translateX(calc(var(--a)*8px)) rotateX(54deg) rotateZ(-24deg) translateZ(calc(var(--a)*10px)) scale(calc(1 + var(--a)*.12))}
+  .camadas:hover .rotulo,.camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:7px;opacity:1;padding:0;background:none;box-shadow:none;
+    color:color-mix(in srgb,#1D231C calc(72% + var(--a)*28%),#EFEBDD)}
+  .camadas a:hover .rotulo,.camadas a:focus-visible .rotulo{color:#1D231C;text-decoration:underline;text-underline-offset:3px}
+  .camadas a:hover .lamina,.camadas a:focus-visible .lamina{background:var(--ativa)}
+}
+/* Movimento reduzido: lista simples de traços, o atual destacado, sem 3D nem transição */
+@media (prefers-reduced-motion:reduce){
+  .js .camadas{perspective:none}
+  .camadas li,.lamina,.camadas .rotulo{transition:none !important}
+  .lamina,.camadas:hover .lamina,.camadas:focus-within .lamina{transform:none;top:9px;height:3px;width:calc(14px + var(--a)*18px);border:0;box-shadow:none;
+    background:currentColor;opacity:calc(.35 + .65*var(--a))}
+}
+
+/* ───────── Cena viva ───────── */
+/* O canvas é um só, fixo na janela, por cima da página e por baixo do logotipo e do contador */
+.tem-3d #cena{display:block;position:fixed;z-index:3;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.tem-3d .palco{height:100vh;height:100svh;overflow:hidden;touch-action:pan-y}
+.tem-3d .palco.livre{cursor:grab}
+.tem-3d .palco.arrastando{cursor:grabbing;user-select:none}
+.tem-3d .cap{position:static;display:block;min-height:0;padding:0}
+.tem-3d .estatica{display:none}
+.tem-3d .titulo{white-space:nowrap}
+/* Texto da abertura: numa camada fixa por cima do canvas (o abertura.js leva para lá a navegação, os blocos e o indicador) */
+.sobre-cena{position:fixed;z-index:4;inset:0;pointer-events:none;color:var(--tinta)}
+.sobre-cena .topo{pointer-events:auto}
+.tem-3d .bloco{position:absolute;z-index:4;left:var(--margem);bottom:100px;pointer-events:none}
+.tem-3d .bloco.ativo{pointer-events:auto;touch-action:pan-y}
+.tem-3d .bloco.dir{left:54%}
+.tem-3d .role{display:flex}
+.tem-3d .giro{display:inline-flex}
+.tem-3d .dica{display:block}
+
+/* Capítulo 4: três pontos e o nome do sistema na tela, ao lado do notebook */
+.tem-3d .indicador{display:flex;position:absolute;z-index:4;left:var(--margem);bottom:100px;align-items:center;gap:14px;
+  font-size:12px;line-height:14px;pointer-events:none}
+.pontos{display:flex;gap:7px}
+.pontos i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--tinta);transition:background .2s}
+.pontos i.ativo{background:var(--tinta)}
+
+/* Logotipo: com a cena viva, a plaqueta 3D é desenhada num canvas próprio em cima do cartão.
+   O cartão HTML fica invisível, mas continua sendo o link e o texto lido pelo leitor de tela. */
+.logo3d{position:absolute;pointer-events:none}
+.tem-3d .logotipo{background:none;box-shadow:none;color:transparent}
+.tem-3d .logotipo .mono{color:transparent;border-color:transparent}
+.tem-3d .logotipo:focus-visible{outline-color:var(--tinta)}
+
+/* "Abrir o hub": o HTML do portfólio some no começo do mergulho (no fim dele a página navega para a demonstração) */
+/* A camada de texto esmaece inteira: a opacidade dela multiplica a de cada bloco, que é o script que põe
+   (no protótipo a regra era por bloco, com !important, e os blocos dos outros capítulos apareciam um instante). */
+.mergulhando .sobre-cena,.mergulhando .logotipo,.mergulhando .camadas,.mergulhando .progresso{
+  opacity:var(--vis,1) !important;pointer-events:none !important}
+.mergulhando .topo,.mergulhando .bloco{pointer-events:none !important}
+
+/* ───────── Capa: enquanto a cena viva não fica pronta ─────────
+   O abertura.js põe .espera-3d e um <picture class="capa"> (foto do primeiro quadro da cena, fundo transparente) assim que
+   decide montar o 3D. A janela já fica como o primeiro capítulo da cena viva: palco de uma tela, só o primeiro texto. */
+.capa{position:fixed;z-index:3;inset:0;pointer-events:none;transition:opacity .3s}
+.capa.saindo{opacity:0}
+.capa img{display:block;width:100%;height:100%;object-fit:cover}
+.espera-3d .palco{height:100vh;height:100svh;overflow:hidden}
+.espera-3d .cap{position:static;display:block;min-height:0;padding:0}
+.espera-3d .estatica,.espera-3d .cap:not(:first-of-type) .fundo,.espera-3d .cap:not(:first-of-type) .bloco{display:none}
+.espera-3d .bloco{position:absolute;z-index:4;left:var(--margem);bottom:100px}
+.espera-3d .role{display:flex}
+@media (max-width:719px){.espera-3d .bloco{right:var(--margem);bottom:auto;top:58%}}
+
+/* Entrada do primeiro bloco, junto com a tampa abrindo */
+@keyframes entra{from{opacity:0;transform:translateY(24px)}}
+.tem-3d .bloco.primeiro{animation:entra .9s .35s backwards cubic-bezier(.2,.7,.2,1)}
+
+/* ───────── Celular: notebook em cima, texto embaixo ───────── */
+@media (max-width:719px){
+  .so-largo{display:none}
+  .logotipo{top:20px;height:52px;padding:0 14px 0 10px;gap:10px}
+  .topo{top:20px;height:52px}
+  .mono{font-size:30px;line-height:26px;border-bottom-width:3px}
+  .logotipo .nome b{font-size:17px;line-height:16px}
+  .logotipo .nome small{font-size:7px;letter-spacing:.18em}
+  .nav{font-size:12px;gap:16px}
+  .nav .acao{display:none}
+  /* PT | EN: o desenho é o mesmo; a área de toque de cada um tem 44 px e as duas não se encostam */
+  .lingua{word-spacing:6px}
+  .lingua a{position:relative}
+  .lingua a::after{content:"";position:absolute;top:-15px;bottom:-15px}
+  .lingua a:first-child::after{left:-21px;right:-5px}
+  .lingua a:last-child::after{left:-5px;right:-19px}
+  .rotulo{font-size:12px;margin-bottom:14px}
+  .sub{margin-top:16px}
+  .role{margin-top:22px;font-size:10px}
+  /* Áreas de toque de 44 px sem mudar o desenho: um pseudo-elemento transparente maior que o controle.
+     Os espaços entre pílulas, giro e ações são o mínimo para as áreas não se sobreporem. */
+  .pilulas{margin-top:16px;gap:13px 6px}
+  .pilula{position:relative;padding:9px 12px;font-size:10.5px}
+  .pilula::after{content:"";position:absolute;inset:-8px -1.5px}
+  .giro{position:relative;margin-top:20px;font-size:12px}
+  .giro::after{content:"";position:absolute;inset:-13px 0}
+  .dica{display:none !important}
+  .so-celular{display:block;margin-top:18px;font-size:12px;letter-spacing:.12em;font-weight:700}
+  .so-celular a{position:relative;display:inline-flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:2px solid var(--destaque)}
+  .so-celular a::after{content:"";position:absolute;inset:-13px -8px -12px}
+  .role{margin-top:16px}
+  .controles .acoes{margin-top:23px;gap:18px 30px;font-size:10.5px}
+  .controles .acoes a{position:relative}
+  .controles .acoes a::after{content:"";position:absolute;inset:-10px 0 -9px}
+  .sub{text-wrap:balance}   /* sem palavra sozinha na última linha quando a frase quebra */
+  /* Página parada (sem cena viva): os capítulos se empilham sem a faixa vazia de uma tela inteira */
+  html:not(.tem-3d):not(.espera-3d) .cap{min-height:0;padding-top:48px;padding-bottom:56px}
+  html:not(.tem-3d):not(.espera-3d) .cap:first-of-type{padding-top:110px}
+  .cap{grid-template-columns:minmax(0,1fr);align-content:center;padding-top:110px}
+  .estatica{order:-1}
+  .titulo{white-space:normal}
+  /* Barra de progresso: na borda de cima da janela, de lado a lado (embaixo ela passava por cima do texto da leitura) */
+  .js .progresso{left:0;right:0;top:0;bottom:auto;width:auto;height:3px;border-radius:0}
+  .tem-3d .bloco,.tem-3d .bloco.dir{left:var(--margem);right:var(--margem);bottom:auto;top:58%}
+  .tem-3d .bloco.ultimo{top:47%}
+  .lendo .logotipo{transform:translateY(-10px) scale(.7)}
+  .lendo.logo-fora .logotipo{transform:translateY(-170%) scale(.7)}
+  /* Camadas no celular: pilha horizontal compacta embaixo, com o nome da atual em cima; um toque abre a folha com todas */
+  .js .camadas{left:12px;top:auto;bottom:16px;width:auto;perspective:none;padding:6px 8px;border-radius:10px;font-size:9.5px;
+    background:#EFEBDD;box-shadow:0 0 0 1px rgba(29,35,28,.12);--base:rgba(29,35,28,.22);--ativa:#242E25;--fio:transparent;color:#1D231C;
+    min-width:calc(var(--rot,0px) + 16px);max-width:calc(100vw - 24px)}   /* --rot: largura do nome da atual (marcador.js) */
+  .js .camadas::before{content:"";position:absolute;z-index:-1;inset:-8px -6px}   /* área de toque */
+  /* Na leitura nada fixo fica em cima do texto: a pilha vira uma coluna de traços na margem direita (o nome de cada
+     seção aparece na folha, ao tocar) e a barra de progresso perde o fundo. A coluna fica a 10 px da borda, dentro
+     da margem do texto, e a área de toque avança 24 px para dentro: dá para tocar fora da zona do gesto de voltar. */
+  .lendo .camadas{left:auto;right:10px;bottom:auto;top:50%;transform:translateY(-50%);padding:6px 0;min-width:0;background:none;box-shadow:none;--base:rgba(29,35,28,.3)}
+  .lendo .camadas::before{inset:-12px -10px -12px -24px}
+  .marcador-claro.lendo .camadas{--base:rgba(230,224,204,.4);--ativa:#E6E0CC}
+  .lendo .camadas ol{flex-direction:column;align-items:flex-end;gap:3px;padding:0}
+  .lendo .camadas li{width:auto}
+  .lendo .camadas li.vao{margin:6px 0 0}
+  .lendo .camadas .lamina{width:calc(5px + var(--a)*5px);height:6px}
+  .lendo .camadas .rotulo{display:none}
+  .lendo .progresso{box-shadow:none;background:none}   /* só o traço fino, sem fundo: não esconde o texto que passa por baixo */
+  .marcador-claro.lendo .progresso{color:#E6E0CC}
+  .camadas ol{display:flex;align-items:flex-end;gap:3px;padding-top:15px}
+  .camadas li{position:static;height:auto;width:8px}   /* o nome da atual se posiciona pela pilha inteira, acima das barras */
+  .camadas li.vao{margin:0 0 0 6px}
+  .lamina{position:static;display:block;width:8px;height:calc(7px + var(--a)*9px);border-radius:2px;border:1px solid var(--fio);box-shadow:none;transform:none;opacity:calc(.45 + .55*var(--p))}
+  /* sem 3D no celular: assim o nome da atual se posiciona pela pilha inteira (acima das barras), e não pelo próprio link */
+  .camadas ol,.camadas li,.camadas a{transform-style:flat}
+  .camadas .rotulo{left:8px;top:5px;writing-mode:horizontal-tb;padding:0;background:none;box-shadow:none;max-width:calc(100vw - 40px);overflow:hidden;text-overflow:ellipsis}
+  /* Folha aberta: uma linha de 44 px por seção, marca e nome alinhados pelo meio. As cores são sempre as da folha
+     clara (html.js vence a regra das seções escuras). Em tela baixa a lista vai em duas colunas: nada fica cortado. */
+  html.js .camadas.aberta{left:12px;right:12px;top:auto;bottom:16px;transform:none;border-radius:10px;min-width:0;max-height:calc(100svh - 32px);overflow:auto;padding:12px 14px;
+    background:#EFEBDD;color:#1D231C;--base:rgba(29,35,28,.22);--ativa:#242E25;box-shadow:0 0 0 1px rgba(29,35,28,.12),0 20px 40px -20px rgba(18,20,16,.5)}
+  .camadas.aberta::before{display:none}
+  .camadas.aberta ol{display:block;padding:0}
+  .camadas.aberta li{width:auto;margin:0;border-top:1px solid rgba(29,35,28,.14);break-inside:avoid}
+  .camadas.aberta li:first-child{border-top-color:transparent}
+  .camadas.aberta li.vao{margin:0;border-top-color:rgba(29,35,28,.42)}
+  .camadas.aberta a{display:flex;align-items:center;gap:12px;min-height:44px}
+  .camadas.aberta .lamina{flex:none;width:14px;height:10px;opacity:1}
+  .camadas.aberta .rotulo{display:block;position:static;opacity:1;margin:0;max-width:none;overflow:visible;white-space:normal;font-size:12px;line-height:14px}
+  .tem-3d .indicador{bottom:auto;top:calc(58% - 34px);font-size:12px}
+}
+/* Celular baixo (a pílula da lateral ocupa o rodapé): o texto do primeiro capítulo se apoia acima dela, com "Abrir o hub"
+   inteiro, e a linha "Role para ver" sai. Abaixo de 700 px de altura o último capítulo faz o mesmo. */
+@media (max-width:719px) and (max-height:799px){
+  .tem-3d .role,.espera-3d .role{display:none}
+  .tem-3d .bloco.primeiro,.espera-3d .bloco{top:auto;bottom:75px}
+}
+@media (max-width:719px) and (max-height:699px){
+  .tem-3d .bloco.ultimo{top:auto;bottom:75px}
+}
+@media (max-width:719px) and (max-height:780px){
+  .camadas.aberta ol{columns:2;column-gap:18px}
+  .camadas.aberta li:first-child,.camadas.aberta li.vao{border-top-color:rgba(29,35,28,.14)}
+  .camadas.aberta a{gap:9px}
+  .camadas.aberta .rotulo{letter-spacing:.08em}
+}

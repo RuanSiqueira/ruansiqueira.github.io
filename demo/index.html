@@ -1,34 +1,48 @@
 <!doctype html>
-<html lang="pt-BR" data-visual="portfolio" data-publico>
+<html lang="pt-BR" data-visual="claro" data-publico>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProjectHub (demonstração)</title>
-<meta name="description" content="Réplica navegável do ProjectHub, portal interno projetado e construído por Ruan Siqueira: login, painel, administração e 17 sistemas. Todos os dados são fictícios.">
-<meta name="theme-color" content="#0c0e11">
+<meta name="description" content="Réplica navegável do ProjectHub, portal interno projetado e construído por Ruan Siqueira: painel, administração e os sistemas da empresa, navegáveis. Todos os dados são fictícios.">
+<meta name="theme-color" content="#eef2f7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%2338bdf8' stroke-width='8'/%3E%3Crect x='38' y='38' width='24' height='24' rx='3' transform='rotate(45 50 50)' fill='%23818cf8'/%3E%3C/svg%3E">
+<!-- Transição entre o portfólio e esta página. A regra fica aqui, antes de tudo, e não só no core.css: vinda de folha externa o
+     navegador às vezes revela a página antes de enxergá-la e desiste da transição com erro no console. -->
+<style>@view-transition { navigation: auto; }</style>
 <script>
-  /* Tema, alto contraste, idioma e modo login antes do primeiro desenho, para não piscar.
-     Temas: portfolio (Plaqueta, padrão), escuro (Rack), claro (Crachá). O alto contraste é uma opção à parte que vale sobre o tema. */
+  /* Tema, alto contraste, idioma e a entrada vinda do portfólio antes do primeiro desenho, para não piscar.
+     Temas: claro (Crachá, padrão) e escuro (Rack). O alto contraste é uma opção à parte que vale sobre o tema.
+     Sem perfil salvo o hub abre direto no painel, como Visitante; #/entrar é só o "Trocar perfil". */
   (function () {
-    var r = document.documentElement, v = null, c = null, sem = true;
+    var r = document.documentElement, v = null, c = null;
     try {
       v = localStorage.getItem('ph-demo-visual');
       c = localStorage.getItem('ph-demo-contraste');
       if (localStorage.getItem('plaqueta-lang') === 'en') r.lang = 'en';
-      sem = !localStorage.getItem('ph-demo-perfil');
     } catch (e) { v = null; }
     var mais = !!(window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches);
     var hc = c != null ? c === '1' : (v === 'contraste' || v === 'alto-contraste' || mais);
-    v = { rack: 'escuro', corporativo: 'escuro', cracha: 'claro', plaqueta: 'portfolio' }[v] || v;
-    if (!/^(escuro|claro|portfolio)$/.test(v || '')) v = 'portfolio';
+    v = { rack: 'escuro', corporativo: 'escuro', cracha: 'claro', plaqueta: 'claro', portfolio: 'claro' }[v] || v;
+    if (!/^(escuro|claro)$/.test(v || '')) v = 'claro';
     r.setAttribute('data-visual', hc ? 'contraste' : v);
-    if (/^#\/(entrar|tour)/.test(location.hash) || (sem && !/^#\/[^\/]/.test(location.hash))) r.classList.add('ph-modo-entrar');
+    if (/^#\/entrar/.test(location.hash)) r.classList.add('ph-modo-entrar');
+    /* mergulho: o portfólio grava a marca antes de navegar; aqui ela vira uma entrada curta em CSS (core.css) e é apagada */
+    try {
+      var ms = ['mergulho', 'plaqueta-mergulho'], veio = false;
+      for (var i = 0; i < ms.length; i++) { if (sessionStorage.getItem(ms[i])) veio = true; sessionStorage.removeItem(ms[i]); }
+      if (veio) r.classList.add('ph-mergulho');
+      /* a classe também corta a sobra lateral da entrada (core.css); terminou a animação, sai */
+      if (veio) r.addEventListener('animationend', function (e) { if (e.animationName === 'ph-mergulho') r.classList.remove('ph-mergulho'); });
+    } catch (e) { /* sem armazenamento: sem a entrada */ }
+    /* transição entre páginas (@view-transition): se o navegador desistir dela por outro motivo (aba em segundo plano, janela
+       que muda de tamanho), a promessa rejeitada não vira erro no console; a página abre do mesmo jeito */
+    ['pageswap', 'pagereveal'].forEach(function (n) { addEventListener(n, function (e) { var t = e.viewTransition; if (t) { t.ready.catch(function () {}); t.finished.catch(function () {}); if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {}); } }); });
   })();
 </script>
-<link rel="stylesheet" href="../assets/fonts/fonts.css?v=2026112601">
-<link rel="stylesheet" href="../assets/vendor/daisyui/daisyui.css?v=2026112601">
-<link rel="stylesheet" href="core.css?v=2026112601">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=2026112604">
+<link rel="stylesheet" href="../assets/vendor/daisyui/daisyui.css?v=2026112604">
+<link rel="stylesheet" href="core.css?v=2026112604">
 </head>
 <body>
 <button class="ph-pular dy-btn dy-btn-primary dy-btn-sm" type="button" data-i18n="pular">Pular para o conteúdo</button>
@@ -73,13 +87,13 @@
           <button type="button" class="dy-join-item dy-btn dy-btn-sm" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <a class="ph-btn dy-btn dy-btn-ghost ph-voltar" href="../index.html" aria-label="Voltar ao portfólio" data-i18n-attr="aria-label:voltarPortfolio"><span data-icone="voltar"></span><span class="ph-voltar-txt" data-i18n="voltarPortfolio">Voltar ao portfólio</span></a>
+        <button id="ph-selo-perfil" class="ph-selo-perfil" type="button" hidden></button>
         <div class="ph-suspenso">
           <button id="ph-usuario-btn" class="ph-btn dy-btn dy-btn-ghost dy-btn-circle ph-usuario-btn" type="button" aria-expanded="false" aria-controls="ph-usuario-painel" aria-label="Usuário"><span class="ph-av" id="ph-usuario-av" aria-hidden="true"></span></button>
           <div id="ph-usuario-painel" class="ph-painel ph-painel-usuario" role="dialog" aria-label="Usuário" data-i18n-attr="aria-label:configConta" hidden></div>
         </div>
       </div>
     </header>
-    <div id="ph-aviso-perfil" class="ph-aviso-perfil" hidden></div>
     <main class="ph-main" id="ph-main" tabindex="-1">
       <noscript><p class="ph-noscript">Esta demonstração precisa de JavaScript ligado. This demo needs JavaScript enabled.</p></noscript>
     </main>
@@ -107,7 +121,7 @@
 <div class="ph-toasts dy-toast dy-toast-end dy-toast-bottom" id="ph-toasts" role="region" aria-live="polite" aria-label="Avisos" data-i18n-attr="aria-label:avisos"></div>
 
 <!-- Os módulos (modulos/<id>.js) são baixados só quando a rota de cada um abre. -->
-<script defer src="core.js?v=2026112601" data-modulos="modulos/"></script>
+<script defer src="core.js?v=2026112604" data-modulos="modulos/"></script>
 <!-- Cloudflare Web Analytics: só no domínio publicado, sem cookies -->
 <script>if (/^(www\.)?ruansiqueira\.dev\.br$/.test(location.hostname)) { var cfw = document.createElement('script'); cfw.defer = true; cfw.src = 'https://static.cloudflareinsights.com/beacon.min.js'; cfw.setAttribute('data-cf-beacon', '{"token": "043481d9d6a74246a661ecbdbe68f943"}'); document.body.appendChild(cfw); }</script>
 <!-- Fim do Cloudflare Web Analytics -->

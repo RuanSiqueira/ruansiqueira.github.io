@@ -1,5 +1,5 @@
 /* ProjectHub de demonstração · núcleo 3.1.0: três temas com conceito sobre um único contrato de tokens e o kit com o daisyUI 5 (prefixo d-).
-   Temas (html[data-visual]): escuro = Rack de servidores (padrão), claro = Crachá de acesso, portfolio = Plaqueta. O alto contraste
+   Temas (html[data-visual]): claro = Crachá de acesso (padrão), escuro = Rack de servidores. O tema Plaqueta (portfolio) saiu das opções em 26/11/2026; as regras dele ficaram sem uso. O alto contraste
    (data-visual="contraste") é uma opção de acessibilidade em Configurações > Aparência que vale sobre qualquer tema.
    Todos expõem as mesmas variáveis --ph-* e as variáveis de cor do daisyUI (--color-*): os módulos usam tokens, nunca cor fixa fora do próprio bloco de réplica.
    Ordem: tokens, base, casca, telas do hub, moldura do sistema, kit, rastro do back-end, janela de ERP, ajustes por tema, movimento reduzido. */
@@ -419,16 +419,12 @@ body {
 .ph-av-robo { color: var(--ph-accent-light); background: color-mix(in srgb, var(--ph-accent) 12%, var(--ph-card)); border-color: var(--ph-neon-forte); }
 
 /* aviso de entrada automática como Visitante */
-.ph-aviso-perfil { padding: 12px clamp(16px, 3vw, 32px) 0; }
-.ph-aviso-perfil-caixa.dy-alert { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; font-size: 13px; }
-@media (max-width: 639.98px) { .ph-aviso-perfil-caixa.dy-alert { grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row; } .ph-aviso-perfil-caixa .ph-linha { grid-column: 1 / -1; } }
-
-.ph-main { flex: 1; min-width: 0; outline: none; }
-.ph-noscript { padding: 24px; color: var(--ph-text-muted); }
-.ph-veu-menu.dy-drawer-overlay { background: var(--ph-veu); }
-
-/* modo login: sem menu e sem cabeçalho */
-.ph-modo-entrar .ph-lado, .ph-modo-entrar .ph-topo, .ph-modo-entrar .ph-aviso-perfil { display: none !important; }
+/* selo do perfil no cabeçalho: diz quem navega e leva ao "Trocar perfil" (no celular, o mesmo caminho fica no menu do usuário) */
+.ph-selo-perfil { display: none; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ph-border); background: transparent; color: var(--ph-text-2); font: 600 12px/1 var(--ph-font); white-space: nowrap; cursor: pointer; }
+.ph-selo-perfil:hover { color: var(--ph-text); border-color: var(--ph-accent); }
+.ph-selo-perfil:focus-visible { outline: var(--ph-foco-largura) solid var(--ph-focus); outline-offset: 2px; }
+@media (min-width: 720px) { .ph-selo-perfil:not([hidden]) { display: inline-flex; } }
+.ph-modo-entrar .ph-lado, .ph-modo-entrar .ph-topo { display: none !important; }
 .ph-modo-entrar .ph-app.dy-drawer { grid-auto-columns: 0 auto; }
 
 /* ===================================================================== telas do hub */
@@ -704,6 +700,13 @@ body {
 .ph-senha-caixa .ph-input { padding-right: 42px; }
 .ph-ver-senha { position: absolute; right: 6px; top: 50%; translate: 0 -50%; }
 .dy-divider.ph-ou { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ph-text-dim); }
+/* trocar perfil (#/entrar): um cartão no centro, cada perfil é um botão */
+.ph-login-meio.ph-trocar { grid-template-columns: minmax(0, 34rem); justify-content: center; }
+.ph-perfil-botao.ph-opcao { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ph-perfil-botao:focus-visible { outline: var(--ph-foco-largura) solid var(--ph-focus); outline-offset: 2px; }
+.ph-perfil-botao[aria-current="true"] { border-color: var(--ph-accent); box-shadow: 0 0 0 1px var(--ph-accent); }
+.ph-perfil-atual { margin-left: 8px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--ph-accent-light); }
+.ph-trocar-voltar { align-self: flex-start; }
 .ph-perfis { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
 .ph-perfis-grade { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 400px) { .ph-perfis-grade { grid-template-columns: minmax(0, 1fr); } }
@@ -1532,3 +1535,61 @@ textarea.ph-input { min-height: 76px; resize: vertical; line-height: 1.45; }
 @keyframes ph-pop-entra { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .ph-pop-completo { animation: none; } }
 @media (max-width: 639.98px) { .ph-pop-completo { right: 16px; left: 16px; bottom: 16px; width: auto; } }
+
+/* ---------- entrada vinda do portfólio (mergulho) ----------
+   O <head> põe .ph-mergulho no <html> quando o portfólio deixou a marca; a casca assenta em 0,4 s. Sem preenchimento no fim,
+   para o transform não virar referência de elementos fixos. O @view-transition é reforço onde o navegador tem; a regra que
+   vale está no <head> do index.html (lida daqui, de folha externa, o Chrome às vezes só a enxerga depois de revelar a página
+   e aí desiste da transição); esta cópia fica para quem carregar o core.css sem aquele <head>.
+   A casca começa 2,5% maior que a janela. No celular essa sobra lateral alargava a janela de leiaute (390 virava 395), o
+   navegador via a janela mudar de tamanho no meio da transição e a abortava com erro no console. Por isso a raiz e o corpo cortam a
+   sobra enquanto a entrada toca; o <head> tira a classe quando a animação termina e a página volta ao normal. */
+@view-transition { navigation: auto; }
+@keyframes ph-mergulho { from { opacity: .35; transform: scale(1.025); } }
+@media (prefers-reduced-motion: no-preference) { .ph-mergulho .ph-app { animation: ph-mergulho .4s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 35vh; } html.ph-mergulho, .ph-mergulho body { overflow-x: clip; } }
+
+/* ===================================================================== celular: interface de aplicativo (26/11/2026)
+   Tudo aqui vale só abaixo de 1024 px (alvos de toque e faixa de abas) ou de 640 px (tabelas, moldura): o computador não muda. */
+/* faixa que rola de lado: a borda esmaece enquanto houver conteúdo escondido daquele lado (is-rola-esq / is-rola-dir, postas pelo core.js) */
+.is-rola-esq { --ph-rola-e: transparent; }
+.is-rola-dir { --ph-rola-d: transparent; }
+@media (max-width: 1023.98px) {
+  .ph-abas-lista.dy-tabs { -webkit-mask-image: linear-gradient(90deg, var(--ph-rola-e, #000), #000 36px, #000 calc(100% - 36px), var(--ph-rola-d, #000)); mask-image: linear-gradient(90deg, var(--ph-rola-e, #000), #000 36px, #000 calc(100% - 36px), var(--ph-rola-d, #000)); }
+  /* alvos de toque de 44 px no cabeçalho e no menu */
+  .ph-topo .dy-btn { min-width: 44px; min-height: 44px; }
+  .ph-topo .ph-marca-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  .ph-menu :where(a, summary) { min-height: 44px; }
+}
+@media (max-width: 639.98px) {
+  /* tabela do kit em cartões: cada linha um cartão, cada célula "rótulo: valor" (data-label vem do cabeçalho, pelo core.js) */
+  .ph-tabela-wrap.is-cartoes { max-height: none !important; overflow: visible; background: none; border: 0; border-radius: 0; }
+  .ph-tabela.is-cartoes, .ph-tabela.is-cartoes > tbody { display: block; width: 100%; }
+  .ph-tabela.is-cartoes > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ph-tabela.is-cartoes > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 12px 14px; background: var(--ph-card); border: 1px solid var(--ph-border); border-radius: var(--ph-raio-lg); }
+  .ph-tabela.is-cartoes > tbody > tr + tr { margin-top: 10px; }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td::before { content: attr(data-label); display: block; margin-bottom: 2px; font: 700 12px/1.35 var(--ph-font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ph-text-dim); }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td:is(:not([data-label]), [data-label=""], :has(.dy-btn))::before { content: none; }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td:is(:first-child, .is-quebra, [colspan], :has(.dy-btn)) { grid-column: 1 / -1; }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td:first-child { font-weight: 650; color: var(--ph-text); }
+  .ph-tabela-wrap.is-cartoes > .ph-tabela.is-cartoes > tbody > tr > td:empty { display: none; }
+  /* tabela que não pode virar cartão: rola de lado com a borda direita esmaecida e, quando é estreita, a primeira coluna fixa */
+  .ph-tabela-wrap:not(.is-cartoes) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), var(--ph-rola-d, #000)); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), var(--ph-rola-d, #000)); }
+  .ph-tabela-wrap.is-col-fixa:not(.is-cartoes) .ph-tabela :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--ph-card); box-shadow: 1px 0 0 var(--ph-border); }
+  .ph-tabela-wrap.is-col-fixa:not(.is-cartoes) .ph-tabela th:first-child { z-index: 2; background: var(--ph-surface); }
+  /* letra mínima de 12 px nos rótulos do kit */
+  .ph-tabela th, .ph-badge.dy-badge, .ph-status, .ph-sysbar-dep.ph-kicker { font-size: 12px; }
+  /* moldura compacta: sem os enfeites do tema (furo do cordão, chip dourado), para o primeiro dado do sistema caber na primeira tela */
+  :root[data-visual] .ph-sysbar { padding: 10px 14px 12px; gap: 6px 10px; }
+  :root[data-visual="escuro"] .ph-sysbar { padding-inline: 34px; }
+  :root[data-visual="claro"] .ph-sysbar::before, :root[data-visual] .ph-chip-ouro { display: none; }
+  .ph-sysbar-icone { width: 34px; height: 34px; }
+  .ph-sysbar-textos { flex-basis: calc(100% - 44px); }
+  .ph-sysbar-dep.ph-kicker { margin-bottom: 0; }
+  :root[data-visual] .ph-sysbar-titulo { font-size: 19px; line-height: 1.2; }
+  .ph-sysbar-estado { gap: 6px; }
+  .ph-status { padding: 3px 8px; letter-spacing: .04em; }
+  /* os botões da moldura continuam baixos, com a área de toque de 44 px */
+  .ph-sysbar-acoes .dy-btn { position: relative; }
+  .ph-sysbar-acoes .dy-btn::after { content: ""; position: absolute; inset: -6px 0; }
+}
