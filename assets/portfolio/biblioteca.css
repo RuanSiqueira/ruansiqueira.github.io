@@ -1,0 +1,89 @@
+/* AI Library Hub: a seção do segundo projeto, entre "Casos completos" e "Quem sou".
+   É outro produto, e isso se vê na divisa: o campo, o símbolo e a voz do título são os do site da biblioteca; a grade de
+   duas colunas, os rótulos, a linha serifada, os pontos com fio, a ação sublinhada e a moldura são os da página.
+   Aparência escolhida pelo dono em 30/11, classe biblioteca--escuro: tema Dark do site dela: fundo #0b0c0a, destaque lima #c8f060, título largo (112%) e minúsculo;
+   A classe "escuro" (do abertura.css) fica junto: a lateral e a barra de progresso viram creme sobre o campo.
+   A tela: no computador e no tablet, uma janela de navegador com o topo da página inicial dela (captura) e 18 miniaturas
+   reais em grade; no celular, um celular com o título dela (captura) e 3 miniaturas em coluna. Sem script ou com
+   movimento reduzido a tela já está montada; com movimento, o biblioteca.js espalha as miniaturas e as junta conforme a
+   rolagem. */
+.leitura .biblioteca{
+  --bib-fundo:#0b0c0a; --bib-tinta:#f1f3ec; --bib-acento:#c8f060; --bib-fio:rgba(241,243,236,.2);
+  --bib-tela:#0b0c0a; --bib-cartao:#151713; --bib-borda:#262a22;
+  --bib-largura:112%; --bib-peso:720; --bib-caixa:none; --bib-espaco:-.03em; --bib-medida:1;
+  --bib-faixa:clamp(72px,14vh,140px);   /* a passagem do areia de "Casos completos" para o campo da biblioteca */
+  --tinta:var(--bib-tinta);
+  position:relative;overflow:clip;display:grid;grid-template-columns:minmax(0,1fr);row-gap:44px;
+  padding-top:calc(var(--bib-faixa) + 48px);padding-bottom:96px;
+  color:var(--bib-tinta);background:linear-gradient(var(--areia),var(--bib-fundo) var(--bib-faixa))}
+/* "Quem sou" abre com uma passagem de cor: depois da biblioteca ela parte do campo dela, não do areia (sem corte seco) */
+.leitura .biblioteca--escuro + .quem{background:linear-gradient(#0b0c0a,var(--verde) 46vh)}
+
+/* ---------- Texto ---------- */
+.leitura .bib-rotulo{color:var(--bib-acento)}
+.leitura .bib-titulo{margin-top:18px;font-family:"Mona Sans",sans-serif;font-weight:var(--bib-peso);font-stretch:var(--bib-largura);
+  font-size:calc(clamp(34px,9.6vw,56px)/var(--bib-medida));line-height:1.02;letter-spacing:var(--bib-espaco);text-transform:var(--bib-caixa);text-wrap:balance}
+.leitura .bib-titulo .mascara{padding-bottom:.22em;margin-bottom:-.22em}   /* o "y" e o pé do símbolo descem da linha */
+/* o símbolo da biblioteca antes do nome, com as medidas da marca no site dela (.brand svg) */
+.leitura .bib-simbolo{display:inline-block;width:1.2em;height:1.0667em;margin-right:.36em;vertical-align:-.1684em;fill:var(--bib-acento)}
+.leitura .biblioteca .serifa{margin-top:20px;max-width:560px;text-wrap:balance}
+.leitura .bib-texto{max-width:620px;line-height:1.5}
+.leitura .bib-pontos{margin-top:28px;border-bottom:1px solid var(--bib-fio)}
+.leitura .bib-pontos div{display:grid;gap:5px;padding:14px 0;border-top:1px solid var(--bib-fio)}
+.leitura .bib-pontos dt{color:var(--bib-acento)}
+.leitura .bib-pontos dd{font-size:15px;line-height:1.45}
+.leitura .bib-acoes{margin-top:34px}
+.leitura .bib-acoes .acao{color:var(--bib-acento)}
+
+/* ---------- Tela ---------- */
+.leitura .bib-tela{margin:0;container-type:inline-size;perspective:1600px}
+/* Janela de navegador desenhada com 640 px e encolhida pelo zoom para caber na coluna (como a mini-tela das faixas) */
+.leitura .bib-navegador{--bib-esc:.5;position:relative;width:640px;zoom:var(--bib-esc);padding:0 10px 10px;border-radius:14px;background:#1B1D20;
+  box-shadow:0 30px 60px -30px rgba(18,20,16,.6),0 0 0 1px rgba(241,243,236,.1)}
+@supports (width:calc(1cqw*tan(atan2(1px,1px)))){.leitura .bib-navegador{--bib-esc:min(1,tan(atan2(100cqw,640px)))}}
+.leitura .bib-barra{display:flex;align-items:center;gap:7px;height:34px;padding:0 4px}
+.leitura .bib-barra i{width:10px;height:10px;border-radius:50%;background:#3A3D42}
+.leitura .bib-barra span{flex:0 1 300px;margin-left:16px;padding:0 12px;border-radius:99px;background:#0E0F11;color:#9aa191;font:500 12px/22px "Mona Sans",sans-serif;letter-spacing:.02em}
+.leitura .bib-janela{position:relative;padding-bottom:14px;border-radius:4px;background:var(--bib-tela)}
+/* o topo da página inicial dela: recorte de captura do site no ar; a altura sai do width/height de cada <img> */
+.leitura .bib-captura{display:block;width:100%;height:auto;border-radius:4px 4px 0 0;background:var(--bib-tela)}
+.leitura .bib-grade{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 14px 0;perspective:1400px;pointer-events:none}
+.leitura .bib-grade li{aspect-ratio:16/10;border-radius:5px;background:var(--bib-cartao);box-shadow:inset 0 0 0 1px var(--bib-borda)}
+.leitura .bib-grade img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+/* celular: só no celular; lá a janela de navegador sai */
+.leitura .bib-celular{display:none}
+/* idioma: cada tela tem a imagem em português e a em inglês; a do outro idioma não aparece nem é baixada */
+.leitura .bib-captura.bib-en{display:none}
+:root:lang(en) .leitura .bib-captura.bib-pt{display:none}
+:root:lang(en) .leitura .bib-captura.bib-en{display:block}
+
+/* ================= Celular ================= */
+@media (max-width:719px){
+  .leitura .biblioteca{row-gap:40px;padding-top:calc(var(--bib-faixa) + 40px)}
+  .leitura .bib-navegador{display:none}
+  .leitura .bib-celular{display:block;position:relative;width:220px;margin:0 auto;padding:9px;border-radius:34px;background:#1B1D20;
+    box-shadow:0 30px 60px -30px rgba(18,20,16,.6),0 0 0 1px rgba(241,243,236,.1)}
+  .leitura .bib-celular::before{content:"";position:absolute;z-index:1;left:50%;top:17px;width:54px;height:14px;margin-left:-27px;border-radius:99px;background:#0E0F11}
+  /* a faixa de cima da tela é a da câmera do celular (a pílula do ::before, de 8 a 22 px da tela): a captura começa
+     abaixo dela, sem texto por baixo da pílula */
+  .leitura .bib-celular .bib-janela{padding:22px 0 16px;border-radius:26px}
+  .leitura .bib-celular .bib-captura{border-radius:0}
+  .leitura .bib-celular .bib-grade{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 10px 0}
+  .leitura .bib-celular .bib-grade li{border-radius:8px}
+  .leitura .biblioteca--escuro + .quem{background:linear-gradient(#0b0c0a,var(--verde) 120px)}
+}
+@media (min-width:720px){
+  .leitura .bib-pontos div{grid-template-columns:212px minmax(0,1fr);gap:0 20px}
+  .leitura .bib-pontos dt{padding-top:3px}
+}
+
+/* ================= Tela larga: texto à esquerda, tela à direita ================= */
+@media (min-width:1180px){
+  .leitura .biblioteca{grid-template-columns:minmax(0,584px) minmax(0,640px);grid-template-rows:auto 1fr;grid-template-areas:"cab tela" "corpo tela";
+    justify-content:space-between;align-items:start;column-gap:56px;row-gap:0;padding-top:calc(var(--bib-faixa) + 72px);padding-bottom:120px}
+  .leitura .bib-cab{grid-area:cab}
+  .leitura .bib-tela{grid-area:tela;align-self:center}
+  .leitura .bib-corpo{grid-area:corpo;padding-top:28px}
+  .leitura .bib-titulo{margin-top:22px;font-size:calc(clamp(40px,3.7vw,54px)/var(--bib-medida))}
+  .leitura .biblioteca .serifa{margin-top:24px}
+}

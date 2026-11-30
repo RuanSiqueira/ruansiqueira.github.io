@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ruan Siqueira · Engenheiro de software</title>
-<meta name="description" content="Ruan Siqueira, engenheiro de software em Marau-RS. Projeto e construo sistemas com IA que já rodam em produção numa indústria, com demonstração navegável.">
+<meta name="description" content="Ruan Siqueira, engenheiro de software em Marau-RS. Projeto e construo o hub de sistemas com IA, em produção numa indústria, e uma biblioteca de interfaces.">
 <meta name="theme-color" content="#A9B592">
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://ruansiqueira.dev.br/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ruan Siqueira">
 <meta property="og:title" content="Ruan Siqueira · Engenheiro de software">
-<meta property="og:description" content="Ruan Siqueira, engenheiro de software em Marau-RS. Projeto e construo sistemas com IA que já rodam em produção numa indústria, com demonstração navegável.">
+<meta property="og:description" content="Projeto e construo o hub de sistemas com IA, em produção numa indústria, e o AI Library Hub, uma biblioteca de interfaces e prompts.">
 <meta property="og:url" content="https://ruansiqueira.dev.br/">
 <meta property="og:image" content="https://ruansiqueira.dev.br/assets/social/capa-1200x630.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -39,6 +39,7 @@ if(l==='en')document.documentElement.lang='en'}catch(e){}
 <link rel="stylesheet" href="assets/portfolio/fontes.css">
 <link rel="stylesheet" href="assets/portfolio/abertura.css">
 <link rel="stylesheet" href="assets/portfolio/leitura.css">
+<link rel="stylesheet" href="assets/portfolio/biblioteca.css">
 <style>
 /* Fichas e seções vindas da página anterior, dentro da leitura nova: só o necessário para ler bem. */
 .skip{position:absolute;left:16px;top:0;z-index:100;transform:translateY(-130%);padding:10px 14px;background:#242E25;color:#E6E0CC;font:700 14px/1.2 "Mona Sans",sans-serif}
@@ -72,6 +73,8 @@ main:focus{outline:none}
 .leitura .lista-d>details>summary::-webkit-details-marker{display:none}
 .leitura .lista-d>details>summary::after{content:"+";position:absolute;right:6px;top:16px;font:700 26px/1 "Mona Sans",sans-serif}
 .leitura .lista-d>details[open]>summary::after{transform:rotate(45deg)}
+/* Celular: o "+" fora da faixa de toque da lateral */
+@media (max-width:719px){.leitura .lista-d>details>summary{padding-right:72px}.leitura .lista-d>details>summary::after{right:30px}}
 .leitura .lista-d summary h3{font-size:clamp(24px,3vw,34px);line-height:1}
 .leitura .lista-d summary .frase{max-width:720px;font-size:15px}
 .leitura .lista-d>details>.ficha-body,.leitura .lista-d>details>.ex{padding:10px 0 44px}
@@ -146,6 +149,7 @@ main:focus{outline:none}
 } }
 </script>
 <script type="module" src="assets/portfolio/abertura.js"></script>
+<script type="module" src="assets/portfolio/biblioteca.js"></script>
 </head>
 <body>
 <a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
@@ -189,7 +193,7 @@ main:focus{outline:none}
     <div class="bloco">
       <p class="rotulo caixa">01 / Engenharia de software</p>
       <h1 class="titulo">Sistemas<br>com IA.</h1>
-      <p class="sub">Projeto e construo.<br>Eles já rodam em produção numa indústria.</p>
+      <p class="sub">Projeto e construo o hub,<br>em produção numa indústria,<br>e uma biblioteca de interfaces.</p>
       <!-- Só no celular: lá a navegação do topo não tem espaço para "Abrir o hub" -->
       <p class="so-celular caixa"><a href="demo/index.html" data-acao="abrir-hub"><span>Abrir o hub</span> <svg width="11" height="11" viewBox="0 0 13 13" aria-hidden="true"><path d="M2 11 11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></p>
       <p class="role caixa"><span>Role para ver uma nota passar</span>
@@ -1324,6 +1328,67 @@ main:focus{outline:none}
   </div>
 </section>
 
+<!-- AI Library Hub: início -->
+<section class="biblioteca biblioteca--escuro escuro" id="ailibraryhub" data-nome="AI Library Hub" aria-labelledby="t-bib">
+  <div class="bib-cab">
+    <p class="caixa bib-rotulo" data-i18n="bib_k">Produto próprio</p>
+    <h2 class="bib-titulo" id="t-bib"><span class="mascara"><span><svg class="bib-simbolo" viewBox="0 0 54 48" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M41 7.06A24 24 0 1 0 41 40.94V47.5H54V0.5H41ZM20.5 11H25.5A1 1 0 0 1 26.5 12V36A1 1 0 0 1 25.5 37H20.5A1 1 0 0 1 19.5 36V12A1 1 0 0 1 20.5 11Z"/></svg><span data-i18n="bib_h">AI Library Hub.</span></span></span></h2>
+    <p class="serifa" data-i18n="bib_s">Uma biblioteca de interfaces para quem programa e para quem cria com IA.</p>
+  </div>
+  <!-- Tela: navegador no computador e no tablet, celular no celular. O topo de cada uma é um recorte de captura do site
+       no ar (30/11/2026, tema Dark); as miniaturas são as do catálogo. -->
+  <figure class="bib-tela">
+    <div class="bib-navegador">
+      <div class="bib-barra" aria-hidden="true"><i></i><i></i><i></i><span>ailibraryhub.com</span></div>
+      <div class="bib-janela">
+        <img class="bib-captura bib-pt" src="assets/portfolio/biblioteca/tela.webp" width="1240" height="319" loading="lazy" decoding="async" alt="AI Library Hub no computador: o topo da página inicial, com o título Interfaces prontas para publicar ou pedir à IA, e miniaturas do catálogo em grade." data-i18n-attr="alt:bib_alt_tela">
+        <img class="bib-captura bib-en" src="assets/portfolio/biblioteca/tela_en.webp" width="1240" height="319" loading="lazy" decoding="async" alt="AI Library Hub no computador: o topo da página inicial, com o título Interfaces prontas para publicar ou pedir à IA, e miniaturas do catálogo em grade." data-i18n-attr="alt:bib_alt_tela">
+        <ul class="bib-grade" aria-hidden="true">
+          <li><img src="assets/portfolio/biblioteca/m-chaptered-product-page.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-hero-gradient-mesh.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-hero-kinetic-type.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-hero-image-tube.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-text-variable-wave.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-cursor-trail-ribbon.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-text-scramble.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-preloader-vinyl.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-data-globe.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-orbit-rings.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-extruded-word.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-card-holographic.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-card-tilt-parallax.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-mockup-phone.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-button-spark-burst.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-aurora-shader.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-conversion-funnels.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/m-ai-assistant-chat.webp" width="240" height="150" loading="lazy" decoding="async" alt=""></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bib-celular">
+      <div class="bib-janela">
+        <img class="bib-captura bib-pt" src="assets/portfolio/biblioteca/cel.webp" width="640" height="386" loading="lazy" decoding="async" alt="AI Library Hub no celular: o título Interfaces prontas para publicar ou pedir à IA e miniaturas do catálogo em uma coluna." data-i18n-attr="alt:bib_alt_cel">
+        <img class="bib-captura bib-en" src="assets/portfolio/biblioteca/cel_en.webp" width="640" height="323" loading="lazy" decoding="async" alt="AI Library Hub no celular: o título Interfaces prontas para publicar ou pedir à IA e miniaturas do catálogo em uma coluna." data-i18n-attr="alt:bib_alt_cel">
+        <ul class="bib-grade" aria-hidden="true">
+          <li><img src="assets/portfolio/biblioteca/g-chaptered-product-page.webp" width="480" height="300" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/g-hero-kinetic-type.webp" width="480" height="300" loading="lazy" decoding="async" alt=""></li>
+          <li><img src="assets/portfolio/biblioteca/g-text-variable-wave.webp" width="480" height="300" loading="lazy" decoding="async" alt=""></li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+  <div class="bib-corpo">
+    <p class="bib-texto" data-i18n="bib_p">É um projeto separado do hub, aberto ao público em ailibraryhub.com. Projetei e construí a biblioteca, com páginas, seções, componentes, animações, fundos, elementos 3D e telas de sistema. O mesmo item serve a quem lê o código e a quem cola o prompt na IA.</p>
+    <dl class="bib-pontos">
+      <div><dt class="caixa" data-i18n="bib_i1_t">Demonstração ao vivo</dt><dd data-i18n="bib_i1_p">Cada item abre funcionando, em tamanho de computador, tablet ou celular.</dd></div>
+      <div><dt class="caixa" data-i18n="bib_i2_t">Código e prompt</dt><dd data-i18n="bib_i2_p">O código completo e um prompt pronto para colar na sua ferramenta de IA.</dd></div>
+      <div><dt class="caixa" data-i18n="bib_i3_t">Dois idiomas</dt><dd data-i18n="bib_i3_p">Inglês e português: o site abre no idioma do navegador, e as demonstrações acompanham.</dd></div>
+    </dl>
+    <p class="bib-acoes"><a class="acao" href="https://ailibraryhub.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar ailibraryhub.com, abre em nova aba" data-i18n-attr="aria-label:bib_cta_aria"><span data-i18n="bib_cta">Visitar ailibraryhub.com</span> <span aria-hidden="true">↗</span></a></p>
+  </div>
+</section>
+<!-- AI Library Hub: fim -->
+
 <!-- Quem sou -->
 <section class="quem" id="quem" data-nome="Quem sou" aria-labelledby="t-quem">
   <div class="cima">
@@ -1341,7 +1406,7 @@ main:focus{outline:none}
     <li><span class="peso" aria-hidden="true">01</span><b class="caixa">Infraestrutura</b><p>Comecei cuidando de rede e de servidores.</p></li>
     <li><span class="peso" aria-hidden="true">02</span><b class="caixa">Controladoria</b><p>Aprendi como a empresa mede orçamento e resultado.</p></li>
     <li><span class="peso" aria-hidden="true">03</span><b class="caixa">Engenharia de Software</b><p>Estudei e passei a escrever os sistemas que as áreas pediam.</p></li>
-    <li><span class="peso" aria-hidden="true">04</span><b class="caixa">Sistemas com IA</b><p>Hoje projeto e construo o hub e os sistemas que vivem nele.</p></li>
+    <li><span class="peso" aria-hidden="true">04</span><b class="caixa">Sistemas com IA</b><p>Hoje sou engenheiro de software, com diversos projetos em funcionamento.</p></li>
   </ol></div>
 </section>
 

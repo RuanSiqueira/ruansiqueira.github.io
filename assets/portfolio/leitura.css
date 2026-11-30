@@ -5,10 +5,9 @@
    O leitura.js liga duas classes no <html>:
      .anima         movimento permitido: fundo contínuo, vitrine presa, mini-tela montada em camadas
      .trilho-preso  "Todos os sistemas" vira faixa horizontal presa (só tela larga) */
-.leitura{--esc:.55;position:relative;overflow-x:clip;color:var(--tinta);font:500 16px/1.45 "Mona Sans",ui-sans-serif,system-ui,sans-serif}
-/* Fator que encolhe a mini-tela (desenhada com 640 px) para caber na coluna do celular */
-@supports (width:calc(1px*tan(atan2(1px,1px)))){.leitura{--esc:min(1,tan(atan2(100vw - 40px,640px)))}}
-@media (min-width:1180px){.leitura{--margem:max(72px,calc(50vw - 648px));--esc:1}}
+.leitura{position:relative;overflow-x:clip;color:var(--tinta);font:500 16px/1.45 "Mona Sans",ui-sans-serif,system-ui,sans-serif}
+/* margem pela largura da página (50%), não da janela: com a barra de rolagem o vão das faixas encolhia */
+@media (min-width:1180px){.leitura{--margem:max(72px,calc(50% - 648px))}}
 .leitura summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .leitura :where(h2,h3,p,dl,dd,ol,ul){margin:0;padding:0}
 .leitura :where(ul,ol){list-style:none}
@@ -47,14 +46,31 @@
 .leitura .caso{margin-top:20px;padding-top:24px;border-top:2px solid currentColor}
 .leitura .caso p+p{margin-top:16px}
 
-/* Palco: disco de cor, número gigante atrás e a mini-tela na frente */
-.leitura .vitrine{position:relative;padding-top:min(33vw,210px)}
+/* Palco: disco, número atrás e mini-tela na frente; enfeite, sem clique. A faixa corta o que passa das bordas de cima e de baixo (peças da mini-tela). */
+.leitura .faixa{overflow:visible clip}
+.leitura .vitrine{position:relative;padding-top:min(33vw,210px);pointer-events:none}
 .leitura .disco{position:absolute;z-index:0;width:min(64vw,420px);aspect-ratio:1;border-radius:50%;background:var(--disco);right:-20vw;top:7vw}
 .leitura .inv .disco{right:auto;left:-20vw}
 .leitura .num{position:absolute;z-index:0;left:-.03em;top:0;font-size:min(50vw,330px);line-height:.78;color:var(--num);pointer-events:none;user-select:none}
 .leitura .inv .num{left:auto;right:-.03em}
-/* A moldura guarda a perspectiva; a mini-tela é sempre desenhada com 640 px e encolhida pelo zoom */
-.leitura .moldura{position:relative;z-index:1;width:640px;zoom:var(--esc);perspective:1500px}
+/* A moldura guarda a perspectiva; a mini-tela tem 640 px e o zoom (--esc = largura da vitrine / 640) a cabe na coluna */
+.leitura .moldura{--esc:.55;position:relative;z-index:1;width:640px;zoom:var(--esc);perspective:1500px}
+@media (min-width:1180px){.leitura .moldura{--esc:1}}
+@supports (width:calc(1px*tan(atan2(1cqw,1px)))){
+  .leitura .vitrine{container-type:inline-size}
+  .leitura .moldura{--esc:min(1,tan(atan2(100cqw,640px)))}
+}
+/* Texto da faixa acima da vitrine (as peças da mini-tela vêm para a frente na entrada e na saída). Na tela larga a
+   vitrine é recortada do lado do texto (nada dela passa do vão entre as colunas) e o texto fica no fluxo, sem camada
+   própria: guarda a suavização de borda. Com objeto 3D à vista (cena-na-leitura, abertura.js), o texto sobe também
+   acima do canvas da cena (z-index 3). */
+.leitura .faixa>div:not(.vitrine){position:relative;z-index:1}
+@media (min-width:1180px){
+  .leitura .faixa>div:not(.vitrine){position:static;z-index:auto}   /* (z-index vale em item de grade mesmo sem position) */
+  .anima .leitura .faixa .vitrine{clip-path:inset(-100vh -100vw -100vh -60px)}
+  .anima .leitura .faixa.inv .vitrine{clip-path:inset(-100vh -16px -100vh -100vw)}
+}
+.cena-na-leitura .leitura :is(.faixa>div:not(.vitrine),.chamada>*){position:relative;z-index:4}
 
 /* ---------- Todos os sistemas (forma parada: grade que quebra linha) ---------- */
 .leitura .todos{--f:var(--areia);position:relative;overflow:hidden;padding-top:96px;padding-bottom:96px}
@@ -101,7 +117,9 @@
   .leitura .serifa{font-size:24px}
   .leitura .chamada{padding-top:140px;display:flex;justify-content:space-between;align-items:flex-end}
   .leitura .chamada .serifa{width:520px;margin:0;padding-bottom:10px}
-  .leitura .faixa{padding-top:128px;padding-bottom:128px;grid-template-columns:minmax(0,584px) 640px;justify-content:space-between;align-items:start;gap:0}
+  /* colunas que não se sobrepõem: texto até 584 e vitrine até 640, vão de 72 (o número entra 58); invertida: 640 e 640, vão de 16 */
+  .leitura .faixa{padding-top:128px;padding-bottom:128px;grid-template-columns:minmax(0,584px) minmax(0,640px);justify-content:space-between;align-items:start;gap:0 72px}
+  .leitura .faixa.inv{grid-template-columns:minmax(0,640px) minmax(0,640px);column-gap:16px}
   .leitura .faixa .vitrine{order:0}
   .leitura .faixa.inv .vitrine{order:-1}
   .leitura .faixa h3{margin-top:24px}
@@ -114,7 +132,7 @@
   .leitura .caso{margin-top:28px;padding-top:28px}
   .leitura .vitrine{--topo:clamp(120px,25vh,226px);padding-top:var(--topo)}
   .leitura .num{font-size:calc(var(--topo)*1.62);left:-58px}
-  .leitura .inv .num{right:-58px}
+  .leitura .inv .num{right:-2px}
   .leitura .disco{width:420px;right:-110px;top:calc(var(--topo) - 110px)}
   .leitura .inv .disco{left:-110px}
   .leitura .todos{padding-top:140px;padding-bottom:140px}
@@ -161,6 +179,9 @@
 .trilho-preso .leitura .grupo li{padding:clamp(7px,1.5vh,14px) 0}
 .trilho-preso .leitura .grupo b{font-weight:900;font-size:clamp(25px,4.3vh,40px);line-height:1}
 .trilho-preso .leitura .grupo span{margin-top:5px}
+/* abaixo de 900 px de altura os respiros encolhem: a coluna Comercial cabe inteira (a 900 e acima, como antes) */
+.trilho-preso .leitura .trilho{padding-top:clamp(64px,min(17vh,31.8vh - 133px),160px)}
+.trilho-preso .leitura .grupo li{padding:clamp(7px,min(1.5vh,2.32vh - 7.4px),14px) 0}
 
 /* ───────── Ajustes da integração ───────── */
 /* Mini-tela: a imagem real do sistema (tex/tela_N.png). Com movimento, o leitura.js corta a imagem nas peças
@@ -183,8 +204,9 @@
 .leitura .objeto.pousado canvas{visibility:visible}
 .leitura .inv .objeto{right:auto;left:4px}
 @media (min-width:1180px){
-  .leitura .objeto{width:190px;height:190px;right:auto;left:356px;top:calc(var(--topo) - 196px)}
-  .leitura .inv .objeto{left:auto;right:356px}
+  /* em % da vitrine (com 640: 190 de lado, a 356 ou 38 da esquerda) */
+  .leitura .objeto{width:29.6875%;height:auto;aspect-ratio:1;right:auto;left:55.625%;top:auto;bottom:calc(100% - var(--topo) + 6px)}
+  .leitura .inv .objeto{left:5.9375%}
 }
 /* O rodapé deixa espaço para o contador fixo não cobrir a última linha */
 .leitura footer{padding-bottom:104px}
@@ -212,5 +234,7 @@
    em degradê que havia aqui, sem o custo dela (máscara num bloco de tela cheia preso era redesenhada a cada quadro). */
 .trilho-preso .leitura .todos::after{content:"";position:absolute;z-index:2;left:0;top:0;bottom:0;width:96px;pointer-events:none;
   background:linear-gradient(90deg,var(--fundo,var(--f)) 64px,transparent 96px)}
-/* Fundo contínuo: a cor da página troca de uma vez quando a divisa de duas seções cruza o meio da tela (leitura.js).
-   Sem transição: trocar a cor do fundo redesenha a tela inteira, e uma transição fazia isso a cada quadro por 0,35 s. */
+/* Fundo contínuo (leitura.js): cor da raiz embaixo e, na passagem, a da seção que entra no véu, que só muda de opacidade */
+.veu{display:none}
+.anima body{background:transparent}
+.anima .veu{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:opacity}

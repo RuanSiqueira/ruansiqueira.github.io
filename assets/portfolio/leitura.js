@@ -69,11 +69,14 @@ export function iniciarLeitura() {
   const limpa = alvos => gsap.set(alvos, { clearProps: 'all' });
   const soDurante = (alvos, limpar = true) => { const liga = v => () => alvos.forEach(a => { a.style.willChange = v; }); return { onStart: liga('transform'), onComplete: limpar ? () => limpa(alvos) : liga(''), onReverseComplete: liga('') }; };
 
-  // Fundo contínuo: as seções claras ficam transparentes e a cor é a do fundo da página, a da seção que já passou do
-  // meio da tela. Simplificado em 27/11: a cor era misturada em JS a cada quadro, lendo a posição de cada seção e
-  // repintando a página inteira enquanto a divisa atravessava a tela. Agora a cor troca de uma vez, quando a divisa
-  // cruza o meio da tela, com as posições guardadas: nenhuma leitura de layout e nenhuma repintura por quadro.
-  let inicios = [], corAtual = '';
+  // Fundo contínuo: a cor vai da seção anterior para a próxima enquanto a divisa sobe de 80% a 20% da tela. A de baixo é
+  // a da raiz; a que entra vem num véu fixo atrás do conteúdo, que só muda de opacidade. Posições guardadas: nenhuma
+  // leitura de layout nem repintura por quadro.
+  const veu = document.createElement('div');
+  veu.className = 'veu'; veu.setAttribute('aria-hidden', 'true');
+  document.body.prepend(veu);
+  const iTodos = claras.indexOf(todos);
+  let inicios = [], corAtual = '', veuCor = '', veuOp = '', fundoTodos = '';
   function medirInicios() {
     const y = window.scrollY;
     inicios = claras.map(s => { const c = s.parentElement.classList.contains('pin-spacer') ? s.parentElement : s; return c.getBoundingClientRect().top + y; });
@@ -84,11 +87,21 @@ export function iniciarLeitura() {
     if (!animando || (!forcar && y === ultimoY && vh === ultimoH)) return;
     ultimoY = y; ultimoH = vh;
     if (!inicios.length) medirInicios();
-    let k = 0;
-    while (k + 1 < claras.length && inicios[k + 1] <= y + vh * 0.5) k++;
-    if (cores[k] === corAtual) return;
-    document.body.style.backgroundColor = corAtual = cores[k];
-    todos?.style.setProperty('--fundo', corAtual);   // a faixa da margem de "Todos os sistemas" tem a cor do fundo
+    let base = 0, entra = -1, t = 0;
+    for (let k = 1; k < claras.length; k++) {
+      const tk = (vh * 0.8 - (inicios[k] - y)) / (vh * 0.6);
+      if (tk <= 0) break;
+      if (tk >= 1) { base = k; continue; }
+      entra = k; t = tk; break;
+    }
+    if (cores[base] !== corAtual) document.documentElement.style.backgroundColor = corAtual = cores[base];
+    const mistura = entra >= 0 && cores[entra] !== cores[base];
+    const cor = mistura ? cores[entra] : '', op = mistura ? t.toFixed(3) : '';
+    if (cor !== veuCor) { veu.style.display = cor ? 'block' : ''; veu.style.backgroundColor = veuCor = cor; }
+    if (op !== veuOp) veu.style.opacity = veuOp = op;
+    // a faixa da margem de "Todos os sistemas" tem a cor do fundo dali
+    const f = mistura && (entra === iTodos || base === iTodos) ? gsap.utils.interpolate(cores[base], cores[entra], t) : corAtual;
+    if (f !== fundoTodos) todos?.style.setProperty('--fundo', fundoTodos = f);
   }
   addEventListener('scroll', () => quadro(false), { passive: true });
   addEventListener('resize', () => { alturaJanela = window.innerHeight; quadro(true); }, { passive: true });
@@ -126,7 +139,8 @@ export function iniciarLeitura() {
     if (!move) {
       animando = false;
       raiz.classList.remove('anima', 'trilho-preso');
-      document.body.style.backgroundColor = corAtual = '';
+      raiz.style.backgroundColor = corAtual = veuCor = veuOp = fundoTodos = '';
+      veu.style.display = veu.style.opacity = veu.style.backgroundColor = '';
       todos?.style.removeProperty('--fundo');
       return;
     }

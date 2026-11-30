@@ -399,9 +399,8 @@ async function montarCena(canvas, gl) {
     get porPx() { return 2 * MEIA_ALTURA / alturaQuadro; },   // unidades de cena por pixel da janela, no plano z = 0
     get meiaLargura() { return meiaLargura; },
     // Ajusta o quadro. Sem argumentos, usa o tamanho do canvas na página.
-    // Densidade: até 1,5 pixel por ponto em qualquer tela (em tela de densidade 2 eram 4 pixels por ponto; agora 2,25).
-    // "teto" vira 1 no modo leve (ver o laço de medida na rolagem).
-    teto: 1.5,
+    // Densidade: até 2 pixels por ponto; "teto" vira 1 no modo leve (ver o laço de medida na rolagem).
+    teto: 2,
     tamanho(w = canvas.clientWidth, h = canvas.clientHeight, densidade = Math.min(devicePixelRatio, this.teto)) {
       render.setPixelRatio(densidade);
       render.setSize(w, h, false);
@@ -581,10 +580,10 @@ function texturaSombra(THREE) {
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Só para teste: "?sem3d" força o caminho sem WebGL; "?semencaixe" desliga o encaixe (o da abertura, por capítulo, e o da leitura).
 // Com movimento reduzido a página é a estática (imagens das telas) e o three.js nem é baixado.
-// Modo leve (ver rolagemGuiada): começa ligado em máquina modesta (até 4 núcleos ou até 4 GB) ou com "?leve";
-// "?leve=0" nunca liga (para medir a cena inteira numa máquina lenta).
+// Modo leve (ver rolagemGuiada): começa ligado só com "?leve" (teste); "?leve=0" nunca liga. Pela contagem de núcleos
+// ou de memória, não: celular bom informa 4 e a cena nascia borrada.
 const PEDIDO_LEVE = new URLSearchParams(location.search).get('leve');
-const LEVE_DE_SAIDA = PEDIDO_LEVE !== '0' && (PEDIDO_LEVE !== null || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
+const LEVE_DE_SAIDA = PEDIDO_LEVE !== null && PEDIDO_LEVE !== '0';
 // O contexto WebGL nasce aqui, já no canvas da cena e com os atributos dela: o teste "tem WebGL?" não cria um segundo
 // contexto (eram dois: um de teste, jogado fora, e o da cena). Alta performance: em notebook com duas placas, a dedicada.
 // Antisserrilhado: o atributo é do contexto e não muda depois; no modo leve desde o começo, a cena nasce sem ele.
@@ -733,10 +732,10 @@ async function rolagemGuiada(cena) {
   let pausado = false;         // durante o mergulho no hub, a rolagem não redesenha a cena
   let rolou = false;           // antes da primeira rolagem só se baixa o que o capítulo 1 mostra
   let preparado = false, relogioPreparo = 0;   // preparo numa hora parada (jogos de peças, objetos dos sistemas): ver preparar()
-  let fotosProntas = false, relogioFotos = 0, larguraDasFotos = 0;  // fotos dos objetos pousados: ver fotografarObjetos()
+  let fotosProntas = false, relogioFotos = 0, larguraDasFotos = 0, alturaDasFotos = 0;  // fotos dos objetos pousados: ver fotografarObjetos()
   // Modo leve: densidade 1 e nada 3D na leitura (os objetos dos sistemas aparecem só como foto, sem o voo a partir do
-  // notebook; sem objeto 3D à vista, o mapa de sombra não é refeito). Começa ligado em máquina modesta (LEVE_DE_SAIDA,
-  // e aí também sem antisserrilhado) e liga sem recarregar se a abertura não acompanhar a rolagem (laço de medida).
+  // notebook; sem objeto 3D à vista, o mapa de sombra não é refeito). Começa ligado só com "?leve" (LEVE_DE_SAIDA, e aí
+  // também sem antisserrilhado) e liga sem recarregar se a abertura não acompanhar a rolagem (laço de medida).
   let leve = LEVE_DE_SAIDA;
   if (leve) cena.teto = 1;
   cena.modoLeve = () => leve;   // o medidor (?fps) mostra
@@ -814,9 +813,8 @@ async function rolagemGuiada(cena) {
     // Fundo ainda transparente, ou já coberto pelo seguinte inteiro, sai da pintura (visibility): no máximo dois
     // fundos de tela cheia na composição (eram até cinco, empilhados). Bloco invisível não muda de posição.
     caps.forEach((c, j) => {
-      // d > 0: este capítulo está saindo (some nos primeiros 20% da passagem); d < 0: está entrando (só aparece nos
-      // últimos 25%). No meio, só o notebook e as letras fazem o percurso: nenhum texto pela metade.
-      const d = tc - j, visivel = limita(1 - (d > 0 ? d / .2 : -d / .25)), fundo = suave(limita(d + 1));
+      // o texto sai nos primeiros 30% da passagem e entra nos últimos 30%
+      const d = tc - j, visivel = limita(1 - Math.abs(d) / .3), fundo = suave(limita(d + 1));
       escreve(c.fundo, 'opacity', fundo.toFixed(4));
       escreve(c.fundo, 'visibility', fundo <= 0 || (j < N - 1 && d >= 1) ? 'hidden' : '');
       escreve(c.bloco, 'opacity', visivel.toFixed(4));
@@ -898,11 +896,10 @@ async function rolagemGuiada(cena) {
 
   cena.aoChegarTela = () => aplicar();   // textura pedida chegou: redesenha
 
-  // Máquina que não acompanha: rolando a abertura, se a média de 40 quadros seguidos passar de 1,25 vez o intervalo da
-  // tela (uns 21 ms numa tela de 60 Hz; em tela mais rápida, nunca menos de 17,5 ms), liga o modo leve sem recarregar:
-  // densidade 1 e os objetos da leitura só como foto. Só liga, nunca desliga na mesma visita. Não vale no celular (lá
-  // os objetos já são só foto) nem com "?leve=0". O antisserrilhado é do contexto: fica como nasceu.
-  let somaQuadros = 0, nQuadros = 0, quadroAntes = 0, menorQuadro = 1e9;
+  // Máquina que não acompanha de verdade: rolando a abertura, se a média de 40 quadros passar do dobro do intervalo da
+  // tela (uns 33 ms a 60 Hz) em duas medidas seguidas, liga o modo leve sem recarregar: densidade 1 e os objetos da
+  // leitura só como foto. Só liga. Não vale no celular nem com "?leve=0". (Com 1,25 vez ligava num notebook comum.)
+  let somaQuadros = 0, nQuadros = 0, quadroAntes = 0, menorQuadro = 1e9, medidasRuins = 0;
   gsap.ticker.add(() => {
     const agora = performance.now(), dt = agora - quadroAntes;
     quadroAntes = agora;
@@ -912,7 +909,8 @@ async function rolagemGuiada(cena) {
     if (++nQuadros < 40) return;
     const media = somaQuadros / nQuadros;
     somaQuadros = nQuadros = 0;
-    if (media <= 1.25 * Math.max(14, Math.min(16.7, menorQuadro))) return;
+    if (media <= 2 * Math.max(14, Math.min(16.7, menorQuadro))) { medidasRuins = 0; return; }
+    if (++medidasRuins < 2) return;
     leve = true;
     if (cena.teto > 1) { cena.teto = 1; cena.tamanho(); aplicar(); }
     aposOPalco(true);   // os objetos da leitura passam a ser só foto
@@ -963,6 +961,14 @@ async function rolagemGuiada(cena) {
       const f = (v - a) / (b - a), lim = Math.min(.08, 36 / ((b - a) * total));
       return Math.round(ini + total * (sentido >= 0 ? (f > lim ? b : a) : (f < 1 - lim ? a : b)));
     };
+    // PageDown, PageUp, Espaço e deslize do dedo andam uma tela ou mais: o alvo fica na parada vizinha da de onde o gesto
+    // saiu (senão uma parada passava sem aparecer). Roda e setas seguem pela posição em que a página parou.
+    let origem = null;
+    const vizinha = y0 => {
+      const ini = gatilho.start, total = gatilho.end - ini, v0 = (y0 - ini) / total;
+      const k0 = PARADAS.reduce((m, s, i) => (Math.abs(s.em - v0) < Math.abs(PARADAS[m].em - v0) ? i : m), 0), k = k0 + sentido;
+      return k < 0 || k >= PARADAS.length ? null : Math.round(ini + total * PARADAS[k].em);   // null: depois da última, é a leitura
+    };
     const cede = () => { if (anda) { cancelAnimationFrame(anda.id); anda = null; } };
     // A espera cresce com a maior pausa entre dois eventos do mesmo gesto (até 250 ms): em máquina lenta os passos da roda
     // chegam espaçados (um a cada quadro, de 50 a 130 ms com a CPU 4x mais lenta), e com os 80 ms fixos o encaixe partia no
@@ -971,33 +977,40 @@ async function rolagemGuiada(cena) {
     function encaixar() {
       cede();
       const de = scrollY;
-      if (pausado || navegando || apertado || performance.now() < pausaAte || de < gatilho.start || de > gatilho.end) return;
-      const dist = alvo(de) - de;
-      if (Math.abs(dist) < 2) return;
+      // (o gesto de página que saiu da última parada para fora do palco volta à parada vizinha da de onde saiu)
+      const v = origem !== null && origem <= gatilho.end + 2 ? vizinha(origem) : null;
+      if (pausado || navegando || apertado || performance.now() < pausaAte || de < gatilho.start || (de > gatilho.end && v === null)) return;
+      let para = de > gatilho.end ? v : alvo(de);
+      if (v !== null) para = sentido >= 0 ? Math.min(para, v) : Math.max(para, v);
+      const dist = para - de;
+      if (Math.abs(dist) < 2) { origem = null; return; }
       const dur = Math.min(350, 250 + 120 * Math.abs(dist) / innerHeight), t0 = performance.now();
       const passo = agora => {
         const f = Math.min(1, (agora - t0) / dur);
         yVisto = anda.y = Math.round(de + dist * (1 - (1 - f) ** 2));   // freia no fim (power2.out)
         scrollTo({ top: anda.y, behavior: 'instant' });
-        if (f < 1) anda.id = requestAnimationFrame(passo); else anda = null;
+        if (f < 1) anda.id = requestAnimationFrame(passo); else { anda = null; origem = null; }
       };
-      anda = { y: de, id: requestAnimationFrame(passo) };
+      anda = { y: de, para, id: requestAnimationFrame(passo) };
     }
     const gesto = s => {
       const agora = performance.now(), pausa = agora - ultimoGesto;
       maiorPausa = pausa < 300 ? Math.max(maiorPausa, pausa) : 0;   // gesto novo zera
       ultimoGesto = agora; if (s) sentido = s; cede(); agendar();
     };
-    addEventListener('wheel', e => gesto(Math.sign(e.deltaY)), { passive: true });
+    addEventListener('wheel', e => { origem = null; gesto(Math.sign(e.deltaY)); }, { passive: true });
     addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
       if (e.key === 'Home' || e.key === 'End') { cede(); pausaAte = performance.now() + 1500; return; }
       const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key];
-      if (s) gesto(s);
+      if (!s) return;
+      // (tecla segurada: sem limite; de novo durante o encaixe: parte da parada para onde ele ia)
+      if (/^(PageDown|PageUp| )$/.test(e.key)) origem = e.repeat ? null : anda ? anda.para : scrollY; else origem = null;
+      gesto(s);
     });
     const aperta = () => { apertado = true; cede(); }, solta = () => { if (apertado) { apertado = false; agendar(); } };
-    addEventListener('touchstart', aperta, { passive: true });
-    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) aperta(); }, { passive: true });
+    addEventListener('touchstart', () => { origem = anda ? anda.para : scrollY; aperta(); }, { passive: true });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { origem = null; aperta(); } }, { passive: true });
     ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(ev => addEventListener(ev, solta, { passive: true }));
     // Rolagem que não é do próprio encaixe: cede. A rolagem que o navegador faz logo depois de um passo da roda ou de uma
     // tecla não adia o encaixe (a espera conta do gesto, não do fim da animação do navegador); a que vem sem gesto
@@ -1029,12 +1042,15 @@ async function rolagemGuiada(cena) {
                       [.84, -1.45, -.5, .60, .30, .12]];   // AUTO CRM
   const POUSO = .52;   // o objeto termina de pousar quando o topo da caixa de encaixe chega a esta fração da altura da janela
   const pousados = ancoras.map(() => false);
+  // Topo de cada caixa onde ela fica parada (com a faixa no alto da janela; sem vitrine presa, o ponto de pouso): a foto
+  // é tirada na pose dali e só aparece quando a caixa chega ali, então a troca do 3D pela foto não se vê.
+  const repouso = ancoras.map(() => Infinity), escalas = ancoras.map(() => 1);
   // pose do objeto i no lugar dele: no centro da caixa de encaixe (cx, meio, em pixels da janela), de frente
   const poseNoLugar = (i, cx, meio, largura, vh, porPx) => ({
     x: (cx - innerWidth / 2) * porPx, y: (vh / 2 - meio) * porPx, z: 0, s: largura * porPx / 1.75,
     rx: infoObjetos[i].heroi[0], ry: infoObjetos[i].heroi[1] + (meio / vh - .45) * -1.1, rz: 0,
   });
-  let infoObjetos = null, ultimoY = -1, haviaCena = true, depoisDoPalco = false;
+  let infoObjetos = null, ultimoY = -1, haviaCena = true, depoisDoPalco = false, cenaNaLeitura = false;
   function aposOPalco(forcar) {
     if (pausado || !gatilho) return;
     const y = scrollY;
@@ -1050,6 +1066,7 @@ async function rolagemGuiada(cena) {
       // (também vindo direto da passagem com objetos no ar, num salto para a abertura: antes eles ficavam desenhados
       // por cima dela, com a abertura ainda deslocada para cima)
       if (!haviaCena || forcar || depoisDoPalco) { cena.canvas.style.visibility = ''; cena.abertura(true, 0); ancoras.forEach((_, i) => cena.objeto(i, null)); cena.desenhar(); }
+      if (cenaNaLeitura) html.classList.remove('cena-na-leitura'), cenaNaLeitura = false;
       haviaCena = true; depoisDoPalco = false;
       return;
     }
@@ -1066,8 +1083,13 @@ async function rolagemGuiada(cena) {
         const longe = espalha === 0 && y < faixas[i].de - vh * 1.3, passada = y > faixas[i].ate + vh * .3;
         const r = longe || passada ? null : el.getBoundingClientRect();
         // pousado (ou modo leve): vale a foto dentro da caixa, que rola com a página; o objeto 3D sai de cena
-        const pousado = fotosProntas && !longe && (leve || !larga || passada || r.top <= vh * POUSO);
+        const pousado = fotosProntas && !longe && (leve || !larga || passada || r.top <= repouso[i] + 1);
         if (pousado !== pousados[i]) el.classList.toggle('pousado', pousados[i] = pousado);
+        // celular: a foto cresce enquanto a caixa entra
+        if (!larga && pousado && r) {
+          const k = +suave(limita((vh * .92 - r.top) / (vh * .4))).toFixed(3), foto = el.firstChild;
+          if (k !== escalas[i] && foto) { escalas[i] = k; foto.style.transform = k < 1 ? `scale(${k})` : ''; foto.style.willChange = k > 0 && k < 1 ? 'transform' : ''; }
+        }
         if (pousado || longe || passada) { cena.objeto(i, null); return; }
         const naTela = r.bottom > -120 && r.top < vh + 120;
         const pousa = naTela ? suave(limita((vh * .92 - r.top) / (vh * .4))) : 0;   // 0 = espalhado, 1 = ao lado do número
@@ -1090,6 +1112,7 @@ async function rolagemGuiada(cena) {
     if (ha || haviaCena) cena.desenhar();
     // sem nada 3D à vista o canvas sai da composição: uma camada transparente de tela cheia por cima da leitura custava a cada quadro
     if (ha !== haviaCena) cena.canvas.style.visibility = ha ? '' : 'hidden';
+    if (ha !== cenaNaLeitura) html.classList.toggle('cena-na-leitura', cenaNaLeitura = ha);   // o texto da leitura sobe acima do canvas (leitura.css)
     haviaCena = ha;
   }
   // onde acaba a região com 3D (fim da última faixa, mais uma janela): medido quando as medidas da rolagem são refeitas
@@ -1126,29 +1149,34 @@ async function rolagemGuiada(cena) {
     aposOPalco(true);
     if (window.__fps) window.__fps.preparo = { aquecer: Math.round(t1 - t0), objetos: Math.round(t2 - t1), fotos: Math.round(performance.now() - t2) };
   }
-  // Foto de cada objeto pousado, posta dentro da caixa de encaixe dele: é ela que aparece ao lado do número depois que
-  // o objeto termina de pousar, e rola com a página sem custo. A foto é tirada na pose e no ponto da janela em que a
-  // troca acontece (o topo da caixa em POUSO da altura da janela), então a troca do 3D pela foto não aparece.
-  // Simplificado em 27/11: pousado, o objeto era redesenhado em 3D a cada quadro da rolagem, virando de leve; agora fica parado.
+  // Foto de cada objeto pousado, dentro da caixa dele: aparece quando o objeto chega ao repouso e rola com a página sem
+  // custo (27/11: parado, ele era redesenhado em 3D a cada quadro).
   function fotografarObjetos() {
     if (!infoObjetos || pausado) return;
     const vh = innerHeight, porPx = cena.porPx;
     ancoras.forEach((el, i) => {
       const r = el.getBoundingClientRect(), lado = Math.round(r.width * 1.4);
-      const cx = r.left + r.width / 2, meio = vh * POUSO + r.height / 2;
+      // vitrine presa: a caixa com a faixa no alto da janela (vitrine no lugar dela, ou já presa mais abaixo)
+      const v = el.closest('.vitrine'), cs = getComputedStyle(v);
+      if (cs.position === 'sticky') {
+        const f = v.closest('.faixa'), fs = getComputedStyle(f), cima = parseFloat(fs.paddingTop);
+        const folga = f.clientHeight - cima - parseFloat(fs.paddingBottom) - v.offsetHeight;   // quanto a vitrine anda presa
+        repouso[i] = Math.min(Math.max(cima, parseFloat(cs.top)), cima + Math.max(0, folga)) + el.offsetTop;
+      } else repouso[i] = vh * POUSO;
+      const cx = r.left + r.width / 2, meio = repouso[i] + r.height / 2;
       const foto = cena.fotografar(i, poseNoLugar(i, cx, meio, r.width, vh, porPx), cx - lado / 2, meio - lado / 2, lado, lado);
       foto.setAttribute('aria-hidden', 'true');
       foto.style.cssText = `width:${lado}px;height:${lado}px;left:${(r.width - lado) / 2}px;top:${(r.height - lado) / 2}px`;
       el.replaceChildren(foto);
     });
     fotosProntas = true;
-    larguraDasFotos = innerWidth;
+    larguraDasFotos = innerWidth; alturaDasFotos = innerHeight;
   }
-  // As caixas mudam de lugar e de tamanho com a largura da janela: fotos novas. Só a altura mudando (a barra de endereço
-  // do celular aparecendo e sumindo ao rolar) não refaz as fotos: seriam cinco desenhos a cada vez.
+  // Janela de outra largura (no computador, também de outra altura): fotos novas. No celular a altura muda com a barra
+  // de endereço ao rolar e não refaz as fotos (seriam cinco desenhos a cada vez).
   addEventListener('resize', () => {
     clearTimeout(relogioFotos);
-    relogioFotos = setTimeout(() => { if (fotosProntas && innerWidth !== larguraDasFotos) { fotografarObjetos(); aplicar(); aposOPalco(true); } }, 300);
+    relogioFotos = setTimeout(() => { if (fotosProntas && (innerWidth !== larguraDasFotos || (innerWidth >= 720 && innerHeight !== alturaDasFotos))) { fotografarObjetos(); aplicar(); aposOPalco(true); } }, 300);
   });
 
   return {

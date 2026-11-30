@@ -9,8 +9,8 @@
 export const EN = {
   // ── página e logotipo
   'Ruan Siqueira · Engenheiro de software': 'Ruan Siqueira · Software engineer',
-  'Ruan Siqueira, engenheiro de software em Marau-RS. Projeto e construo sistemas com IA que já rodam em produção numa indústria, com demonstração navegável.':
-    'Ruan Siqueira, software engineer in Marau, Brazil. I design and build AI systems that already run in production at an industrial company, with a navigable demo.',
+  'Ruan Siqueira, engenheiro de software em Marau-RS. Projeto e construo o hub de sistemas com IA, em produção numa indústria, e uma biblioteca de interfaces.':
+    'Ruan Siqueira, software engineer in Marau, Brazil. I design and build an AI systems hub, in production at a manufacturer, and an interface library.',
   'Ruan Siqueira, engenheiro de software: início': 'Ruan Siqueira, software engineer: home',
   'ENGENHEIRO DE SOFTWARE': 'SOFTWARE ENGINEER',
   'Principal': 'Main',
@@ -24,8 +24,9 @@ export const EN = {
   'O hub': 'The hub',
   '01 / Engenharia de software': '01 / Software engineering',
   'com IA.': 'with AI.',
-  'Projeto e construo.': 'I design and build them.',
-  'Eles já rodam em produção numa indústria.': 'They already run in production at an industrial company.',
+  'Projeto e construo o hub,': 'I design and build the hub,',
+  'em produção numa indústria,': 'in production at a manufacturer,',
+  'e uma biblioteca de interfaces.': 'and an interface library.',
   'Role para ver uma nota passar': 'Scroll to watch an invoice go through',
   'Notebook mostrando o painel inicial do hub de sistemas, com dados fictícios': 'Laptop showing the home panel of the systems hub, with sample data',
   'NF Autônoma': 'Autonomous Invoice Posting',
@@ -194,7 +195,7 @@ export const EN = {
   'Engenharia de Software': 'Software Engineering',
   'Estudei e passei a escrever os sistemas que as áreas pediam.': 'I studied and began writing the systems the teams asked for.',
   'Sistemas com IA': 'Systems with AI',
-  'Hoje projeto e construo o hub e os sistemas que vivem nele.': 'Today I design and build the hub and the systems that live in it.',
+  'Hoje sou engenheiro de software, com diversos projetos em funcionamento.': 'Today I am a software engineer with several projects up and running.',
   'Contato': 'Contact',
   'Para conversar sobre sistemas com IA,': 'To talk about systems with AI,',
   'escreva para mim.': 'write to me.',

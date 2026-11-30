@@ -86,8 +86,10 @@ svg{display:inline-block;flex:none}
    barra era redesenhada a cada quadro) */
 .progresso i{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
 .marcador-claro .progresso{color:#E6E0CC}
-/* Fora da abertura viva: fundo claro próprio, legível em cima de qualquer seção */
-.lendo .progresso{color:#1D231C;box-shadow:0 0 0 10px rgba(230,224,204,.94),0 0 0 11px rgba(29,35,28,.12);background:rgba(230,224,204,.94)}
+/* Fora da abertura viva: de pé na margem esquerda, debaixo da lateral, onde nenhum texto passa (encurta em janela baixa) */
+@media (min-width:720px){
+  .lendo .progresso{right:auto;left:29px;bottom:46px;width:clamp(0px,calc(100vh - 566px),200px);transform:rotate(-90deg);transform-origin:0 50%}
+}
 
 /* ───────── Navegador lateral: as seções como uma pilha de camadas ───────── */
 /* Cada seção é uma lâmina fina, inclinada em 3D, empilhada na margem esquerda entre o logotipo e o rodapé.
@@ -120,29 +122,42 @@ svg{display:inline-block;flex:none}
 .lendo .lamina{transition:none}
 /* O nome da atual vai numa etiqueta com fundo próprio: fica legível em qualquer ponto, inclusive na passagem entre
    seção clara e escura. Ela aparece inteira ou não aparece (sem meio-tom durante a troca). */
-.camadas .rotulo{position:absolute;left:46px;top:-4px;writing-mode:vertical-rl;white-space:nowrap;pointer-events:none;
+/* (a 8 px do texto) */
+.camadas .rotulo{position:absolute;left:40px;top:-4px;writing-mode:vertical-rl;white-space:nowrap;pointer-events:none;
   font-weight:600;padding:7px 2px;border-radius:99px;background:#EFEBDD;color:#1D231C;box-shadow:0 0 0 1px rgba(29,35,28,.14);
   opacity:clamp(0,calc((var(--a) - .5)*20),1);transition:opacity .15s}
 .camadas .rotulo b{font-weight:800}
 /* Depois de um clique numa seção o leque se recolhe e não reage ao ponteiro até ele sair de cima da pilha (marcador.js):
    aberto, ele cobre o começo das linhas de texto, e o clique seguinte caía num link dele em vez de cair no conteúdo. */
 .camadas.recolhida{pointer-events:none}
-/* Leque: aberto com o mouse ou com o foco do teclado */
+/* Leque: com o foco do teclado e, só com ponteiro fino, com o mouse (no toque o :hover ficava preso, aberto sobre o texto) */
 @media (min-width:720px){
   /* pilha fechada: na metade de baixo o nome da seção atual sobe a partir da lâmina, para não sair pela base da janela */
-  .camadas:not(:hover):not(:focus-within) li.sobe .rotulo{top:auto;bottom:-4px}
+  .camadas:not(:focus-within) li.sobe .rotulo{top:auto;bottom:-4px}
   /* aberto, o leque também cabe em qualquer altura: as linhas se aproximam em vez de sair da janela */
-  .camadas:hover,.camadas:focus-within{--passo:clamp(13px,calc((100vh - 190px)/var(--n,16)),34px);--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
+  .camadas:focus-within{--passo:clamp(13px,calc((100vh - 190px)/var(--n,16)),34px);--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
   .camadas::before{content:"";position:absolute;inset:-12px -6px -14px -2px;border-radius:12px;background:rgba(240,236,222,.97);
     box-shadow:0 0 0 1px rgba(29,35,28,.12),0 24px 48px -24px rgba(18,20,16,.55);opacity:0;pointer-events:none;transition:opacity .25s}
-  .camadas:hover::before,.camadas:focus-within::before{opacity:1}
-  .camadas:hover .lamina,.camadas:focus-within .lamina{opacity:1;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s;
+  .camadas:focus-within::before{opacity:1}
+  .camadas:focus-within .lamina{opacity:1;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s;
     transform:translateX(calc(var(--a)*8px)) rotateX(54deg) rotateZ(-24deg) translateZ(calc(var(--a)*10px)) scale(calc(1 + var(--a)*.12))}
-  .camadas:hover .rotulo,.camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:calc(var(--passo)/2 - 10px);opacity:1;padding:0;background:none;box-shadow:none;
+  .camadas:focus-within .rotulo{writing-mode:horizontal-tb;left:64px;top:calc(var(--passo)/2 - 10px);bottom:auto;opacity:1;padding:0;background:none;box-shadow:none;
     color:color-mix(in srgb,#1D231C calc(72% + var(--a)*28%),#EFEBDD)}
-  .camadas a:hover .rotulo,.camadas a:focus-visible .rotulo{color:#1D231C;text-decoration:underline;text-underline-offset:3px}
-  .camadas a:hover .lamina,.camadas a:focus-visible .lamina{background:var(--ativa)}
+  .camadas a:focus-visible .rotulo{color:#1D231C;text-decoration:underline;text-underline-offset:3px}
+  .camadas a:focus-visible .lamina{background:var(--ativa)}
 }
+@media (min-width:720px) and (hover:hover) and (pointer:fine){
+  .camadas:hover{--passo:clamp(13px,calc((100vh - 190px)/var(--n,16)),34px);--base:rgba(230,224,204,.9);--ativa:#242E25;--fio:rgba(29,35,28,.4);width:268px;color:#1D231C}
+  .camadas:hover::before{opacity:1}
+  .camadas:hover .lamina{opacity:1;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s;
+    transform:translateX(calc(var(--a)*8px)) rotateX(54deg) rotateZ(-24deg) translateZ(calc(var(--a)*10px)) scale(calc(1 + var(--a)*.12))}
+  .camadas:hover .rotulo{writing-mode:horizontal-tb;left:64px;top:calc(var(--passo)/2 - 10px);bottom:auto;opacity:1;padding:0;background:none;box-shadow:none;
+    color:color-mix(in srgb,#1D231C calc(72% + var(--a)*28%),#EFEBDD)}
+  .camadas a:hover .rotulo{color:#1D231C;text-decoration:underline;text-underline-offset:3px}
+  .camadas a:hover .lamina{background:var(--ativa)}
+}
+/* janela estreita: os atalhos do topo ficavam atrás da plaqueta */
+@media (min-width:720px) and (max-width:859.98px){.so-largo{display:none}}
 /* Movimento reduzido: lista simples de traços, o atual destacado, sem 3D nem transição */
 @media (prefers-reduced-motion:reduce){
   .js .camadas{perspective:none}
@@ -327,4 +342,19 @@ svg{display:inline-block;flex:none}
   .pilulas{margin-top:18px}
   .giro{margin-top:14px}
   .controles .acoes{margin-top:18px}
+}
+/* Celular deitado: plaqueta e topo do celular e título pela altura, para o bloco caber abaixo da plaqueta */
+@media (min-width:720px) and (max-height:500px){
+  .logotipo{top:20px;height:52px;padding:0 14px 0 10px;gap:10px}
+  .topo{top:20px;height:52px}
+  .mono{font-size:30px;line-height:26px;border-bottom-width:3px}
+  .logotipo .nome b{font-size:17px;line-height:16px}
+  .logotipo .nome small{font-size:7px;letter-spacing:.18em}
+  .titulo{font-size:min(100px,13.2vw,15vh)}
+  .titulo.menor{font-size:min(64px,9.2vw,11vh)}
+  .tem-3d .bloco,.tem-3d .indicador{bottom:16px}
+  .tem-3d .role{display:none}
+  .pilulas{margin-top:12px}
+  .giro{margin-top:10px}
+  .controles .acoes{margin-top:12px}
 }

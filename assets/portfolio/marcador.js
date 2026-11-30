@@ -32,7 +32,7 @@ const laminas = itens.map((el, i) => {
 nav.append(lista);
 nav.style.setProperty('--n', itens.length);   // o CSS calcula o passo entre as lâminas para a pilha caber na janela
 
-let ativo = -1, ultimoY = -1, ultimoH = -1, yAntes = scrollY, chaveRot = '', barraEscrita = '';
+let ativo = -1, ultimoY = -1, ultimoH = -1, yAntes = scrollY, chaveRot = '', barraEscrita = '', ultimoLogo = false;
 
 let alturaDaPagina = 0, alturaLidaEm = -1e9;
 // Início de cada seção na página. Seção presa pelo ScrollTrigger fica dentro de um .pin-spacer: vale a caixa dele
@@ -97,8 +97,12 @@ export const marcador = {
     // Cores: claras sobre seção escura. Fora da abertura viva a página está "lendo" (o logotipo se recolhe).
     html.classList.toggle('lendo', !naAbertura);
     html.classList.toggle('marcador-claro', itens[atual].matches('.escuro, .quem'));
-    // Logotipo: na leitura, sai de cena ao rolar para baixo e volta ao rolar para cima, para não cobrir o texto.
-    if (y !== yAntes) { html.classList.toggle('logo-fora', !naAbertura && y > yAntes); yAntes = y; }
+    // Logotipo: na leitura, só com a página no início de uma seção (no alto, o respiro vazio dela); senão cobria texto
+    if (y !== yAntes || !ultimoLogo) {
+      const fora = !naAbertura && !topos.some((t, i) => !(vivo && itens[i].classList.contains('cap')) && Math.abs(y - t) <= 2);
+      html.classList.toggle('logo-fora', fora);
+      yAntes = y; ultimoLogo = true;
+    }
     // Celular: a pílula da abertura tem a largura do nome da seção atual (em inglês há nomes mais longos que a pilha).
     const chave = atual + laminas[atual].texto + naAbertura;
     if (chave !== chaveRot) { chaveRot = chave; nav.style.setProperty('--rot', laminas[atual].nome.parentNode.scrollWidth + 'px'); }
