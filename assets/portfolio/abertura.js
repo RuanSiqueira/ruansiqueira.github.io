@@ -37,11 +37,15 @@ const AQUI = new URL('./', import.meta.url).href;
 //   s      = altura aparente das letras; esp = espaço entre letras (fração da altura); rz = inclinação
 //   z      = profundidade de cada letra [H, U, B] em relação ao notebook: negativa = atrás.
 //            O tamanho é compensado, então as três letras parecem iguais mesmo em profundidades diferentes.
+// "AI LIBRARY" (só no estado biblioteca do capítulo 01), ai(dx, dy, s, z, esp): como o HUB, presa ao notebook, mas
+//   dx, dy = borda esquerda do A, na linha de base; z = profundidade das nove letras (uma só).
 const VOLTA = Math.PI * 2;
 const ATRAS = [-2.6, -2.6, -2.6];
 const H_NA_FRENTE = [-1.0, -2.6, -2.6]; // o H passa na frente da borda da tampa; U e B ficam atrás
 const nb = (x, y, rx, ry, s, aberto, z = 0, rz = 0) => ({ x, y, z, rx, ry, rz, s, aberto });
 const hub = (dx, dy, s, z = ATRAS, esp = .36, rz = 0) => ({ dx, dy, s, esp, rz, z });
+const ai = (dx, dy, s, z = -1, esp = .06) => ({ dx, dy, s, z, esp });
+const BIB = 'AI LIBRARY';
 
 const CAPITULOS = [
   { // 01: notebook à direita, virado para o texto; HUB enorme atrás, B sangrando pela direita
@@ -51,6 +55,16 @@ const CAPITULOS = [
       desk: { nb: nb(.44, -1.2, .38, -.28, 1, 108), hub: hub(-1.19, 1.18, 2.05, H_NA_FRENTE) },
       cel: { nb: nb(.08, .25, .38, -.28, .5, 108), hub: hub(-.52, .64, 1.15, ATRAS, .1) },   // no celular o H na frente da tampa parecia falha de desenho
     }],
+    // Estado biblioteca (a página alterna com o hub; ver o LEIAME): a tela vira a 7 e "AI LIBRARY" entra antes do HUB,
+    // formando "AI LIBRARY HUB". Tela larga: mesma linha de base; o HUB diminui (topo e H no lugar) só o que falta para a
+    // linha ficar acima do texto do capítulo, e "AI LIBRARY" ocupa o vão até a margem (conta em poseBiblioteca: aqui, o
+    // HUB e o "AI LIBRARY" maiores). Celular: "AI LIBRARY" numa linha acima do HUB, da largura dele; o notebook diminui um
+    // pouco com a base no lugar, para o HUB continuar aparecendo acima da tampa como no estado hub.
+    biblioteca: {
+      tela: 7,
+      desk: { nb: nb(.44, -1.2, .38, -.28, 1, 108), hub: hub(-1.19, 1.18, 2.05, H_NA_FRENTE), ai: ai(0, 0, .6, -1.0) },
+      cel: { nb: nb(.08, .206, .38, -.28, .45, 108), hub: hub(-.52, .689, .845, ATRAS, .1), ai: ai(-.943, 1.6, .32, -2.6) },
+    },
   },
   { // 02: uma volta inteira e desliza para a esquerda; HUB legível à direita da tampa
     letras: '#E6E0CC',
@@ -360,20 +374,24 @@ async function montarCena(canvas, gl) {
   // ── Palavra de cenário "HUB": uma malha só para as três letras (uma chamada de desenho; eram três), altura da
   // maiúscula = 1 antes da escala. Cada letra continua com posição, giro e tamanho próprios (cada uma numa
   // profundidade): a matriz de cada letra vai para o shader e cada vértice sabe de que letra é.
+  // As nove letras de "AI LIBRARY" (estado biblioteca da primeira tela) entram na mesma malha, depois das do HUB (letras
+  // 3 a 11): continua uma chamada de desenho. Fora desse estado ficam com escala zero e não chegam a gerar pixel.
+  // A origem de cada uma é o meio da letra (ela gira em torno dele ao entrar); a do HUB continua a borda esquerda.
+  const letras = [...'HUB', ...BIB.replace(' ', '')].map((ch, i) => {
+    const g = texto3d(ch, 1, PROF_LETRA);
+    g.computeBoundingBox();
+    const meio = i < 3 ? 0 : (g.boundingBox.min.x + g.boundingBox.max.x) / 2;
+    return { g: g.translate(-meio, 0, 0), m: new THREE.Object3D(), avanco: avanco(ch), direita: g.boundingBox.max.x + meio, meio };   // m: só guarda a pose da letra
+  });
   const matLetras = new THREE.MeshLambertMaterial({ color: 0xe6e0cc });
-  const matrizesLetras = { value: [0, 1, 2].map(() => new THREE.Matrix4()) };
+  const matrizesLetras = { value: letras.map(() => new THREE.Matrix4()) };
   matLetras.onBeforeCompile = s => {
     s.uniforms.matLetra = matrizesLetras;
-    s.vertexShader = 'uniform mat4 matLetra[3];\nattribute float letra;\n' + s.vertexShader
+    s.vertexShader = `uniform mat4 matLetra[${letras.length}];\nattribute float letra;\n` + s.vertexShader
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n\tobjectNormal = mat3(matLetra[int(letra)]) * objectNormal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n\ttransformed = (matLetra[int(letra)] * vec4(transformed, 1.0)).xyz;');
   };
   matLetras.customProgramCacheKey = () => 'hub';
-  const letras = [...'HUB'].map(ch => {
-    const g = texto3d(ch, 1, PROF_LETRA);
-    g.computeBoundingBox();
-    return { g, m: new THREE.Object3D(), avanco: avanco(ch), direita: g.boundingBox.max.x };   // m: só guarda a pose da letra
-  });
   {
     const partes = letras.map(l => (l.g.index ? l.g.toNonIndexed() : l.g));
     const total = partes.reduce((s, g) => s + g.attributes.position.count, 0);
@@ -410,7 +428,8 @@ async function montarCena(canvas, gl) {
       meiaLargura = MEIA_ALTURA * camera.aspect;
     },
     // Aplica uma pose. "entrada" vai de 0 a 1 na abertura da página: a tampa abre e as letras assentam.
-    pose(p, entrada = 1) {
+    // "bib" = pose de "AI LIBRARY" com bib.k de 0 (fora) a 1 (no lugar); sem ela as nove letras ficam com escala zero.
+    pose(p, entrada = 1, bib = null) {
       const n = p.nb;
       notebook.position.set(n.x * meiaLargura, n.y, n.z);
       notebook.rotation.set(n.rx, n.ry, n.rz);
@@ -419,7 +438,7 @@ async function montarCena(canvas, gl) {
       // Letras: posição "aparente" no plano do notebook, levada à profundidade de cada uma com o tamanho compensado.
       const h = p.hub, cos = Math.cos(h.rz), sen = Math.sin(h.rz);
       let x = -letras[0].direita;
-      letras.forEach((l, i) => {
+      letras.slice(0, 3).forEach((l, i) => {
         const k1 = limita(entrada * 1.4 - i * .2);
         const z = n.z + h.z[i] * n.s;
         const k = (DIST - z - PROF_LETRA * h.s) / DIST;
@@ -432,7 +451,31 @@ async function montarCena(canvas, gl) {
         matrizesLetras.value[i].copy(l.m.matrix);
         x += l.avanco + h.esp;
       });
+      // "AI LIBRARY": da esquerda para a direita, cada letra vira de lado para a frente em torno do próprio meio e
+      // assenta passando um pouco do ponto, como as peças da tela; na saída, o caminho inverso (a última sai primeiro).
+      x = 0;
+      let j = 3;
+      for (const ch of BIB) {
+        if (ch === ' ') { x += avanco(' '); continue; }
+        const l = letras[j], m = matrizesLetras.value[j], c = bib ? limita((bib.k - (j - 3) * .05) / .6) : 0;
+        if (c > 0) {
+          const z = n.z + bib.z * n.s, k = (DIST - z - PROF_LETRA * bib.s) / DIST, e = pousa(c);
+          l.m.position.set((n.x * meiaLargura + bib.dx + (x + l.meio) * bib.s) * k, (n.y + bib.dy) * k, z);
+          l.m.rotation.set(0, (1 - e) * 1.4, 0);
+          l.m.scale.setScalar(bib.s * k * degrau(0, .3, c));
+          l.m.updateMatrix();
+          m.copy(l.m.matrix);
+        } else m.makeScale(0, 0, 0);
+        x += l.avanco + (bib?.esp ?? 0);
+        j++;
+      }
     },
+    // Medidas das letras com altura de maiúscula 1, para compor "AI LIBRARY HUB" (poseBiblioteca, na rolagem guiada):
+    // a tinta do H, o espaço entre palavras e o avanço de "AI LIBRARY" sem o espaço entre letras.
+    medidas: { tintaH: letras[0].direita - letras[0].g.boundingBox.min.x, espaco: avanco(' '), bib: avanco(BIB) },
+    // Estado biblioteca (fundo quase preto): de 0 a 1, o grafite do notebook pega mais reflexo do estúdio e o contorno
+    // dele aparece no escuro. As letras não mudam (não usam o ambiente).
+    luz(f) { grafite.envMapIntensity = preto.envMapIntensity = tampo.material.envMapIntensity = brilho.envMapIntensity + f * .7; },
     // Mostra a tela número n (no idioma do sufixo) com um brilho de 0 a 1; se a textura ainda não chegou, mantém a atual.
     tela(n, suf, brilhoTela = 1) {
       telaLisa();
@@ -504,10 +547,11 @@ async function montarCena(canvas, gl) {
       abertura.visible = aberta;
       return foto;
     },
-    // Deixa prontos, numa hora parada, os jogos de peças do capítulo 4 e os programas de desenho deles: sem isto a
-    // primeira troca de tela montava as peças e compilava o programa no meio da animação. Quem chama redesenha depois.
-    aquecer() {
-      [4, 5, 6].forEach(jogoDe);
+    // Deixa prontos, numa hora parada, os jogos de peças das telas (as do capítulo 4, ou as da troca hub e biblioteca) e
+    // os programas de desenho deles: sem isto a primeira troca de tela montava as peças e compilava o programa no meio da
+    // animação. Quem chama redesenha depois.
+    aquecer(telas = [4, 5, 6]) {
+      telas.forEach(jogoDe);
       for (const n in jogos) {
         jogos[n].g.visible = true;
         jogos[n].lista.forEach(q => { q.peca.visible = true; if (!q.frente.material.map && matTela.map) { q.frente.material.map = matTela.map; q.frente.material.needsUpdate = true; } });
@@ -524,6 +568,43 @@ async function montarCena(canvas, gl) {
       g.position.set(q.x, q.y, q.z);
       g.rotation.set(q.rx, q.ry, q.rz);
       g.scale.setScalar(q.s);
+    },
+    // Só para os testes (o medidor expõe a cena em window.__fps): retângulos na janela, em pixels, da tela do notebook e
+    // de cada letra à vista, na pose do último desenho. [esquerda, topo, direita, base]
+    caixas() {
+      const v = new THREE.Vector3(), w = canvas.clientWidth, h = canvas.clientHeight;
+      const caixa = (pontos, matriz) => {
+        const r = [1e9, 1e9, -1e9, -1e9];
+        pontos.forEach(p => {
+          v.copy(p).applyMatrix4(matriz).project(camera);
+          const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+          r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x); r[3] = Math.max(r[3], y);
+        });
+        return r.map(Math.round);
+      };
+      const cantos = b => [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+      abertura.updateMatrixWorld(true);
+      if (!tela.geometry.boundingBox) tela.geometry.computeBoundingBox();
+      const m = new THREE.Matrix4();
+      return {
+        tela: caixa(cantos(tela.geometry.boundingBox), tela.matrixWorld),
+        letras: letras.map((l, i) => {
+          m.multiplyMatrices(abertura.matrixWorld, matrizesLetras.value[i]);
+          return m.elements[0] || m.elements[5] ? { letra: i < 3 ? 'HUB'[i] : BIB.replace(' ', '')[i - 3], caixa: caixa(cantos(l.g.boundingBox), m) } : null;
+        }).filter(Boolean),
+      };
+    },
+    // Celular baixo: topo do HUB e base do notebook na pose p, em fração da altura do quadro (o campo vertical da câmera
+    // é fixo: a fração não muda com a janela). Deixa a pose p aplicada; quem chama aplica a de verdade em seguida.
+    faixa(p) {
+      this.pose(p);
+      abertura.updateMatrixWorld(true);
+      camera.updateMatrixWorld();   // antes do primeiro desenho a câmera ainda está na origem
+      const v = new THREE.Vector3(), m = new THREE.Matrix4();
+      if (!base.geometry.boundingBox) base.geometry.computeBoundingBox();
+      const ys = (b, mat) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(mat).project(camera).y);
+      const alto = Math.max(...[0, 1, 2].flatMap(i => ys(letras[i].g.boundingBox, m.multiplyMatrices(abertura.matrixWorld, matrizesLetras.value[i]))));
+      return { topo: (1 - alto) / 2, base: (1 - Math.min(...ys(base.geometry.boundingBox, base.matrixWorld))) / 2 };
     },
     desenhar() {
       if (!emFoto) sombraEm(1024, 1.5);
@@ -626,7 +707,8 @@ if (cena && /[?&]fps(&|=|$)/.test(location.search)) (await import('./medidor.js'
 
 // Página estática (sem WebGL ou com movimento reduzido): os capítulos continuam empilhados, como no HTML puro,
 // e a imagem de cada um é a tela do sistema.
-const telaDoCapitulo = i => (i === N - 1 ? livre.tela : CAPITULOS[i].cena[0].tela);
+// (no capítulo 01, a do projeto que a página mostra: a troca de idioma não volta a imagem para o hub)
+const telaDoCapitulo = i => (i === N - 1 ? livre.tela : i === 0 && html.dataset.projeto === 'biblioteca' ? CAPITULOS[0].biblioteca.tela : CAPITULOS[i].cena[0].tela);
 function atualizarEstatico() {
   caps.forEach((c, i) => {   // a própria tela do sistema, em WebP com PNG de reserva
     const base = `${TEX}tela_${telaDoCapitulo(i)}${sufixo()}`;
@@ -743,6 +825,8 @@ async function rolagemGuiada(cena) {
   marcador.aoNavegar = () => { navegando = true; clearTimeout(fimDaNavegacao); fimDaNavegacao = setTimeout(() => { navegando = false; }, 1800); };
   let gatilho = null;          // o ScrollTrigger que prende o palco
   let nbNaTela = { x: 0, y: 0 }; // onde o notebook está (unidades de cena): os objetos nascem dali
+  let tcAtual = 0;             // capítulo corrente do último aplicar(), com fração na passagem (0 = parado no 01)
+  const projeto = { t: html.dataset.projeto === 'biblioteca' ? 1 : 0 };   // primeira tela: 0 hub, 1 biblioteca (ver trocarProjeto)
   // Rolagem guardada no próprio evento de rolagem: ler scrollY depois de escrever estilo obrigava o navegador a
   // refazer o estilo ali mesmo, no meio do quadro.
   let yRolagem = scrollY;
@@ -766,6 +850,47 @@ async function rolagemGuiada(cena) {
   });
   sobre.append(indicador.caixa);
 
+  // Estado biblioteca na tela larga: "AI LIBRARY HUB" numa linha de base só. O HUB diminui com o topo e a borda direita
+  // do H no lugar até a linha de base ficar 28 px acima do bloco de texto do capítulo (a página mede o bloco, que muda
+  // com a janela, as fontes e o idioma); "AI LIBRARY" ocupa, na mesma linha de base, o vão entre a margem do texto e o H,
+  // sem passar do tamanho da pose. No celular vale a pose da tabela (AI LIBRARY acima do HUB). Nos dois, "AI LIBRARY"
+  // diminui se o topo dela fosse chegar a 16 px da plaqueta (janela baixa).
+  let bloco01 = { topo: innerHeight, margem: 72, logo: 104 };
+  const medirBloco = () => { bloco01 = { topo: caps[0].bloco.offsetTop, margem: caps[0].bloco.offsetLeft, logo: cartao.offsetTop + cartao.offsetHeight }; };
+  function poseBiblioteca(modo, aj) {
+    const pb = CAPITULOS[0].biblioteca[modo], { nb: n, hub: h, ai: q } = pb, u = cena.porPx;
+    const y = px => (MEIA_ALTURA - px * u) - n.y;                       // altura no quadro -> unidades, a partir do notebook
+    let teto = y(bloco01.logo + 16);
+    if (aj) teto = (teto + n.y - aj.para) / aj.c + aj.de - n.y;          // a pose ainda vai diminuir (ajusteCel)
+    if (modo === 'cel') return { ...pb, ai: { ...q, s: Math.max(0, Math.min(q.s, teto - q.dy)) } };
+    const m = cena.medidas, mw = cena.meiaLargura;
+    const topo = h.dy + h.s, s = Math.max(.5, Math.min(h.s, topo - y(bloco01.topo - 28))), dy = topo - s;
+    const largura = m.bib + 8 * q.esp + m.espaco;                         // "AI LIBRARY" e o espaço até o H
+    const hEsq = h.dx - m.tintaH * s, vao = hEsq - (-mw + bloco01.margem * u - n.x * mw);
+    const sa = Math.max(.2, Math.min(q.s, vao / largura, teto - dy));
+    return { nb: n, hub: { ...h, s, dy }, ai: { ...q, s: sa, dx: hEsq - largura * sa, dy } };
+  }
+
+  // Celular baixo (Safari do iPhone com as barras, Android com a barra do Chrome): o bloco do 01 se apoia embaixo e, com
+  // a pílula, chegava no notebook. A composição do 01 diminui até a base do notebook ficar 6 px acima do bloco, com o topo
+  // das letras (HUB; no estado biblioteca, "AI LIBRARY" no tamanho da pose, que antes encolhia sozinha até sumir) a 16 px
+  // da plaqueta ou abaixo. Onde já cabe (celular alto, tela larga), o estado hub não muda. Medidas no quadro (100svh), não
+  // na janela: a barra do Safari some na rolagem e a janela cresce, o quadro não.
+  let faixa01 = null;
+  function ajusteCel() {
+    const pbib = CAPITULOS[0].biblioteca.cel;
+    faixa01 ??= { hub: cena.faixa(PARADAS[0].cel), bib: cena.faixa(pbib) };
+    const u = cena.porPx, H = 2 * MEIA_ALTURA / u, livre = bloco01.topo - 6, mundo = px => MEIA_ALTURA - px * u;
+    const ajuste = (topo, base, novoTopo, min) => ({ c: Math.min(1, Math.max(min, (livre - novoTopo) / (base - topo))), de: mundo(topo), para: mundo(novoTopo) });
+    const topoHub = faixa01.hub.topo * H, topoBib = (MEIA_ALTURA - pbib.nb.y - pbib.ai.dy - pbib.ai.s) / u;   // maiúscula = 1
+    return { hub: ajuste(topoHub, faixa01.hub.base * H, Math.max(topoHub, bloco01.logo + 16), .4),
+      bib: ajuste(topoBib, faixa01.bib.base * H, Math.max(topoBib, bloco01.logo + 16), .4) };
+  }
+  const encolhe = (p, { c, de, para }) => ({ ...p,
+    nb: { ...p.nb, x: p.nb.x * c, y: para + (p.nb.y - de) * c, s: p.nb.s * c },
+    hub: { ...p.hub, dx: p.hub.dx * c, dy: p.hub.dy * c, s: p.hub.s * c },
+    ...(p.ai && { ai: { ...p.ai, dx: p.ai.dx * c, dy: p.ai.dy * c, s: p.ai.s * c } }) });
+
   function aplicar() {
     if (pausado) return;
     const modo = innerWidth < 720 ? 'cel' : 'desk';
@@ -776,16 +901,25 @@ async function rolagemGuiada(cena) {
     const linear = limita((estado.p - a.em) / (b.em - a.em)), f = suave(linear);
     const perto = linear < .5 ? a : b;               // parada mais próxima: decide tela, indicador e rodapé
     const tc = a.cap + (b.cap - a.cap) * linear;     // capítulo corrente, com fração durante a troca de capítulo
+    tcAtual = tc;
 
+    // Primeira tela no estado biblioteca (projeto.t de 0 a 1, ver trocarProjeto): a pose do capítulo 01 vai para a da
+    // biblioteca e "AI LIBRARY" entra. Saindo do capítulo, tudo isso some até 35% da passagem: o 02 entra como sempre.
+    const bib = CAPITULOS[0].biblioteca, fica = a.cap === 0 ? 1 - suave(limita(linear / .35)) : 0;
+    const aj = modo === 'cel' && a.cap === 0 ? ajusteCel() : null;   // celular baixo: o 01 cabe acima do bloco
+    const pb0 = fica && projeto.t > 0 ? poseBiblioteca(modo, aj?.bib) : null, pb = pb0 && aj?.bib ? encolhe(pb0, aj.bib) : pb0;
+    const ph = aj?.hub ? encolhe(a[modo], aj.hub) : a[modo];
+    const pa = pb ? mistura(ph, pb, suave(limita((projeto.t - .1) / .5)) * fica) : ph;
     // Cena: pose misturada entre as duas paradas.
-    const p = mistura(a[modo], b[modo], f);
-    const giro = Math.min(1, Math.abs(b[modo].nb.ry - a[modo].nb.ry) / 3);
+    const p = mistura(pa, b[modo], f);
+    const giro = Math.min(1, Math.abs(b[modo].nb.ry - pa.nb.ry) / 3);
     p.nb.aberto -= Math.sin(Math.PI * f) * 26 * giro;   // numa volta inteira, a tampa fecha um pouco no meio
     // Capítulo 5: o giro do visitante entra por cima da pose, e some ao sair do capítulo.
     const peso5 = limita((tc - (N - 1.5)) * 2);
     p.nb.ry += livre.ry * peso5;
     p.nb.rx += livre.rx * peso5;
-    cena.pose(p, estado.entrada);
+    cena.pose(p, estado.entrada, pb && projeto.t > .35 ? { ...pb.ai, k: limita((projeto.t - .35) / .65) * fica } : null);
+    cena.luz(suave(projeto.t) * fica);
     nbNaTela = { x: p.nb.x * cena.meiaLargura, y: p.nb.y };
     // texturas sob demanda: a desta parada, a da próxima e a da seguinte
     if (!rolou && (estado.p > .001 || yRolagem > 2)) rolou = true;
@@ -794,13 +928,19 @@ async function rolagemGuiada(cena) {
       cena.pedirTela(b.tela, sufixo());
       if (PARADAS[k + 2]) cena.pedirTela(PARADAS[k + 2].tela, sufixo());
     }
+    const tela01 = projeto.t >= .5 ? bib.tela : PARADAS[0].tela;   // a tela do capítulo 01 no estado atual
     if (perto.cap === N - 1 && troca.t < 1) {
       cena.pecas(troca.de, troca.para, sufixo(), troca.t);                     // capítulo 5: pílula clicada, versão curta
     } else if (a.cap === b.cap) {
       cena.pecas(a.tela, b.tela, sufixo(), limita((linear - .1) / .8));        // capítulo 4: a tela se desmonta e a próxima se junta
+    } else if (a.cap === 0 && linear < .002 && projeto.t > 0 && projeto.t < 1) {
+      // capítulo 01 parado, trocando de projeto: a tela do hub se desmonta e a da biblioteca se junta (a volta é o
+      // caminho inverso); no modo leve, só a tela escurecendo no meio
+      if (leve) cena.tela(tela01, sufixo(), 1 - .85 * Math.sin(Math.PI * projeto.t) ** 2);
+      else cena.pecas(PARADAS[0].tela, bib.tela, sufixo(), projeto.t);
     } else {
       // Entre capítulos a troca acontece de costas ou com a tela escurecendo no meio, para não ser um corte seco.
-      cena.tela(perto.cap === N - 1 ? livre.tela : perto.tela, sufixo(), 1 - .85 * Math.sin(Math.PI * linear) ** 2);
+      cena.tela(perto.cap === N - 1 ? livre.tela : perto.cap === 0 ? tela01 : perto.tela, sufixo(), 1 - .85 * Math.sin(Math.PI * linear) ** 2);
     }
     cena.corLetras(a.cap, b.cap, f);
     cena.desenhar();
@@ -896,6 +1036,35 @@ async function rolagemGuiada(cena) {
 
   cena.aoChegarTela = () => aplicar();   // textura pedida chegou: redesenha
 
+  // ── Primeira tela: o hub ou a biblioteca. A página é dona do tempo e da escolha e avisa por evento (contrato no
+  // LEIAME); aqui só a cena. Parado no capítulo 01, a troca anda 1,5 s: a tela do hub se desmonta nas peças e a da
+  // biblioteca se junta, o HUB abre espaço e "AI LIBRARY" vira para a frente letra a letra; a volta é o caminho inverso.
+  // "imediato" = sem animação. Na passagem para o 02, antes da metade, a troca é curta e sem peças; mais longe (ou no
+  // mergulho) só guarda o estado: nada do 01 está à vista. No fim avisa "portfolio:projeto-pronto" com o mesmo detail.
+  const bibTela = CAPITULOS[0].biblioteca.tela;
+  let pedidoProjeto = 0;
+  async function trocarProjeto(detail = {}) {
+    const alvo = detail.projeto === 'biblioteca' ? 1 : 0, meu = ++pedidoProjeto;
+    const pronto = () => { if (meu === pedidoProjeto) document.dispatchEvent(new CustomEvent('portfolio:projeto-pronto', { detail })); };
+    gsap.killTweensOf(projeto);
+    if (pausado || tcAtual >= .5 || (detail.imediato && tcAtual < .002)) {
+      projeto.t = alvo;
+      if (!pausado && tcAtual < 1) aplicar();
+      pronto();
+      return;
+    }
+    // nunca tela preta: a troca espera a textura da biblioteca (se ela não vier, fica a do hub e o resto anda)
+    if (alvo) await cena.pedirTela(bibTela, sufixo()).catch(() => {});
+    if (meu !== pedidoProjeto) return;   // outro pedido chegou enquanto a textura vinha
+    const parado = tcAtual < .002 && !pausado;
+    gsap.to(projeto, { t: alvo, duration: (parado ? 1.5 : .3) * Math.abs(alvo - projeto.t), ease: 'none', onUpdate: aplicar, onComplete: pronto });
+  }
+  document.addEventListener('portfolio:projeto', e => trocarProjeto(e.detail));
+  // A textura da biblioteca não disputa a primeira pintura: é pedida 2 s depois, numa hora ociosa. Chegando, os jogos de
+  // peças da troca (telas 1 e 7) ficam prontos: sem isso a primeira troca montava e compilava no meio da animação.
+  const ocioso = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : f());
+  setTimeout(() => ocioso(() => cena.pedirTela(bibTela, sufixo()).then(() => { cena.aquecer([PARADAS[0].tela, bibTela]); aplicar(); }, () => {})), 2000);
+
   // Máquina que não acompanha de verdade: rolando a abertura, se a média de 40 quadros passar do dobro do intervalo da
   // tela (uns 33 ms a 60 Hz) em duas medidas seguidas, liga o modo leve sem recarregar: densidade 1 e os objetos da
   // leitura só como foto. Só liga. Não vale no celular nem com "?leve=0". (Com 1,25 vez ligava num notebook comum.)
@@ -916,8 +1085,11 @@ async function rolagemGuiada(cena) {
     aposOPalco(true);   // os objetos da leitura passam a ser só foto
   });
   cena.tamanho();
+  medirBloco();
   aplicar();
-  addEventListener('resize', () => { cena.tamanho(); aplicar(); aposOPalco(true); });
+  addEventListener('resize', () => { cena.tamanho(); medirBloco(); aplicar(); aposOPalco(true); });
+  // o bloco do capítulo 01 muda de altura com as fontes e o idioma: a composição da biblioteca acompanha
+  new ResizeObserver(() => { medirBloco(); if ((projeto.t > 0 || innerWidth < 720) && tcAtual < .35) aplicar(); }).observe(caps[0].bloco);
   marcador.aoMudar = plaqueta.girar;   // troca de capítulo ou de seção: a plaqueta dá uma volta
 
   // Abertura: a tampa abre, as letras assentam e a plaqueta dá uma volta.

@@ -358,3 +358,90 @@ svg{display:inline-block;flex:none}
   .giro{margin-top:10px}
   .controles .acoes{margin-top:12px}
 }
+
+/* ───────── Primeira tela: o hub e o AI Library Hub se alternam (primeira_tela.js) ─────────
+   html[data-projeto] = hub | biblioteca (o script põe; sem ele, só o hub e sem pílula). Cada texto do bloco do capítulo 01
+   tem as duas versões numa grade de uma célula: a caixa é a da maior, e nada pula na troca. A versão fora de vista tem
+   aria-hidden e inert (o script põe) e some depois de sair: o título rola linha a linha numa janela, como os títulos da
+   leitura; rótulo, frase e ação se cruzam. A biblioteca fica "embaixo" do hub: indo para ela o texto sobe, voltando desce.
+   No estado biblioteca o capítulo veste o tema Dark do ailibraryhub.com, com as cores da seção #ailibraryhub
+   (biblioteca.css): o fundo escurece por uma camada que só muda de opacidade (o compositor mistura) e o capítulo ganha
+   .escuro: o marcador.js clareia a lateral e a barra; na cena viva o .escuro da camada de texto clareia o topo. */
+:root{--bib-fundo:#0b0c0a;--bib-tinta:#f1f3ec;--bib-acento:#c8f060}
+.cap:first-of-type .fundo::after{content:"";position:absolute;inset:0;background:var(--bib-fundo);opacity:0;
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1)}
+html[data-projeto="biblioteca"] .cap:first-of-type .fundo::after{opacity:1}
+/* página parada: o topo fica no palco, sobre o capítulo 01 (na cena viva ele mora na camada de texto, com o .escuro dela) */
+html:not(.tem-3d)[data-projeto="biblioteca"] .topo{--tinta:var(--bib-tinta);--destaque:var(--bib-tinta);color:var(--tinta)}
+
+.versoes{display:grid}
+.versoes>.versao{grid-area:1/1}
+/* cada versão com as cores do próprio campo: a que sai não muda de cor no meio da troca */
+.versao[data-versao="hub"]{--tinta:#1D231C;--destaque:#242E25;color:var(--tinta)}
+.versao[data-versao="biblioteca"]{--tinta:var(--bib-tinta);--destaque:var(--bib-acento);color:var(--tinta)}
+.rotulo>[data-versao="biblioteca"],.versao.visitar{color:var(--bib-acento)}
+/* cruzamento: a que sai some depressa, a que entra vem logo depois */
+.versao{transition:opacity .45s .3s,transform .7s .2s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.versao[aria-hidden="true"]{visibility:hidden;opacity:0;transition:opacity .25s,transform .5s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+[data-versao="hub"][aria-hidden="true"]{transform:translateY(-12px)}
+[data-versao="biblioteca"][aria-hidden="true"]{transform:translateY(12px)}
+/* título: as duas versões rolam juntas, uma linha abaixo da outra, e nunca se cruzam. A janela corta só na vertical
+   (clip, não hidden): a largura do texto continua contando no ajuste do título longo (ajustarTitulos, abertura.js) */
+.titulo>.versao{opacity:1;transform:none;transition:visibility 0s}
+.titulo>.versao[aria-hidden="true"]{opacity:1;transform:none;transition:visibility 0s .9s}
+.titulo .linha{display:block;overflow:hidden;overflow:visible clip;padding-top:.16em;margin-top:-.16em}
+.titulo .linha>span{display:block;transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.titulo .linha+.linha>span{transition-delay:.07s}
+.titulo>[data-versao="hub"][aria-hidden="true"] .linha>span{transform:translateY(-115%)}
+.titulo>[data-versao="biblioteca"][aria-hidden="true"] .linha>span{transform:translateY(115%)}
+/* sem transição: troca pedida com imediato (saída do capítulo, idioma) e movimento reduzido */
+.projeto-imediato :is(.versao,.versao *,.projetos,.projetos *),.projeto-imediato .cap:first-of-type .fundo::after{transition:none !important}
+@media (prefers-reduced-motion:reduce){
+  :is(.versao,.versao *,.projetos,.projetos *),.cap:first-of-type .fundo::after{transition:none !important}
+}
+
+/* Pílula do projeto em destaque (só com o script: sem ele não há troca) */
+.projetos{display:none}
+html[data-projeto] .projetos{display:inline-flex;gap:2px;margin-bottom:22px;padding:2px;border:1.5px solid;border-radius:99px;
+  font-size:12px;line-height:13px;letter-spacing:.1em;font-weight:600;transition:color .3s}   /* 12 px: a letra mínima do brief; a altura é a de antes */
+.projetos button{padding:8px 13px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;letter-spacing:inherit;
+  text-transform:inherit;cursor:pointer;transition:background-color .3s,color .3s}
+.projetos [aria-pressed="true"]{background:var(--destaque);color:var(--claro);cursor:default}
+.projetos button:focus-visible{outline-color:var(--tinta)}   /* o escolhido tem letra escura: o contorno vai na cor do campo */
+html[data-projeto="biblioteca"] .projetos{color:var(--bib-tinta)}
+html[data-projeto="biblioteca"] .projetos [aria-pressed="true"]{background:var(--bib-acento);color:var(--bib-fundo)}
+.espera-3d .projetos{visibility:hidden}   /* a cena ainda está montando: escolher só depois */
+
+/* "Visitar ailibraryhub.com": a ação sublinhada da página, em lima, com o desenho do "Abrir o hub" do celular; não é mais
+   alta que o "Role para ver" (nem que o "Abrir o hub" no celular): o texto do hub não sai do lugar */
+.visitar{margin-top:28px;font-size:12px;letter-spacing:.12em;font-weight:700}
+.visitar a{display:inline-flex;align-items:center;gap:10px;padding-bottom:6px;border-bottom:2px solid}
+@media (max-width:719px){
+  html[data-projeto] .projetos{margin-bottom:14px}
+  .projetos button{padding:8px 12px}
+  .visitar{margin-top:18px}
+  .visitar a{position:relative}
+  .visitar a::after{content:"";position:absolute;inset:-13px -8px -12px}
+}
+/* toque (celular de pé ou deitado): área de 44 px ou mais em cada botão, sem mudar o desenho */
+@media (max-width:719px),(pointer:coarse){
+  .projetos button{position:relative}
+  .projetos button::after{content:"";position:absolute;inset:-10px 0}
+}
+/* Celular alto: o bloco sobe a altura da pílula, que ocupa o vão entre o notebook e o rótulo (o rótulo fica onde estava);
+   no celular baixo o bloco já se apoia embaixo e cresce para cima */
+@media (max-width:719px) and (min-height:800px){
+  html.tem-3d[data-projeto] .bloco.primeiro,html.espera-3d[data-projeto] .bloco{top:calc(58% - 50px)}
+}
+/* Janela de computador baixa e celular deitado: a pílula vai para a linha do rótulo, à direita, centrada nele (numa linha
+   própria o bloco crescia e subia até a plaqueta) */
+@media (min-width:720px) and (max-height:640px){
+  html[data-projeto] .bloco.primeiro .projetos{float:right;margin:-10.5px 0 0 28px}
+  .bloco.primeiro .titulo{clear:both}
+}
+/* celular deitado: pílula menor, para a linha não chegar ao notebook */
+@media (min-width:720px) and (max-height:500px){
+  html[data-projeto] .bloco.primeiro .projetos{margin:-9px 0 0 16px;font-size:10px}
+  .bloco.primeiro .projetos button{padding:6px 10px}
+  .versao.visitar{margin-top:12px}
+}

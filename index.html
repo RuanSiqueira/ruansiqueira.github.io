@@ -149,6 +149,7 @@ main:focus{outline:none}
 } }
 </script>
 <script type="module" src="assets/portfolio/abertura.js"></script>
+<script type="module" src="assets/portfolio/primeira_tela.js"></script>
 <script type="module" src="assets/portfolio/biblioteca.js"></script>
 </head>
 <body>
@@ -190,15 +191,26 @@ main:focus{outline:none}
 
   <section class="cap esq" data-nome="O hub" style="--a:#A9B592;--b:#DDD2B4">
     <div class="fundo"></div>
+    <!-- Projeto em destaque: o hub e o AI Library Hub se alternam aqui (primeira_tela.js). Cada texto tem as duas versões
+         na mesma caixa; a que está fora de vista fica aria-hidden e inert. Sem JavaScript, só o hub (a pílula some). -->
     <div class="bloco">
-      <p class="rotulo caixa">01 / Engenharia de software</p>
-      <h1 class="titulo">Sistemas<br>com IA.</h1>
-      <p class="sub">Projeto e construo o hub,<br>em produção numa indústria,<br>e uma biblioteca de interfaces.</p>
-      <!-- Só no celular: lá a navegação do topo não tem espaço para "Abrir o hub" -->
-      <p class="so-celular caixa"><a href="demo/index.html" data-acao="abrir-hub"><span>Abrir o hub</span> <svg width="11" height="11" viewBox="0 0 13 13" aria-hidden="true"><path d="M2 11 11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></p>
-      <p class="role caixa"><span>Role para ver uma nota passar</span>
-        <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1v13M1 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      </p>
+      <div class="projetos caixa" role="group" aria-label="Projeto em destaque">
+        <button type="button" value="hub" aria-pressed="true">O hub</button>
+        <button type="button" value="biblioteca" aria-pressed="false">AI Library Hub</button>
+      </div>
+      <p class="rotulo caixa versoes"><span class="versao" data-versao="hub">01 / Engenharia de software</span><span class="versao" data-versao="biblioteca" aria-hidden="true" inert>01 / Produto próprio</span></p>
+      <h1 class="titulo versoes"><span class="versao" data-versao="hub"><span class="linha"><span>Sistemas</span></span> <span class="linha"><span>com IA.</span></span></span><span class="versao" data-versao="biblioteca" aria-hidden="true" inert><span class="linha"><span>Interfaces</span></span> <span class="linha"><span>prontas.</span></span></span></h1>
+      <p class="sub versoes"><span class="versao" data-versao="hub">Projeto e construo o hub,<br>em produção numa indústria,<br>e uma biblioteca de interfaces.</span><span class="versao" data-versao="biblioteca" aria-hidden="true" inert>Projeto e construo uma biblioteca,<br>com código e prompt<br>em cada item.</span></p>
+      <div class="versoes">
+        <div class="versao" data-versao="hub">
+          <!-- Só no celular: lá a navegação do topo não tem espaço para "Abrir o hub" -->
+          <p class="so-celular caixa"><a href="demo/index.html" data-acao="abrir-hub"><span>Abrir o hub</span> <svg width="11" height="11" viewBox="0 0 13 13" aria-hidden="true"><path d="M2 11 11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></p>
+          <p class="role caixa"><span>Role para ver uma nota passar</span>
+            <svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1v13M1 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </p>
+        </div>
+        <p class="versao visitar caixa" data-versao="biblioteca" aria-hidden="true" inert><a href="https://ailibraryhub.com" target="_blank" rel="noopener noreferrer" aria-label="Visitar ailibraryhub.com, abre em nova aba"><span>Visitar ailibraryhub.com</span> <svg width="11" height="11" viewBox="0 0 13 13" aria-hidden="true"><path d="M2 11 11 2M4 2h7v7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a></p>
+      </div>
     </div>
     <img class="estatica" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-tela="1" width="1280" height="800" alt="Notebook mostrando o painel inicial do hub de sistemas, com dados fictícios">
     <noscript><img class="estatica" src="assets/portfolio/tex/tela_1.png" width="1280" height="800" alt="Notebook mostrando o painel inicial do hub de sistemas, com dados fictícios"></noscript>

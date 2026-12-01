@@ -31,6 +31,10 @@ export const CORTES = {
     [0, 0, 1280, 93], [0, 93, 1280, 84],
     [0, 177, 339, 623], [339, 177, 302, 623], [641, 177, 301, 623], [942, 177, 338, 623],
   ],
+  7: [ // AI Library Hub (página inicial, tema escuro): faixas da interface. O título tem 3 linhas em PT e 2 em EN (tudo
+       // abaixo dele desce 89 px em PT): os cortes passam só pelos vãos comuns aos dois idiomas, inclusive entre as linhas do título
+    [0, 0, 1280, 85], [0, 85, 1280, 126], [0, 211, 1280, 103], [0, 314, 1280, 89], [0, 403, 1280, 94], [0, 497, 1280, 223], [0, 720, 1280, 80],
+  ],
 };
 // Checagem: a soma das áreas de cada tela tem de dar a tela inteira (pega coordenada errada na hora).
 for (const [n, cortes] of Object.entries(CORTES)) {
